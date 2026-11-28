@@ -4,7 +4,7 @@ import { takeUntilDestroyed, toSignal, rxResource } from '@angular/core/rxjs-int
 import { FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map } from 'rxjs';
-import { OrganizationKpisResponse } from './models/organization-kpi.model';
+import { OrganizationKpisResponse } from '@shared/facades/organizations/models/organization-kpi.model';
 import { OrganizationService, OrganizationKpisResource, FilterService } from '@generated';
 import {
   Organization,

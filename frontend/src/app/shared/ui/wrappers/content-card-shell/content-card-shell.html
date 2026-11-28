@@ -1,17 +1,50 @@
 @let mainTitle = title() ?? null;
+@let navTabs = tabs();
 
 <div class="content-page">
   <mat-card class="content-card" [style.max-width]="maxWidth()">
     <mat-card-header>
       @if (mainTitle) {
-        <mat-card-title
-          ><h1>{{ mainTitle }}</h1></mat-card-title
-        >
+        <mat-card-title>
+          <h1
+            class="page-title"
+            role="button"
+            tabindex="0"
+            [attr.aria-expanded]="isTitleExpanded()"
+            [class.page-title--expanded]="isTitleExpanded()"
+            (click)="isTitleExpanded.set(!isTitleExpanded())"
+            (keydown.enter)="isTitleExpanded.set(!isTitleExpanded())"
+            (keydown.space)="$event.preventDefault(); isTitleExpanded.set(!isTitleExpanded())"
+          >
+            {{ mainTitle }}
+          </h1>
+        </mat-card-title>
       }
+
+      <mat-divider />
     </mat-card-header>
 
+    @if (navTabs?.length) {
+      <nav mat-tab-nav-bar [tabPanel]="tabPanel">
+        @for (tab of navTabs; track tab.path) {
+          <a
+            mat-tab-link
+            [routerLink]="tab.path"
+            routerLinkActive
+            #rla="routerLinkActive"
+            [active]="rla.isActive"
+            [routerLinkActiveOptions]="{ exact: tab.exact ?? false }"
+          >
+            {{ tab.label }}
+          </a>
+        }
+      </nav>
+    }
+
     <mat-card-content>
-      <ng-content />
+      <mat-tab-nav-panel #tabPanel>
+        <ng-content />
+      </mat-tab-nav-panel>
     </mat-card-content>
 
     <mat-card-actions class="content-actions">

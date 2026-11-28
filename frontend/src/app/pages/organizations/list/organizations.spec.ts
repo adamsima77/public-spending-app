@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
-import { OrganizationFacade } from '@shared/facades/organization-facade/organization-facade';
+import { OrganizationFacade } from '@shared/facades/organizations/list-facade/organization-facade';
 import { Organizations } from './organizations';
 
 describe('Organizations', () => {

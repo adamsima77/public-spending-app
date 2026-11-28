@@ -25,8 +25,8 @@ export const routes: Routes = [
       },
       {
         path: 'organizacie',
-        loadComponent: () =>
-          import('./pages/organizations/organizations').then((m) => m.Organizations),
+        loadChildren: () =>
+          import('./pages/organizations/organization.routes').then((m) => m.ORGANIZATION_ROUTES),
       },
       {
         path: 'vizualizacie',

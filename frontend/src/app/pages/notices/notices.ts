@@ -12,7 +12,7 @@ import { PageEvent } from '@angular/material/paginator';
 import { Sort } from '@angular/material/sort';
 import { DataTable } from '@shared/ui/data-table/data-table';
 import { PageHeaderData } from '@shared/ui/page-header/models/page-header.model';
-import { NoticeFacade } from '@shared/facades/notice-facade/notice-facade';
+import { NoticeFacade } from '@shared/facades/notices/notice-facade';
 import { NOTICE_PAGE_CONFIG } from '@shared/config/page-headers/notice-header.config';
 import { NoticeFilters } from '@components/ui/notice-filters/notice-filters';
 import { NOTICE_COLUMNS } from '@shared/config/tables/notice-table.config';

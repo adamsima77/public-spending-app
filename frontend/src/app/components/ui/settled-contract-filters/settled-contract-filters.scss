@@ -1,2 +1,2 @@
-@use '../../../../styles/filter-panel' as *;
+@use 'styles/mixins/filter-panel.mixin' as *;
 @include filter-panel;

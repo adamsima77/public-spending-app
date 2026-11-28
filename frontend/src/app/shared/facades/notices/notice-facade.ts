@@ -4,7 +4,7 @@ import { takeUntilDestroyed, toSignal, rxResource } from '@angular/core/rxjs-int
 import { FormControl, FormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, filter, map, Observable } from 'rxjs';
 import { NoticeKpiResource, NoticeService, FilterService } from '@generated';
-import { NoticeKpisModel } from '@shared/facades/notice-facade/models/notice-kpis.model';
+import { NoticeKpisModel } from '@shared/facades/notices/models/notice-kpis.model';
 import {
   Notice,
   NoticeFilterForm,

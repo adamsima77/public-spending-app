@@ -11,6 +11,7 @@ use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\NoticeLotController;
 use App\Http\Controllers\NutCodeController;
 use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\OrganizationDetailController;
 use App\Http\Controllers\ProcedureController;
 use App\Http\Controllers\SettledContractController;
 use App\Http\Controllers\SystemLogController;
@@ -53,6 +54,17 @@ Route::middleware('throttle:public-api')->group(function (): void {
     Route::apiResource('cpv-codes', CpvCodeController::class)
         ->parameters(['cpv-codes' => 'cpvCode'])
         ->only(['index', 'show']);
+
+    Route::prefix('organizations/{organization}')->controller(OrganizationDetailController::class)->group(function (): void {
+        Route::get('summary', 'summary');
+        Route::get('procedures', 'procedures');
+        Route::get('buyer-stats', 'buyerStats');
+        Route::get('won-lots', 'wonLots');
+        Route::get('supplier-stats', 'supplierStats');
+        Route::get('tenders', 'tenders');
+        Route::get('contracts', 'contracts');
+        Route::get('timeline', 'timeline');
+    });
 });
 
 Route::middleware(['auth:sanctum', 'throttle:admin-api'])->group(function (): void {

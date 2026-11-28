@@ -10,7 +10,7 @@ import { PageEvent } from '@angular/material/paginator';
 import { Sort } from '@angular/material/sort';
 import { Router } from '@angular/router';
 import { PageHeaderData } from '@shared/ui/page-header/models/page-header.model';
-import { SettledContractFacade } from '@shared/facades/settled-contract-facade/settled-contract-facade';
+import { SettledContractFacade } from '@shared/facades/settled-contracts/settled-contract-facade';
 import { SETTLED_CONTRACTS_PAGE_CONFIG } from '@shared/config/page-headers/settled-contract-header.config';
 import { DataTable } from '@shared/ui/data-table/data-table';
 import { settledContractColumns } from '@shared/config/tables/settled-contract-table.config';

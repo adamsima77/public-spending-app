@@ -1,4 +1,6 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeSk from '@angular/common/locales/sk';
 import {
   ActivatedRouteSnapshot,
   provideRouter,
@@ -13,6 +15,8 @@ import { provideClientHydration } from '@angular/platform-browser';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { SlovakPaginatorIntl } from './shared/translations/slovak-paginator-intl';
 import { MatPaginatorIntl } from '@angular/material/paginator';
+
+registerLocaleData(localeSk);
 
 const leaf = (route: ActivatedRouteSnapshot): ActivatedRouteSnapshot =>
   route.firstChild ? leaf(route.firstChild) : route;
@@ -40,5 +44,6 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(),
     provideCharts(withDefaultRegisterables()),
     { provide: MatPaginatorIntl, useClass: SlovakPaginatorIntl },
+    { provide: LOCALE_ID, useValue: 'sk' },
   ],
 };

@@ -1,4 +1,4 @@
-@use 'breakpoints' as *;
+@use 'styles/breakpoints' as *;
 
 @mixin filter-panel($secondary-gap: var(--spacing-2) var(--spacing-3)) {
   :host {

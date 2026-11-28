@@ -1,6 +1,31 @@
 @use '@angular/material' as mat;
 @use 'styles/breakpoints' as *;
 
+$stagger-step: 25ms;
+$stagger-max: 10;
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 :host {
   display: block;
   scroll-margin-top: 96px;
@@ -22,6 +47,7 @@
 }
 
 .table-card {
+  animation: fade-up var(--transition-slow) both;
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-md);
   overflow: hidden;
@@ -44,6 +70,7 @@
 
 .table-error {
   align-items: center;
+  animation: fade-in var(--transition-normal) both;
   color: var(--color-text-primary);
   display: flex;
   flex-wrap: wrap;
@@ -58,12 +85,12 @@
 
 .table-scroll {
   overflow-x: auto;
-  transition: opacity var(--transition-fast);
+  transition: opacity var(--transition-normal);
 }
 
 .card-list {
   display: none;
-  transition: opacity var(--transition-fast);
+  transition: opacity var(--transition-normal);
 }
 
 .table-card.is-loading {
@@ -78,11 +105,19 @@ th.mat-mdc-header-cell {
   background: var(--color-surface-subtle);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  transition: color var(--transition-fast);
 }
 
 tr.mat-mdc-row {
+  animation: fade-in var(--transition-slow) both;
   position: relative;
   transition: background-color var(--transition-fast);
+
+  @for $i from 1 through $stagger-max {
+    &:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * $stagger-step};
+    }
+  }
 
   &:hover {
     background: var(--color-surface-subtle);
@@ -123,6 +158,7 @@ tr.mat-mdc-row {
 }
 
 .row-card {
+  animation: fade-up var(--transition-slow) both;
   background: var(--color-surface);
   border: var(--border-default);
   border-radius: var(--radius-lg);
@@ -130,11 +166,23 @@ tr.mat-mdc-row {
   position: relative;
   transition:
     border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+
+  @for $i from 1 through $stagger-max {
+    &:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * $stagger-step};
+    }
+  }
 
   &:has(.row-link):hover {
     border-color: var(--color-border-hover);
     box-shadow: var(--shadow-sm);
+    transform: translateY(-1px);
+  }
+
+  &:has(.row-link):active {
+    transform: translateY(0);
   }
 }
 
@@ -194,13 +242,14 @@ tr.mat-mdc-row {
 
     &::after {
       outline: var(--focus-ring);
-      outline-offset: -2px;
+      outline-offset: calc(var(--focus-offset) * -1);
     }
   }
 }
 
 .no-data {
   align-items: center;
+  animation: fade-up var(--transition-slow) both;
   color: var(--color-text-muted);
   display: flex;
   flex-direction: column;
@@ -225,5 +274,20 @@ tr.mat-mdc-row {
 @media (max-width: $tablet) {
   .table-scroll {
     min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-card,
+  .table-error,
+  tr.mat-mdc-row,
+  .row-card,
+  .no-data {
+    animation: none;
+  }
+
+  .row-card,
+  .row-card:has(.row-link):hover {
+    transform: none;
   }
 }

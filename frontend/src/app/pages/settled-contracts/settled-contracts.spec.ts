@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
 import { signal } from '@angular/core';
-import { SettledContractFacade } from '@shared/facades/settled-contract-facade/settled-contract-facade';
+import { SettledContractFacade } from '@shared/facades/settled-contracts/settled-contract-facade';
 import { SettledContracts } from './settled-contracts';
 
 describe('SettledContracts', () => {
