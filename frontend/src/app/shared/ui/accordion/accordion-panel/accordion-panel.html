@@ -1,0 +1,31 @@
+<mat-expansion-panel
+  class="panel"
+  [class.panel--buyer]="variant() === 'buyer'"
+  [class.panel--supplier]="variant() === 'supplier'"
+  [class.panel--bidder]="variant() === 'bidder'"
+  [disabled]="disabled()"
+  [expanded]="expanded()"
+  (opened)="hasOpened.set(true)"
+>
+  <mat-expansion-panel-header>
+    <ng-content select="[panelHeader]">
+      <mat-panel-title>
+        @if (icon()) {
+          <span class="panel-icon"
+            ><mat-icon>{{ icon() }}</mat-icon></span
+          >
+        }
+        @if (heading()) {
+          <span>{{ heading() }}</span>
+        }
+      </mat-panel-title>
+      @if (description()) {
+        <mat-panel-description class="panel-description">
+          {{ description() }}
+        </mat-panel-description>
+      }
+    </ng-content>
+  </mat-expansion-panel-header>
+
+  <ng-content />
+</mat-expansion-panel>

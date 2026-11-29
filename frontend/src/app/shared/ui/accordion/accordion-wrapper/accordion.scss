@@ -1,0 +1,9 @@
+:host {
+  background: var(--color-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-lg);
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  width: 100%;
+}

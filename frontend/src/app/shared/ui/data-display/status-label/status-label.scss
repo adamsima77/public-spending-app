@@ -1,0 +1,51 @@
+:host {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.status-label {
+  border: var(--border-default);
+  border-radius: var(--radius-full);
+  color: var(--color-text-on-primary);
+  display: inline-block;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: var(--spacing-1) var(--spacing-3);
+  white-space: normal;
+
+  &--primary {
+    background: var(--color-primary);
+  }
+
+  &--secondary {
+    background: var(--color-secondary);
+  }
+
+  &--neutral {
+    background: var(--color-text-secondary);
+  }
+
+  &--success {
+    background: var(--color-success);
+  }
+
+  &--multiline {
+    text-align: left;
+  }
+}
+
+.status-label--multiline {
+  text-align: left;
+  white-space: normal;
+}
+
+@media (width < 640px) {
+  .status-label--multiline {
+    border-radius: var(--radius-md);
+    display: block;
+    width: 100%;
+  }
+}

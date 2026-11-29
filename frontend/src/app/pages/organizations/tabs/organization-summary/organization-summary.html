@@ -11,200 +11,166 @@
 } @else if (facade.summary()?.data; as summary) {
   @let org = summary.organization;
 
-  <mat-accordion class="accordion" displayMode="flat" multi>
+  <app-accordion class="summary-accordion" multi>
     @if (summary.roles.buyer) {
       @let buyer = summary.buyer;
-      <mat-expansion-panel class="panel panel--buyer" expanded>
-        <mat-expansion-panel-header>
-          <mat-panel-title>
-            <span class="panel-icon"><mat-icon>account_balance</mat-icon></span>
-            Ako obstarávateľ
-          </mat-panel-title>
-          <mat-panel-description class="panel-value">
-            {{ buyer.total_estimated_value_eur | currency: 'EUR' : 'symbol' : '1.0-0' }}
-          </mat-panel-description>
-        </mat-expansion-panel-header>
+      <app-accordion-panel
+        variant="buyer"
+        icon="account_balance"
+        heading="Ako obstarávateľ"
+        [description]="buyer.total_estimated_value_eur | currency: 'EUR' : 'symbol' : '1.0-0'"
+        [expanded]="true"
+      >
+        <div class="panel-body">
+          <app-info-list>
+            <app-info-row label="Počet obstarávaní">
+              {{ buyer.procedures_count | number }}
+            </app-info-row>
+            <app-info-row label="Predpokladaná hodnota spolu">
+              {{ buyer.total_estimated_value_eur | currency: 'EUR' : 'symbol' : '1.0-0' }}
+            </app-info-row>
+            <app-info-row label="Priemerná hodnota obstarávania">
+              @if (buyer.procedures_count > 0) {
+                {{
+                  buyer.total_estimated_value_eur / buyer.procedures_count
+                    | currency: 'EUR' : 'symbol' : '1.0-0'
+                }}
+              } @else {
+                —
+              }
+            </app-info-row>
+          </app-info-list>
 
-        <dl class="info-list">
-          <dt>Počet obstarávaní</dt>
-          <dd>{{ buyer.procedures_count | number }}</dd>
-
-          <dt>Predpokladaná hodnota spolu</dt>
-          <dd>{{ buyer.total_estimated_value_eur | currency: 'EUR' : 'symbol' : '1.0-0' }}</dd>
-
-          <dt>Priemerná hodnota obstarávania</dt>
-          <dd>
-            @if (buyer.procedures_count > 0) {
-              {{
-                buyer.total_estimated_value_eur / buyer.procedures_count
-                  | currency: 'EUR' : 'symbol' : '1.0-0'
-              }}
-            } @else {
-              —
-            }
-          </dd>
-        </dl>
-
-        <a class="panel-link" [routerLink]="['../obstaravania']">
-          Zobraziť obstarávania
-          <mat-icon>arrow_forward</mat-icon>
-        </a>
-      </mat-expansion-panel>
+          <a class="panel-link" [routerLink]="['../obstaravania']">
+            Zobraziť obstarávania
+            <mat-icon>arrow_forward</mat-icon>
+          </a>
+        </div>
+      </app-accordion-panel>
     }
 
     @if (summary.roles.supplier) {
       @let supplier = summary.supplier;
-      <mat-expansion-panel class="panel panel--supplier" expanded>
-        <mat-expansion-panel-header>
-          <mat-panel-title>
-            <span class="panel-icon"><mat-icon>emoji_events</mat-icon></span>
-            Ako dodávateľ
-          </mat-panel-title>
-          <mat-panel-description class="panel-value">
-            {{ supplier.total_won_value_eur | currency: 'EUR' : 'symbol' : '1.0-0' }}
-          </mat-panel-description>
-        </mat-expansion-panel-header>
+      <app-accordion-panel
+        variant="supplier"
+        icon="emoji_events"
+        heading="Ako dodávateľ"
+        [description]="supplier.total_won_value_eur | currency: 'EUR' : 'symbol' : '1.0-0'"
+        [expanded]="true"
+      >
+        <div class="panel-body">
+          <app-info-list>
+            <app-info-row label="Vyhraté zákazky">
+              {{ supplier.won_lots_count | number }}
+            </app-info-row>
+            <app-info-row label="Hodnota vyhratých zákaziek">
+              {{ supplier.total_won_value_eur | currency: 'EUR' : 'symbol' : '1.0-0' }}
+            </app-info-row>
+            <app-info-row label="Priemerná hodnota zákazky">
+              @if (supplier.won_lots_count > 0) {
+                {{
+                  supplier.total_won_value_eur / supplier.won_lots_count
+                    | currency: 'EUR' : 'symbol' : '1.0-0'
+                }}
+              } @else {
+                —
+              }
+            </app-info-row>
+          </app-info-list>
 
-        <dl class="info-list">
-          <dt>Vyhraté zákazky</dt>
-          <dd>{{ supplier.won_lots_count | number }}</dd>
-
-          <dt>Hodnota vyhratých zákaziek</dt>
-          <dd>{{ supplier.total_won_value_eur | currency: 'EUR' : 'symbol' : '1.0-0' }}</dd>
-
-          <dt>Priemerná hodnota zákazky</dt>
-          <dd>
-            @if (supplier.won_lots_count > 0) {
-              {{
-                supplier.total_won_value_eur / supplier.won_lots_count
-                  | currency: 'EUR' : 'symbol' : '1.0-0'
-              }}
-            } @else {
-              —
-            }
-          </dd>
-        </dl>
-
-        <a class="panel-link" [routerLink]="['../vyhrate-zakazky']">
-          Zobraziť vyhraté zákazky
-          <mat-icon>arrow_forward</mat-icon>
-        </a>
-      </mat-expansion-panel>
+          <a class="panel-link" [routerLink]="['../vyhrate-zakazky']">
+            Zobraziť vyhraté zákazky
+            <mat-icon>arrow_forward</mat-icon>
+          </a>
+        </div>
+      </app-accordion-panel>
     }
 
     @if (summary.roles.bidder) {
       @let bidder = summary.bidder;
       @let rate = ratio(summary.supplier.won_lots_count, bidder.lots_bid_on);
-      <mat-expansion-panel class="panel panel--bidder">
-        <mat-expansion-panel-header>
-          <mat-panel-title>
-            <span class="panel-icon"><mat-icon>request_quote</mat-icon></span>
-            Ako uchádzač
-          </mat-panel-title>
-          <mat-panel-description class="panel-value">
-            {{ bidder.tenders_count | number }} ponúk
-          </mat-panel-description>
-        </mat-expansion-panel-header>
+      <app-accordion-panel
+        variant="bidder"
+        icon="request_quote"
+        heading="Ako uchádzač"
+        [description]="(bidder.tenders_count | number) + ' ponúk'"
+      >
+        <div class="panel-body">
+          <app-info-list>
+            <app-info-row label="Podané ponuky">
+              {{ bidder.tenders_count | number }}
+            </app-info-row>
+            <app-info-row label="Počet zákaziek s ponukou">
+              {{ bidder.lots_bid_on | number }}
+            </app-info-row>
+            <app-info-row label="Ponúk na jednu zákazku">
+              @if (bidder.lots_bid_on > 0) {
+                {{ bidder.tenders_count / bidder.lots_bid_on | number: '1.0-1' }}
+              } @else {
+                —
+              }
+            </app-info-row>
+            <app-info-row label="Úspešnosť">
+              {{ rate === null ? '—' : (rate | percent: '1.0-0') }}
+            </app-info-row>
+          </app-info-list>
 
-        <dl class="info-list">
-          <dt>Podané ponuky</dt>
-          <dd>{{ bidder.tenders_count | number }}</dd>
-
-          <dt>Počet zákaziek s ponukou</dt>
-          <dd>{{ bidder.lots_bid_on | number }}</dd>
-
-          <dt>Ponúk na jednu zákazku</dt>
-          <dd>
-            @if (bidder.lots_bid_on > 0) {
-              {{ bidder.tenders_count / bidder.lots_bid_on | number: '1.0-1' }}
-            } @else {
-              —
-            }
-          </dd>
-
-          <dt>Úspešnosť (vyhraté / zákazky s ponukou)</dt>
-          <dd>{{ rate === null ? '—' : (rate | percent: '1.0-0') }}</dd>
-        </dl>
-
-        <a class="panel-link" [routerLink]="['../ponuky']">
-          Zobraziť ponuky
-          <mat-icon>arrow_forward</mat-icon>
-        </a>
-      </mat-expansion-panel>
+          <a class="panel-link" [routerLink]="['../ponuky']">
+            Zobraziť ponuky
+            <mat-icon>arrow_forward</mat-icon>
+          </a>
+        </div>
+      </app-accordion-panel>
     }
 
-    <mat-expansion-panel class="panel" expanded>
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <span class="panel-icon"><mat-icon>badge</mat-icon></span>
-          Identifikácia
-        </mat-panel-title>
-        <mat-panel-description>IČO {{ org.cin ?? '—' }}</mat-panel-description>
-      </mat-expansion-panel-header>
+    <app-accordion-panel
+      icon="badge"
+      heading="Identifikácia"
+      [description]="'IČO ' + (org.cin ?? '—')"
+      [expanded]="true"
+    >
+      <app-info-list>
+        <app-info-row label="Názov">{{ org.name ?? '—' }}</app-info-row>
+        <app-info-row label="IČO">{{ org.cin ?? '—' }}</app-info-row>
+        <app-info-row label="DIČ">{{ org.tin ?? '—' }}</app-info-row>
+        <app-info-row label="Veľkosť firmy">
+          {{ org.company_size_definition?.label_sk ?? org.company_size ?? '—' }}
+        </app-info-row>
+      </app-info-list>
+    </app-accordion-panel>
 
-      <dl class="info-list">
-        <dt>Názov</dt>
-        <dd>{{ org.name ?? '—' }}</dd>
-
-        <dt>IČO</dt>
-        <dd>{{ org.cin ?? '—' }}</dd>
-
-        <dt>DIČ</dt>
-        <dd>{{ org.tin ?? '—' }}</dd>
-
-        <dt>Veľkosť firmy</dt>
-        <dd>{{ org.company_size_definition?.label_sk ?? org.company_size ?? '—' }}</dd>
-      </dl>
-    </mat-expansion-panel>
-
-    <mat-expansion-panel class="panel" expanded>
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <span class="panel-icon"><mat-icon>location_on</mat-icon></span>
-          Sídlo a kontakt
-        </mat-panel-title>
-        <mat-panel-description>{{ org.town ?? '—' }}</mat-panel-description>
-      </mat-expansion-panel-header>
-
-      <dl class="info-list">
-        <dt>Adresa</dt>
-        <dd>{{ org.address ?? '—' }}</dd>
-
-        <dt>Mesto</dt>
-        <dd>{{ org.postal_code }} {{ org.town ?? '—' }}</dd>
-
-        <dt>Krajina</dt>
-        <dd>{{ org.country ?? '—' }}</dd>
-
-        <dt>Región (NUTS)</dt>
-        <dd>{{ org.nut_code?.label_sk ?? org.nuts_code ?? '—' }}</dd>
-
-        <dt>Telefón</dt>
-        <dd>
+    <app-accordion-panel
+      icon="location_on"
+      heading="Sídlo a kontakt"
+      [description]="org.town ?? '—'"
+      [expanded]="true"
+    >
+      <app-info-list>
+        <app-info-row label="Adresa">{{ org.address ?? '—' }}</app-info-row>
+        <app-info-row label="Mesto">{{ org.postal_code }} {{ org.town ?? '—' }}</app-info-row>
+        <app-info-row label="Krajina">{{ org.country ?? '—' }}</app-info-row>
+        <app-info-row label="Región (NUTS)">
+          {{ org.nut_code?.label_sk ?? org.nuts_code ?? '—' }}
+        </app-info-row>
+        <app-info-row label="Telefón">
           @if (org.phone) {
             <a [href]="'tel:' + org.phone">{{ org.phone }}</a>
           } @else {
             —
           }
-        </dd>
-      </dl>
-    </mat-expansion-panel>
+        </app-info-row>
+      </app-info-list>
+    </app-accordion-panel>
 
-    <mat-expansion-panel class="panel">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <span class="panel-icon"><mat-icon>history</mat-icon></span>
-          Záznam v databáze
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-
-      <dl class="info-list">
-        <dt>Vytvorený</dt>
-        <dd>{{ org.created_at ? (org.created_at | date: 'd. M. y, HH:mm') : '—' }}</dd>
-
-        <dt>Naposledy aktualizovaný</dt>
-        <dd>{{ org.updated_at ? (org.updated_at | date: 'd. M. y, HH:mm') : '—' }}</dd>
-      </dl>
-    </mat-expansion-panel>
-  </mat-accordion>
+    <app-accordion-panel icon="history" heading="Záznam v databáze">
+      <app-info-list>
+        <app-info-row label="Vytvorený">
+          {{ org.created_at ? (org.created_at | date: 'd. M. y, HH:mm') : '—' }}
+        </app-info-row>
+        <app-info-row label="Naposledy aktualizovaný">
+          {{ org.updated_at ? (org.updated_at | date: 'd. M. y, HH:mm') : '—' }}
+        </app-info-row>
+      </app-info-list>
+    </app-accordion-panel>
+  </app-accordion>
 }

@@ -1,0 +1,14 @@
+:host {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--spacing-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+mat-icon {
+  flex-shrink: 0;
+  font-size: var(--font-size-base);
+  height: auto;
+  width: auto;
+}

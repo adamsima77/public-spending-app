@@ -22,132 +22,110 @@
       <div class="list" [class.list--loading]="facade.isLoadingProcedures()">
         <app-progress-bar class="list-progress" [loading]="facade.isLoadingProcedures()" />
 
-        <mat-accordion displayMode="flat" multi>
+        <app-accordion>
           @for (procedure of result.data; track procedure.id) {
             @let lots = procedure.notice_lots ?? [];
             @let notices = procedure.notices ?? [];
 
-            <mat-expansion-panel class="panel">
-              <mat-expansion-panel-header>
-                <div class="head">
-                  <div class="head-main">
-                    <h3 class="head-title">{{ procedure.title ?? 'Bez názvu' }}</h3>
+            <app-accordion-panel #panel="appAccordionPanel">
+              <div class="head" panelHeader>
+                <div class="head-main">
+                  <h3 class="head-title">{{ procedure.title ?? 'Bez názvu' }}</h3>
 
-                    <div class="tags">
-                      @if (procedure.procedure_type_definition; as type) {
-                        <span class="chip">{{ type.label_sk }}</span>
-                      }
-                      @if (procedure.contract_nature; as nature) {
-                        <span class="chip chip--secondary">{{ nature.label_sk }}</span>
-                      }
-                      @if (lots.length > 0) {
-                        <span class="chip chip--neutral">
-                          {{ lots.length | number }}
-                          {{ lots.length === 1 ? 'časť' : 'častí' }}
-                        </span>
-                      }
-                    </div>
-
-                    <p class="meta">
-                      @if (procedure.cpv_code; as cpv) {
-                        <span class="meta-item">
-                          <mat-icon>category</mat-icon>
-                          {{ cpv.name_sk }}
-                        </span>
-                      }
-                      @if (
-                        procedure.nut_code?.name_sk ?? procedure.place_of_performance;
-                        as place
-                      ) {
-                        <span class="meta-item">
-                          <mat-icon>location_on</mat-icon>
-                          {{ place }}
-                        </span>
-                      }
-                    </p>
-                  </div>
-
-                  <div class="head-value">
-                    @if (procedure.estimated_value) {
-                      <p class="value">
-                        {{
-                          procedure.estimated_value
-                            | currency: procedure.currency ?? 'EUR' : 'symbol' : '1.0-0'
-                        }}
-                      </p>
-                      <p class="value-label">predpokladaná hodnota</p>
-                    } @else {
-                      <p class="value value--empty">—</p>
+                  <div class="tags">
+                    @if (procedure.procedure_type_definition; as type) {
+                      <app-status-label>{{ type.label_sk }}</app-status-label>
+                    }
+                    @if (procedure.contract_nature; as nature) {
+                      <app-status-label tone="secondary">{{ nature.label_sk }}</app-status-label>
+                    }
+                    @if (lots.length > 0) {
+                      <app-status-label tone="neutral">
+                        {{ lots.length | number }}
+                        {{ lots.length === 1 ? 'časť' : 'častí' }}
+                      </app-status-label>
                     }
                   </div>
-                </div>
-              </mat-expansion-panel-header>
 
-              <ng-template matExpansionPanelContent>
+                  <p class="meta">
+                    @if (procedure.cpv_code; as cpv) {
+                      <app-meta-item icon="category">{{ cpv.name_sk }}</app-meta-item>
+                    }
+                    @if (procedure.nut_code?.name_sk ?? procedure.place_of_performance; as place) {
+                      <app-meta-item icon="location_on">{{ place }}</app-meta-item>
+                    }
+                  </p>
+                </div>
+
+                <div class="head-value">
+                  @if (procedure.estimated_value) {
+                    <p class="value">
+                      {{
+                        procedure.estimated_value
+                          | currency: procedure.currency ?? 'EUR' : 'symbol' : '1.0-0'
+                      }}
+                    </p>
+                    <p class="value-label">predpokladaná hodnota</p>
+                  } @else {
+                    <p class="value value--empty">—</p>
+                  }
+                </div>
+              </div>
+
+              @if (panel.hasOpened()) {
                 <div class="body">
                   @if (procedure.description) {
-                    <section class="block">
-                      <h4 class="block-title">Popis</h4>
+                    <app-detail-section title="Popis">
                       <p class="description">{{ procedure.description }}</p>
-                    </section>
+                    </app-detail-section>
                   }
 
-                  <section class="block">
-                    <h4 class="block-title">Základné údaje</h4>
-                    <dl class="info-list">
-                      <dt>Identifikátor</dt>
-                      <dd>{{ procedure.procedure_identifier ?? '—' }}</dd>
-
-                      <dt>Referencia</dt>
-                      <dd>{{ procedure.procedure_reference ?? '—' }}</dd>
-
-                      <dt>Zdrojové ID</dt>
-                      <dd>{{ procedure.source_order_id ?? '—' }}</dd>
-
-                      <dt>Typ postupu</dt>
-                      <dd>
+                  <app-detail-section title="Základné údaje">
+                    <app-info-list>
+                      <app-info-row label="Identifikátor">
+                        {{ procedure.procedure_identifier ?? '—' }}
+                      </app-info-row>
+                      <app-info-row label="Referencia">
+                        {{ procedure.procedure_reference ?? '—' }}
+                      </app-info-row>
+                      <app-info-row label="Zdrojové ID">
+                        {{ procedure.source_order_id ?? '—' }}
+                      </app-info-row>
+                      <app-info-row label="Typ postupu">
                         {{
                           procedure.procedure_type_definition?.label_sk ??
                             procedure.procedure_type ??
                             '—'
                         }}
-                      </dd>
-
-                      <dt>Druh zákazky</dt>
-                      <dd>
+                      </app-info-row>
+                      <app-info-row label="Druh zákazky">
                         {{ procedure.contract_nature?.label_sk ?? procedure.contract_type ?? '—' }}
-                      </dd>
-
-                      <dt>Hlavné CPV</dt>
-                      <dd>
+                      </app-info-row>
+                      <app-info-row label="Hlavné CPV">
                         @if (procedure.cpv_code; as cpv) {
                           {{ cpv.name_sk }}
                           <span class="code">{{ cpv.code }}</span>
                         } @else {
                           {{ procedure.main_cpv ?? '—' }}
                         }
-                      </dd>
-
-                      <dt>Región (NUTS)</dt>
-                      <dd>
+                      </app-info-row>
+                      <app-info-row label="Región (NUTS)">
                         @if (procedure.nut_code; as nut) {
                           {{ nut.name_sk }}
                           <span class="code">{{ nut.code }}</span>
                         } @else {
                           {{ procedure.nuts_code ?? '—' }}
                         }
-                      </dd>
-
-                      <dt>Miesto plnenia</dt>
-                      <dd>{{ procedure.place_of_performance ?? '—' }}</dd>
-
+                      </app-info-row>
+                      <app-info-row label="Miesto plnenia">
+                        {{ procedure.place_of_performance ?? '—' }}
+                      </app-info-row>
                       @if (procedure.performance_note) {
-                        <dt>Poznámka k plneniu</dt>
-                        <dd>{{ procedure.performance_note }}</dd>
+                        <app-info-row label="Poznámka k plneniu">
+                          {{ procedure.performance_note }}
+                        </app-info-row>
                       }
-
-                      <dt>Profil obstarávateľa</dt>
-                      <dd>
+                      <app-info-row label="Profil obstarávateľa">
                         @if (procedure.buyer_profile_url; as url) {
                           <a [href]="url" rel="noopener" target="_blank">
                             {{ url }}
@@ -156,54 +134,41 @@
                         } @else {
                           —
                         }
-                      </dd>
-
-                      <dt>Vytvorené</dt>
-                      <dd>
+                      </app-info-row>
+                      <app-info-row label="Vytvorené">
                         {{
                           procedure.created_at
                             ? (procedure.created_at | date: 'd. M. y, HH:mm')
                             : '—'
                         }}
-                      </dd>
-
-                      <dt>Aktualizované</dt>
-                      <dd>
+                      </app-info-row>
+                      <app-info-row label="Aktualizované">
                         {{
                           procedure.updated_at
                             ? (procedure.updated_at | date: 'd. M. y, HH:mm')
                             : '—'
                         }}
-                      </dd>
-                    </dl>
-                  </section>
+                      </app-info-row>
+                    </app-info-list>
+                  </app-detail-section>
 
                   @if (lots.length > 0) {
-                    <section class="block">
-                      <h4 class="block-title">Časti zákazky ({{ lots.length | number }})</h4>
-
-                      <ul class="sub-list">
+                    <app-detail-section [title]="'Časti zákazky (' + (lots.length | number) + ')'">
+                      <app-sub-list>
                         @for (lot of lots; track lot.id) {
-                          <li class="sub-item">
-                            <div class="sub-head">
-                              <div class="sub-main">
-                                <p class="sub-title">
-                                  <span class="lot-reference">{{ lot.lot_reference }}</span>
-                                  {{ lot.title ?? 'Bez názvu' }}
-                                </p>
-                              </div>
+                          <app-sub-item>
+                            <ng-container subTitle>
+                              <span class="lot-reference">{{ lot.lot_reference }}</span>
+                              {{ lot.title ?? 'Bez názvu' }}
+                            </ng-container>
+                            <ng-container subValue>
                               @if (lot.estimated_value) {
-                                <p class="sub-value">
-                                  {{
-                                    lot.estimated_value
-                                      | currency
-                                        : lot.estimated_currency ?? 'EUR'
-                                        : 'symbol'
-                                        : '1.0-0'
-                                  }}
-                                </p>
+                                {{
+                                  lot.estimated_value
+                                    | currency: lot.estimated_currency ?? 'EUR' : 'symbol' : '1.0-0'
+                                }}
                               }
-                            </div>
+                            </ng-container>
 
                             @if (lot.description) {
                               <p class="sub-description">{{ lot.description }}</p>
@@ -211,47 +176,43 @@
 
                             <div class="tags">
                               @if (lot.eu_funded) {
-                                <span class="chip chip--success">Financované z EÚ</span>
+                                <app-status-label tone="success">Financované z EÚ</app-status-label>
                               }
                               @if (lot.award_criterion_type; as criterion) {
-                                <span class="chip chip--neutral">{{ criterion.label_sk }}</span>
+                                <app-status-label tone="neutral">
+                                  {{ criterion.label_sk }}
+                                </app-status-label>
                               }
                               @if (lot.eordering_allowed) {
-                                <span class="chip chip--neutral">E-objednávanie</span>
+                                <app-status-label tone="neutral">E-objednávanie</app-status-label>
                               }
                               @if (lot.epayment_allowed) {
-                                <span class="chip chip--neutral">E-platby</span>
+                                <app-status-label tone="neutral">E-platby</app-status-label>
                               }
                             </div>
 
                             <p class="meta">
                               @if (lot.submission_deadline) {
-                                <span class="meta-item">
-                                  <mat-icon>schedule</mat-icon>
+                                <app-meta-item icon="schedule">
                                   Lehota na predloženie ponúk:
                                   {{ lot.submission_deadline | date: 'd. M. y, HH:mm' }}
-                                </span>
+                                </app-meta-item>
                               }
                               @if (lot.duration_value !== null) {
-                                <span class="meta-item">
-                                  <mat-icon>hourglass_empty</mat-icon>
+                                <app-meta-item icon="hourglass_empty">
                                   Trvanie: {{ lot.duration_value | number }}
                                   {{
                                     lot.duration_unit_definition?.label_sk ??
                                       lot.duration_unit ??
                                       ''
                                   }}
-                                </span>
+                                </app-meta-item>
                               }
                               @if (lot.cpv_code; as cpv) {
-                                <span class="meta-item">
-                                  <mat-icon>category</mat-icon>
-                                  {{ cpv.name_sk }}
-                                </span>
+                                <app-meta-item icon="category">{{ cpv.name_sk }}</app-meta-item>
                               }
                               @if (lot.framework_max_value) {
-                                <span class="meta-item">
-                                  <mat-icon>account_balance_wallet</mat-icon>
+                                <app-meta-item icon="account_balance_wallet">
                                   Max. hodnota rámca:
                                   {{
                                     lot.framework_max_value
@@ -260,7 +221,7 @@
                                         : 'symbol'
                                         : '1.0-0'
                                   }}
-                                </span>
+                                </app-meta-item>
                               }
                             </p>
 
@@ -274,72 +235,64 @@
                                 }
                               </p>
                             }
-                          </li>
+                          </app-sub-item>
                         }
-                      </ul>
-                    </section>
+                      </app-sub-list>
+                    </app-detail-section>
                   }
 
                   @if (notices.length > 0) {
-                    <section class="block">
-                      <h4 class="block-title">Oznámenia ({{ notices.length | number }})</h4>
-
-                      <ul class="sub-list">
+                    <app-detail-section [title]="'Oznámenia (' + (notices.length | number) + ')'">
+                      <app-sub-list>
                         @for (notice of notices; track notice.id) {
-                          <li class="sub-item">
-                            <div class="sub-head">
-                              <p class="sub-title">
-                                {{ notice.title ?? notice.notice_id }}
-                              </p>
-                              <p class="sub-value">
-                                {{
-                                  notice.published_at
-                                    ? (notice.published_at | date: 'd. M. y')
-                                    : '—'
-                                }}
-                              </p>
-                            </div>
+                          <app-sub-item>
+                            <ng-container subTitle>
+                              {{ notice.title ?? notice.notice_id }}
+                            </ng-container>
+                            <ng-container subValue>
+                              {{
+                                notice.published_at ? (notice.published_at | date: 'd. M. y') : '—'
+                              }}
+                            </ng-container>
 
                             <div class="tags">
                               @if (notice.notice_type_definition; as type) {
-                                <span class="chip chip--long">{{ type.label_sk }}</span>
+                                <app-status-label multiline>{{ type.label_sk }}</app-status-label>
                               }
                               @if (notice.form_type_definition; as form) {
-                                <span class="chip chip--neutral">{{ form.label_sk }}</span>
+                                <app-status-label tone="neutral">
+                                  {{ form.label_sk }}
+                                </app-status-label>
                               }
-                              <span class="chip chip--neutral"
-                                >verzia {{ notice.notice_version }}</span
-                              >
+                              <app-status-label tone="neutral">
+                                verzia {{ notice.notice_version }}
+                              </app-status-label>
                             </div>
 
                             <p class="meta">
-                              <span class="meta-item identifier">
+                              <app-meta-item class="identifier">
                                 <span class="identifier-label">ID oznámenia:</span>
                                 {{ notice.notice_id }}
-                              </span>
+                              </app-meta-item>
                               @if (notice.issue_date) {
-                                <span class="meta-item">
-                                  <mat-icon>event</mat-icon>
+                                <app-meta-item icon="event">
                                   Vydané: {{ notice.issue_date | date: 'd. M. y' }}
-                                </span>
+                                </app-meta-item>
                               }
                               @if (notice.legal_basis_definition; as basis) {
-                                <span class="meta-item">
-                                  <mat-icon>gavel</mat-icon>
-                                  {{ basis.label_sk }}
-                                </span>
+                                <app-meta-item icon="gavel">{{ basis.label_sk }}</app-meta-item>
                               }
                             </p>
-                          </li>
+                          </app-sub-item>
                         }
-                      </ul>
-                    </section>
+                      </app-sub-list>
+                    </app-detail-section>
                   }
                 </div>
-              </ng-template>
-            </mat-expansion-panel>
+              }
+            </app-accordion-panel>
           }
-        </mat-accordion>
+        </app-accordion>
       </div>
 
       <mat-paginator

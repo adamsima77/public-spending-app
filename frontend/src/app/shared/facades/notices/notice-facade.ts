@@ -13,12 +13,12 @@ import {
   NoticeQueryParams,
   NoticeSort,
 } from '@shared/models/notices.model';
-import { PageHeaderKpi } from '@shared/ui/page-header/models/page-header.model';
+import { PageHeaderKpi } from '@shared/ui/layout/page-header/models/page-header.model';
 import { PageParams, Paginated } from '@shared/config/tables/models/paginated.model';
 import { FilterOption } from '@shared/ui/filters/models/filter-option.model';
 import { filtersEqual } from '@shared/utils/filters-equal.util';
 import { Params } from '@angular/router';
-import { KPI_PLACEHOLDER } from '@shared/ui/page-header/models/page-header.model';
+import { KPI_PLACEHOLDER } from '@shared/ui/layout/page-header/models/page-header.model';
 
 @Service()
 export class NoticeFacade {

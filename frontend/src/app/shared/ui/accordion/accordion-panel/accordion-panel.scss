@@ -1,0 +1,103 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host(:not(:first-child)) .panel {
+  border-top: var(--border-default);
+}
+
+.panel.panel {
+  --panel-color: var(--color-primary);
+  --mat-expansion-container-background-color: var(--color-surface);
+  --mat-expansion-header-text-color: var(--color-text-primary);
+  --mat-expansion-header-description-color: var(--color-text-muted);
+  --mat-expansion-header-collapsed-state-height: auto;
+  --mat-expansion-header-expanded-state-height: auto;
+  --mat-expansion-container-shape: 0;
+
+  border-radius: 0;
+  box-shadow: none;
+  min-width: 0;
+
+  &:hover {
+    background: transparent;
+  }
+
+  mat-expansion-panel-header {
+    background: color-mix(in srgb, var(--panel-color) 8%, var(--color-surface));
+    min-height: 56px; /* minimum namiesto pevnej výšky */
+    transition: background var(--transition-fast);
+
+    &:hover {
+      background: color-mix(in srgb, var(--panel-color) 14%, var(--color-surface));
+    }
+  }
+
+  mat-panel-title {
+    flex: 1 1 0;
+    margin-right: var(--spacing-3);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .panel-description {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    margin-left: auto;
+    margin-right: 0;
+    max-width: 50%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+
+  &--buyer {
+    --panel-color: var(--color-primary);
+  }
+
+  &--supplier {
+    --panel-color: var(--color-secondary);
+  }
+
+  &--bidder {
+    --panel-color: var(--chart-color-5);
+  }
+}
+
+.panel-icon {
+  align-items: center;
+  background: var(--panel-color);
+  border-radius: var(--radius-full);
+  color: var(--color-text-on-primary);
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 32px;
+  justify-content: center;
+  margin-right: var(--spacing-3);
+  width: 32px;
+
+  mat-icon {
+    font-size: var(--font-size-lg);
+    height: auto;
+    width: auto;
+  }
+}
+
+.panel-description {
+  justify-content: flex-end;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 640px) {
+  .panel-icon {
+    height: 30px;
+    margin-right: var(--spacing-2);
+    width: 30px;
+  }
+
+  .panel-description {
+    display: none;
+  }
+}

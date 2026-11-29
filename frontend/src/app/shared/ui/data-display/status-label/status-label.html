@@ -1,0 +1,10 @@
+<span
+  class="status-label"
+  [class.status-label--primary]="tone() === 'primary'"
+  [class.status-label--secondary]="tone() === 'secondary'"
+  [class.status-label--neutral]="tone() === 'neutral'"
+  [class.status-label--success]="tone() === 'success'"
+  [class.status-label--multiline]="multiline()"
+>
+  <ng-content />
+</span>

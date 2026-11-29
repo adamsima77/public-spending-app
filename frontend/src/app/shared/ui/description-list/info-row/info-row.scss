@@ -1,0 +1,19 @@
+:host {
+  display: contents;
+}
+
+dt {
+  color: var(--color-text-muted);
+}
+
+dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 640px) {
+  dd {
+    margin-bottom: var(--spacing-3);
+  }
+}

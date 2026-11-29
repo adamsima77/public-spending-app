@@ -1,0 +1,14 @@
+:host {
+  display: grid;
+  gap: var(--spacing-2) var(--spacing-6);
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  margin-top: 20px;
+  min-width: 0;
+}
+
+@media (width < 640px) {
+  :host {
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

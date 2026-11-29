@@ -24,12 +24,12 @@ import {
   SettledContractQueryParams,
   SettledContractSort,
 } from '@shared/models/settled-contracts.model';
-import { PageHeaderKpi } from '@shared/ui/page-header/models/page-header.model';
+import { PageHeaderKpi } from '@shared/ui/layout/page-header/models/page-header.model';
 import { PageParams, Paginated } from '@shared/config/tables/models/paginated.model';
 import { FilterOption } from '@shared/ui/filters/models/filter-option.model';
 import { FilterService } from '@generated';
 import { filtersEqual } from '@shared/utils/filters-equal.util';
-import { KPI_PLACEHOLDER } from '@shared/ui/page-header/models/page-header.model';
+import { KPI_PLACEHOLDER } from '@shared/ui/layout/page-header/models/page-header.model';
 
 @Service()
 export class SettledContractFacade {
