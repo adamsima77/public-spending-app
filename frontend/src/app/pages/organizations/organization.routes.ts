@@ -7,50 +7,49 @@ export const ORGANIZATION_ROUTES: Routes = [
   },
   {
     path: ':id',
-    loadComponent: () =>
-      import('./detail/organization-detail.component').then((m) => m.OrganizationDetailComponent),
+    loadComponent: () => import('./detail/organization-detail').then((m) => m.OrganizationDetail),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'prehlad' },
       {
         path: 'prehlad',
         loadComponent: () =>
-          import('./tabs/organization-summary.component/organization-summary.component').then(
-            (m) => m.OrganizationSummaryComponent,
+          import('./tabs/organization-summary/organization-summary').then(
+            (m) => m.OrganizationSummary,
           ),
       },
       {
         path: 'obstaravania',
         loadComponent: () =>
-          import('./tabs/organization-procedures.component/organization-procedures.component').then(
-            (m) => m.OrganizationProceduresComponent,
+          import('./tabs/organization-procedures/organization-procedures').then(
+            (m) => m.OrganizationProcedures,
           ),
       },
       {
         path: 'vyhrate-zakazky',
         loadComponent: () =>
-          import('./tabs//organization-won-lots.component/organization-won-lots.component').then(
-            (m) => m.OrganizationWonLotsComponent,
+          import('./tabs/organization-won-lots/organization-won-lots').then(
+            (m) => m.OrganizationWonLots,
           ),
       },
       {
         path: 'ponuky',
         loadComponent: () =>
-          import('./tabs/organization-tenders.component/organization-tenders.component').then(
-            (m) => m.OrganizationTendersComponent,
+          import('./tabs/organization-tenders/organization-tenders').then(
+            (m) => m.OrganizationTenders,
           ),
       },
       {
         path: 'zmluvy',
         loadComponent: () =>
-          import('./tabs/organization-contracts.component/organization-contracts.component').then(
-            (m) => m.OrganizationContractsComponent,
+          import('./tabs/organization-contracts/organization-contracts').then(
+            (m) => m.OrganizationContracts,
           ),
       },
       {
         path: 'vyvoj',
         loadComponent: () =>
-          import('./tabs/organization-timeline.component/organization-timeline.component').then(
-            (m) => m.OrganizationTimelineComponent,
+          import('./tabs/organization-timeline/organization-timeline').then(
+            (m) => m.OrganizationTimeline,
           ),
       },
     ],

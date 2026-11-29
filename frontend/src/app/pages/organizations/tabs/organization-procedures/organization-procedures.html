@@ -1,0 +1,357 @@
+@if (facade.errorProcedures()) {
+  <div class="state">
+    <p>Obstarávania sa nepodarilo načítať.</p>
+    <button mat-stroked-button type="button" (click)="facade.reloadProcedures()">
+      <mat-icon>refresh</mat-icon>
+      Skúsiť znova
+    </button>
+  </div>
+} @else if (facade.procedures(); as result) {
+  <div class="procedures">
+    <header class="procedures-head">
+      <h2 class="section-title">Obstarávania</h2>
+      <span class="total">{{ result.meta.total | number }} spolu</span>
+    </header>
+
+    @if (result.data.length === 0) {
+      <div class="state">
+        <mat-icon>inbox</mat-icon>
+        <p>Organizácia zatiaľ nemá žiadne obstarávania.</p>
+      </div>
+    } @else {
+      <div class="list" [class.list--loading]="facade.isLoadingProcedures()">
+        <app-progress-bar class="list-progress" [loading]="facade.isLoadingProcedures()" />
+
+        <mat-accordion displayMode="flat" multi>
+          @for (procedure of result.data; track procedure.id) {
+            @let lots = procedure.notice_lots ?? [];
+            @let notices = procedure.notices ?? [];
+
+            <mat-expansion-panel class="panel">
+              <mat-expansion-panel-header>
+                <div class="head">
+                  <div class="head-main">
+                    <h3 class="head-title">{{ procedure.title ?? 'Bez názvu' }}</h3>
+
+                    <div class="tags">
+                      @if (procedure.procedure_type_definition; as type) {
+                        <span class="chip">{{ type.label_sk }}</span>
+                      }
+                      @if (procedure.contract_nature; as nature) {
+                        <span class="chip chip--secondary">{{ nature.label_sk }}</span>
+                      }
+                      @if (lots.length > 0) {
+                        <span class="chip chip--neutral">
+                          {{ lots.length | number }}
+                          {{ lots.length === 1 ? 'časť' : 'častí' }}
+                        </span>
+                      }
+                    </div>
+
+                    <p class="meta">
+                      @if (procedure.cpv_code; as cpv) {
+                        <span class="meta-item">
+                          <mat-icon>category</mat-icon>
+                          {{ cpv.name_sk }}
+                        </span>
+                      }
+                      @if (
+                        procedure.nut_code?.name_sk ?? procedure.place_of_performance;
+                        as place
+                      ) {
+                        <span class="meta-item">
+                          <mat-icon>location_on</mat-icon>
+                          {{ place }}
+                        </span>
+                      }
+                    </p>
+                  </div>
+
+                  <div class="head-value">
+                    @if (procedure.estimated_value) {
+                      <p class="value">
+                        {{
+                          procedure.estimated_value
+                            | currency: procedure.currency ?? 'EUR' : 'symbol' : '1.0-0'
+                        }}
+                      </p>
+                      <p class="value-label">predpokladaná hodnota</p>
+                    } @else {
+                      <p class="value value--empty">—</p>
+                    }
+                  </div>
+                </div>
+              </mat-expansion-panel-header>
+
+              <ng-template matExpansionPanelContent>
+                <div class="body">
+                  @if (procedure.description) {
+                    <section class="block">
+                      <h4 class="block-title">Popis</h4>
+                      <p class="description">{{ procedure.description }}</p>
+                    </section>
+                  }
+
+                  <section class="block">
+                    <h4 class="block-title">Základné údaje</h4>
+                    <dl class="info-list">
+                      <dt>Identifikátor</dt>
+                      <dd>{{ procedure.procedure_identifier ?? '—' }}</dd>
+
+                      <dt>Referencia</dt>
+                      <dd>{{ procedure.procedure_reference ?? '—' }}</dd>
+
+                      <dt>Zdrojové ID</dt>
+                      <dd>{{ procedure.source_order_id ?? '—' }}</dd>
+
+                      <dt>Typ postupu</dt>
+                      <dd>
+                        {{
+                          procedure.procedure_type_definition?.label_sk ??
+                            procedure.procedure_type ??
+                            '—'
+                        }}
+                      </dd>
+
+                      <dt>Druh zákazky</dt>
+                      <dd>
+                        {{ procedure.contract_nature?.label_sk ?? procedure.contract_type ?? '—' }}
+                      </dd>
+
+                      <dt>Hlavné CPV</dt>
+                      <dd>
+                        @if (procedure.cpv_code; as cpv) {
+                          {{ cpv.name_sk }}
+                          <span class="code">{{ cpv.code }}</span>
+                        } @else {
+                          {{ procedure.main_cpv ?? '—' }}
+                        }
+                      </dd>
+
+                      <dt>Región (NUTS)</dt>
+                      <dd>
+                        @if (procedure.nut_code; as nut) {
+                          {{ nut.name_sk }}
+                          <span class="code">{{ nut.code }}</span>
+                        } @else {
+                          {{ procedure.nuts_code ?? '—' }}
+                        }
+                      </dd>
+
+                      <dt>Miesto plnenia</dt>
+                      <dd>{{ procedure.place_of_performance ?? '—' }}</dd>
+
+                      @if (procedure.performance_note) {
+                        <dt>Poznámka k plneniu</dt>
+                        <dd>{{ procedure.performance_note }}</dd>
+                      }
+
+                      <dt>Profil obstarávateľa</dt>
+                      <dd>
+                        @if (procedure.buyer_profile_url; as url) {
+                          <a [href]="url" rel="noopener" target="_blank">
+                            {{ url }}
+                            <mat-icon class="inline-icon">open_in_new</mat-icon>
+                          </a>
+                        } @else {
+                          —
+                        }
+                      </dd>
+
+                      <dt>Vytvorené</dt>
+                      <dd>
+                        {{
+                          procedure.created_at
+                            ? (procedure.created_at | date: 'd. M. y, HH:mm')
+                            : '—'
+                        }}
+                      </dd>
+
+                      <dt>Aktualizované</dt>
+                      <dd>
+                        {{
+                          procedure.updated_at
+                            ? (procedure.updated_at | date: 'd. M. y, HH:mm')
+                            : '—'
+                        }}
+                      </dd>
+                    </dl>
+                  </section>
+
+                  @if (lots.length > 0) {
+                    <section class="block">
+                      <h4 class="block-title">Časti zákazky ({{ lots.length | number }})</h4>
+
+                      <ul class="sub-list">
+                        @for (lot of lots; track lot.id) {
+                          <li class="sub-item">
+                            <div class="sub-head">
+                              <div class="sub-main">
+                                <p class="sub-title">
+                                  <span class="lot-reference">{{ lot.lot_reference }}</span>
+                                  {{ lot.title ?? 'Bez názvu' }}
+                                </p>
+                              </div>
+                              @if (lot.estimated_value) {
+                                <p class="sub-value">
+                                  {{
+                                    lot.estimated_value
+                                      | currency
+                                        : lot.estimated_currency ?? 'EUR'
+                                        : 'symbol'
+                                        : '1.0-0'
+                                  }}
+                                </p>
+                              }
+                            </div>
+
+                            @if (lot.description) {
+                              <p class="sub-description">{{ lot.description }}</p>
+                            }
+
+                            <div class="tags">
+                              @if (lot.eu_funded) {
+                                <span class="chip chip--success">Financované z EÚ</span>
+                              }
+                              @if (lot.award_criterion_type; as criterion) {
+                                <span class="chip chip--neutral">{{ criterion.label_sk }}</span>
+                              }
+                              @if (lot.eordering_allowed) {
+                                <span class="chip chip--neutral">E-objednávanie</span>
+                              }
+                              @if (lot.epayment_allowed) {
+                                <span class="chip chip--neutral">E-platby</span>
+                              }
+                            </div>
+
+                            <p class="meta">
+                              @if (lot.submission_deadline) {
+                                <span class="meta-item">
+                                  <mat-icon>schedule</mat-icon>
+                                  Lehota na predloženie ponúk:
+                                  {{ lot.submission_deadline | date: 'd. M. y, HH:mm' }}
+                                </span>
+                              }
+                              @if (lot.duration_value !== null) {
+                                <span class="meta-item">
+                                  <mat-icon>hourglass_empty</mat-icon>
+                                  Trvanie: {{ lot.duration_value | number }}
+                                  {{
+                                    lot.duration_unit_definition?.label_sk ??
+                                      lot.duration_unit ??
+                                      ''
+                                  }}
+                                </span>
+                              }
+                              @if (lot.cpv_code; as cpv) {
+                                <span class="meta-item">
+                                  <mat-icon>category</mat-icon>
+                                  {{ cpv.name_sk }}
+                                </span>
+                              }
+                              @if (lot.framework_max_value) {
+                                <span class="meta-item">
+                                  <mat-icon>account_balance_wallet</mat-icon>
+                                  Max. hodnota rámca:
+                                  {{
+                                    lot.framework_max_value
+                                      | currency
+                                        : lot.framework_max_currency ?? 'EUR'
+                                        : 'symbol'
+                                        : '1.0-0'
+                                  }}
+                                </span>
+                              }
+                            </p>
+
+                            @if (lot.detail_url || lot.document_url) {
+                              <p class="links">
+                                @if (lot.detail_url; as url) {
+                                  <a [href]="url" rel="noopener" target="_blank">Detail</a>
+                                }
+                                @if (lot.document_url; as url) {
+                                  <a [href]="url" rel="noopener" target="_blank">Dokumenty</a>
+                                }
+                              </p>
+                            }
+                          </li>
+                        }
+                      </ul>
+                    </section>
+                  }
+
+                  @if (notices.length > 0) {
+                    <section class="block">
+                      <h4 class="block-title">Oznámenia ({{ notices.length | number }})</h4>
+
+                      <ul class="sub-list">
+                        @for (notice of notices; track notice.id) {
+                          <li class="sub-item">
+                            <div class="sub-head">
+                              <p class="sub-title">
+                                {{ notice.title ?? notice.notice_id }}
+                              </p>
+                              <p class="sub-value">
+                                {{
+                                  notice.published_at
+                                    ? (notice.published_at | date: 'd. M. y')
+                                    : '—'
+                                }}
+                              </p>
+                            </div>
+
+                            <div class="tags">
+                              @if (notice.notice_type_definition; as type) {
+                                <span class="chip chip--long">{{ type.label_sk }}</span>
+                              }
+                              @if (notice.form_type_definition; as form) {
+                                <span class="chip chip--neutral">{{ form.label_sk }}</span>
+                              }
+                              <span class="chip chip--neutral"
+                                >verzia {{ notice.notice_version }}</span
+                              >
+                            </div>
+
+                            <p class="meta">
+                              <span class="meta-item identifier">
+                                <span class="identifier-label">ID oznámenia:</span>
+                                {{ notice.notice_id }}
+                              </span>
+                              @if (notice.issue_date) {
+                                <span class="meta-item">
+                                  <mat-icon>event</mat-icon>
+                                  Vydané: {{ notice.issue_date | date: 'd. M. y' }}
+                                </span>
+                              }
+                              @if (notice.legal_basis_definition; as basis) {
+                                <span class="meta-item">
+                                  <mat-icon>gavel</mat-icon>
+                                  {{ basis.label_sk }}
+                                </span>
+                              }
+                            </p>
+                          </li>
+                        }
+                      </ul>
+                    </section>
+                  }
+                </div>
+              </ng-template>
+            </mat-expansion-panel>
+          }
+        </mat-accordion>
+      </div>
+
+      <mat-paginator
+        [disabled]="facade.isLoadingProcedures()"
+        [length]="result.meta.total"
+        [pageIndex]="facade.pageProcedures() - 1"
+        [pageSize]="facade.perPageProcedures()"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="facade.onPageChange($event)"
+      />
+    }
+  </div>
+} @else {
+  <app-spinner-loader />
+}

@@ -2745,6 +2745,14 @@
                         }
                     },
                     {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
                         "name": "per_page",
                         "in": "query",
                         "schema": {
@@ -2785,7 +2793,10 @@
                                                         "required": [
                                                             "procedure_type_definition",
                                                             "contract_nature",
-                                                            "cpv_code"
+                                                            "cpv_code",
+                                                            "nut_code",
+                                                            "notices",
+                                                            "notice_lots"
                                                         ]
                                                     }
                                                 ]
@@ -2982,6 +2993,14 @@
                         "description": "The organization ID",
                         "schema": {
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
                         }
                     },
                     {
@@ -3224,6 +3243,14 @@
                         }
                     },
                     {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
                         "name": "per_page",
                         "in": "query",
                         "schema": {
@@ -3417,6 +3444,14 @@
                         "description": "The organization ID",
                         "schema": {
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
                         }
                     },
                     {

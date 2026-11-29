@@ -23,11 +23,11 @@ import { Organization, OrganizationSort } from '@shared/models/organizations.mod
 import { MatCardModule } from '@angular/material/card';
 import { roleOptions } from '@shared/config/filters/organization-role.config';
 import { OrganizationFilters } from '@components/ui/organization-filters/organization-filters';
-import { PageCardShellComponent } from '@shared/ui/wrappers/page-card-shell.component/page-card-shell.component';
+import { PageCardShell } from '@shared/ui/wrappers/page-card-shell/page-card-shell';
 
 @Component({
   imports: [
-    PageCardShellComponent,
+    PageCardShell,
     DataTable,
     MatButtonModule,
     MatIconModule,

@@ -18,10 +18,10 @@ import { PageParams } from '@shared/config/tables/models/paginated.model';
 import { paginatedSizes } from '@shared/config/tables/paginated-sizes.config';
 import { SettledContract, SettledContractSort } from '@shared/models/settled-contracts.model';
 import { SettledContractFilters } from '@components/ui/settled-contract-filters/settled-contract-filters';
-import { PageCardShellComponent } from '@shared/ui/wrappers/page-card-shell.component/page-card-shell.component';
+import { PageCardShell } from '@shared/ui/wrappers/page-card-shell/page-card-shell';
 
 @Component({
-  imports: [PageCardShellComponent, DataTable, SettledContractFilters],
+  imports: [PageCardShell, DataTable, SettledContractFilters],
   selector: 'app-settled-contracts',
   styleUrl: './settled-contracts.scss',
   templateUrl: './settled-contracts.html',

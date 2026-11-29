@@ -1,20 +1,21 @@
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeSk from '@angular/common/locales/sk';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { MatPaginatorIntl } from '@angular/material/paginator';
+import { provideClientHydration } from '@angular/platform-browser';
 import {
   ActivatedRouteSnapshot,
   provideRouter,
   withComponentInputBinding,
   withViewTransitions,
 } from '@angular/router';
-import { routes } from './app.routes';
-import { provideHttpClient } from '@angular/common/http';
-import { provideApiConfiguration } from './generated';
-import { environment } from '../environments/environment';
-import { provideClientHydration } from '@angular/platform-browser';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { ssrApiUrlInterceptor } from '@shared/interceptors/ssr-api-url.interceptor';
+import { environment } from '../environments/environment';
+import { routes } from './app.routes';
+import { provideApiConfiguration } from './generated';
 import { SlovakPaginatorIntl } from './shared/translations/slovak-paginator-intl';
-import { MatPaginatorIntl } from '@angular/material/paginator';
 
 registerLocaleData(localeSk);
 
@@ -39,7 +40,7 @@ export const appConfig: ApplicationConfig = {
         },
       }),
     ),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([ssrApiUrlInterceptor])),
     provideApiConfiguration(environment.apiUrl),
     provideClientHydration(),
     provideCharts(withDefaultRegisterables()),

@@ -19,10 +19,10 @@ import { NOTICE_COLUMNS } from '@shared/config/tables/notice-table.config';
 import { PageParams } from '@shared/config/tables/models/paginated.model';
 import { paginatedSizes } from '@shared/config/tables/paginated-sizes.config';
 import { Notice, NoticeSort } from '@shared/models/notices.model';
-import { PageCardShellComponent } from '@shared/ui/wrappers/page-card-shell.component/page-card-shell.component';
+import { PageCardShell } from '@shared/ui/wrappers/page-card-shell/page-card-shell';
 
 @Component({
-  imports: [PageCardShellComponent, DataTable, NoticeFilters],
+  imports: [PageCardShell, DataTable, NoticeFilters],
   selector: 'app-notices',
   styleUrl: './notices.scss',
   templateUrl: './notices.html',
