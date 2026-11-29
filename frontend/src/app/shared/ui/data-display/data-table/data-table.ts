@@ -12,6 +12,7 @@ import { MatSortModule, Sort } from '@angular/material/sort';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
+import { ViewportScroller } from '@angular/common';
 
 @Component({
   imports: [
@@ -48,11 +49,12 @@ export class DataTable<T> {
   protected readonly displayedColumns = computed(() => this.columns().map((c) => c.key));
   readonly pageSizeOptions = input([10, 25, 50, 100]);
 
+  private readonly viewportScroller = inject(ViewportScroller);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected onPage(event: PageEvent): void {
     this.pageChange.emit(event);
-    this.host.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.viewportScroller.scrollToPosition([0, 350], { behavior: 'smooth' });
   }
 
   readonly sort = input<Sort>();

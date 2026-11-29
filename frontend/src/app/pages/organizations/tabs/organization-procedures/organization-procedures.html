@@ -294,14 +294,13 @@
           }
         </app-accordion>
       </div>
-
       <mat-paginator
         [disabled]="facade.isLoadingProcedures()"
         [length]="result.meta.total"
         [pageIndex]="facade.pageProcedures() - 1"
         [pageSize]="facade.perPageProcedures()"
         [pageSizeOptions]="[10, 25, 50]"
-        (page)="facade.onPageChange($event)"
+        (page)="onPaginatorPageChange($event)"
       />
     }
   </div>

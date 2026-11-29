@@ -8,6 +8,7 @@
 }
 
 .panel.panel {
+  --mat-expansion-header-text-display: flex;
   --panel-color: var(--color-primary);
   --mat-expansion-container-background-color: var(--color-surface);
   --mat-expansion-header-text-color: var(--color-text-primary);
@@ -24,10 +25,18 @@
     background: transparent;
   }
 
+  .panel-description {
+    padding-right: var(--spacing-6);
+  }
+
   mat-expansion-panel-header {
     background: color-mix(in srgb, var(--panel-color) 8%, var(--color-surface));
-    min-height: 56px; /* minimum namiesto pevnej výšky */
+    min-height: 56px;
     transition: background var(--transition-fast);
+
+    .mat-expansion-indicator {
+      margin-left: var(--spacing-3);
+    }
 
     &:hover {
       background: color-mix(in srgb, var(--panel-color) 14%, var(--color-surface));

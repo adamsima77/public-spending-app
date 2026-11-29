@@ -1,8 +1,8 @@
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe, ViewportScroller } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { OrganizationProceduresFacade } from '@shared/facades/organizations/organization-detail/organization-procedure-facade/organization-procedures-facade';
 import { Accordion } from '@shared/ui/accordion/accordion-wrapper/accordion';
 import { AccordionPanel } from '@shared/ui/accordion/accordion-panel/accordion-panel';
@@ -43,4 +43,10 @@ import { SubList } from '@shared/ui/description-list/sub-list/sub-list';
 })
 export class OrganizationProcedures {
   protected readonly facade = inject(OrganizationProceduresFacade);
+  private readonly viewportScroller = inject(ViewportScroller);
+
+  onPaginatorPageChange(event: PageEvent): void {
+    this.facade.onPageChange(event);
+    this.viewportScroller.scrollToPosition([0, 0], { behavior: 'smooth' });
+  }
 }
