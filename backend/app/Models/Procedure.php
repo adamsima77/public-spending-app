@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Procedure extends Model
 {
@@ -75,5 +76,15 @@ class Procedure extends Model
     public function notices(): HasMany
     {
         return $this->hasMany(Notice::class);
+    }
+
+    public function lotSuppliers(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            LotSupplier::class,
+            NoticeLot::class,
+            'procedure_id',
+            'lot_id',
+        );
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -64,5 +65,18 @@ class LotTender extends Model
             'lot_tender_id',
             'settled_contract_id',
         );
+    }
+
+    public function scopeWithIsWinner(Builder $query): Builder
+    {
+        return $query->withExists([
+            'organizations as is_winner' => fn(Builder $q) => $q->whereIn(
+                'organizations.id',
+                LotSupplier::query()
+                    ->select('organization_id')
+                    ->whereColumn('lot_suppliers.lot_id', 'lot_tenders.lot_id')
+                    ->whereColumn('lot_suppliers.notice_record_id', 'lot_tenders.notice_record_id'),
+            ),
+        ]);
     }
 }

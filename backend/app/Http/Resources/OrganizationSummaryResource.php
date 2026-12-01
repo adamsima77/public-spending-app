@@ -9,6 +9,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class OrganizationSummaryResource extends JsonResource
 {
+    /**
+     * @return array<string, mixed>
+     */
     public function toArray(Request $request): array
     {
         return [
@@ -20,7 +23,9 @@ class OrganizationSummaryResource extends JsonResource
             ],
             'buyer' => [
                 'procedures_count' => (int) $this->resource['buyer']['procedures_count'],
+                'awarded_procedures_count' => (int) $this->resource['buyer']['awarded_procedures_count'],
                 'total_estimated_value_eur' => (float) $this->resource['buyer']['total_estimated_value_eur'],
+                'total_actual_value_eur' => (float) $this->resource['buyer']['total_actual_value_eur'],
             ],
             'supplier' => [
                 'won_lots_count' => (int) $this->resource['supplier']['won_lots_count'],

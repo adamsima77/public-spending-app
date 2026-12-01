@@ -72,6 +72,20 @@
   &--bidder {
     --panel-color: var(--chart-color-5);
   }
+
+  &--flat {
+    mat-expansion-panel-header {
+      background: transparent;
+
+      &:hover {
+        background: color-mix(in srgb, var(--panel-color) 6%, var(--color-surface));
+      }
+    }
+
+    &.mat-expanded mat-expansion-panel-header {
+      background: color-mix(in srgb, var(--panel-color) 8%, var(--color-surface));
+    }
+  }
 }
 
 .panel-icon {

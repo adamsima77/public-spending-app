@@ -3043,7 +3043,12 @@
                                                         "type": "object",
                                                         "required": [
                                                             "procedure",
-                                                            "cpv_code"
+                                                            "cpv_code",
+                                                            "nut_code",
+                                                            "duration_unit_definition",
+                                                            "award_criterion_type",
+                                                            "lot_results",
+                                                            "tenders"
                                                         ]
                                                     }
                                                 ]
@@ -5493,6 +5498,9 @@
                             }
                         ]
                     },
+                    "notice": {
+                        "$ref": "#/components/schemas/NoticeResource"
+                    },
                     "award_outcome_definition": {
                         "anyOf": [
                             {
@@ -5625,12 +5633,6 @@
                             "null"
                         ]
                     },
-                    "rank": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
                     "subcontracting": {
                         "type": [
                             "string",
@@ -5671,6 +5673,15 @@
                     "notice": {
                         "$ref": "#/components/schemas/NoticeResource"
                     },
+                    "rank": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "is_winner": {
+                        "type": "boolean"
+                    },
                     "subcontracting_definition": {
                         "anyOf": [
                             {
@@ -5704,11 +5715,12 @@
                     "tender_value",
                     "tender_currency",
                     "tendering_party_ref",
-                    "rank",
                     "subcontracting",
                     "extra_fields",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "rank",
+                    "is_winner"
                 ],
                 "title": "LotTenderResource"
             },
@@ -5865,6 +5877,12 @@
                             "null"
                         ]
                     },
+                    "winning_amount": {
+                        "type": "string"
+                    },
+                    "winning_currency": {
+                        "type": "string"
+                    },
                     "main_cpv": {
                         "type": [
                             "string",
@@ -5973,6 +5991,9 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "winning_notice_record_id": {
+                        "type": "string"
                     },
                     "extra_fields": {
                         "type": [
@@ -6564,13 +6585,21 @@
                             "procedures_count": {
                                 "type": "integer"
                             },
+                            "awarded_procedures_count": {
+                                "type": "integer"
+                            },
                             "total_estimated_value_eur": {
+                                "type": "number"
+                            },
+                            "total_actual_value_eur": {
                                 "type": "number"
                             }
                         },
                         "required": [
                             "procedures_count",
-                            "total_estimated_value_eur"
+                            "awarded_procedures_count",
+                            "total_estimated_value_eur",
+                            "total_actual_value_eur"
                         ]
                     },
                     "supplier": {
@@ -6783,6 +6812,9 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "actual_value": {
+                        "type": "number"
                     },
                     "buyer": {
                         "anyOf": [

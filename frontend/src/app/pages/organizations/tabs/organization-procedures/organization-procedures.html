@@ -7,8 +7,8 @@
     </button>
   </div>
 } @else if (facade.procedures(); as result) {
-  <div class="procedures">
-    <header class="procedures-head">
+  <div class="panel-list">
+    <header class="panel-list-head">
       <h2 class="section-title">Obstarávania</h2>
       <span class="total">{{ result.meta.total | number }} spolu</span>
     </header>
@@ -27,7 +27,7 @@
             @let lots = procedure.notice_lots ?? [];
             @let notices = procedure.notices ?? [];
 
-            <app-accordion-panel #panel="appAccordionPanel">
+            <app-accordion-panel #panel="appAccordionPanel" variant="flat">
               <div class="head" panelHeader>
                 <div class="head-main">
                   <h3 class="head-title">{{ procedure.title ?? 'Bez názvu' }}</h3>
@@ -58,7 +58,12 @@
                 </div>
 
                 <div class="head-value">
-                  @if (procedure.estimated_value) {
+                  @if (procedure.actual_value; as actual) {
+                    <p class="value">
+                      {{ actual | currency: procedure.currency ?? 'EUR' : 'symbol' : '1.0-0' }}
+                    </p>
+                    <p class="value-label">skutočná hodnota</p>
+                  } @else if (procedure.estimated_value) {
                     <p class="value">
                       {{
                         procedure.estimated_value
@@ -131,6 +136,22 @@
                             {{ url }}
                             <mat-icon class="inline-icon">open_in_new</mat-icon>
                           </a>
+                        } @else {
+                          —
+                        }
+                      </app-info-row>
+                      <app-info-row label="Skutočná hodnota">
+                        @if (procedure.actual_value; as actual) {
+                          {{ actual | currency: procedure.currency ?? 'EUR' : 'symbol' : '1.0-2' }}
+                        } @else {
+                          —
+                        }
+                      </app-info-row>
+                      <app-info-row label="Predpokladaná hodnota">
+                        @if (procedure.estimated_value; as estimated) {
+                          {{
+                            estimated | currency: procedure.currency ?? 'EUR' : 'symbol' : '1.0-2'
+                          }}
                         } @else {
                           —
                         }

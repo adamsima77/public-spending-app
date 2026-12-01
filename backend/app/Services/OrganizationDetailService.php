@@ -27,6 +27,16 @@ class OrganizationDetailService
         $wonLotsCount = $this->wins($org)->distinct()->count('lot_id');
         $tendersCount = $this->bids($org)->count();
 
+        $actualValue = (float) LotSupplier::query()
+            ->current()
+            ->where('winning_currency', 'EUR')
+            ->whereHas('lot.procedure', fn(Builder $q) => $q->where('buyer_id', $org->id))
+            ->sum('winning_amount');
+
+        $awardedProceduresCount = $procedures->clone()
+            ->whereHas('lotSuppliers', fn(Builder $q) => $q->current())
+            ->count();
+
         return [
             'organization' => $org->load(['nutCode', 'companySize']),
             'roles' => [
@@ -36,9 +46,11 @@ class OrganizationDetailService
             ],
             'buyer' => [
                 'procedures_count' => $proceduresCount,
+                'awarded_procedures_count' => $awardedProceduresCount,
                 'total_estimated_value_eur' => (float) $procedures->clone()
                     ->where('currency', 'EUR')
                     ->sum('estimated_value'),
+                'total_actual_value_eur' => $actualValue,
             ],
             'supplier' => [
                 'won_lots_count' => $wonLotsCount,
@@ -71,6 +83,10 @@ class OrganizationDetailService
                     ->with(['noticeType', 'formType'])
                     ->orderByDesc('published_at'),
             ])
+            ->withSum(
+                ['lotSuppliers' => fn($query) => $query->current()->where('winning_currency', 'EUR')],
+                'winning_amount',
+            )
             ->latest('id')
             ->paginate($perPage);
     }
@@ -109,7 +125,27 @@ class OrganizationDetailService
     {
         return $org->suppliedLots()
             ->whereIn('lot_suppliers.notice_record_id', Notice::query()->current()->select('id'))
-            ->with(['procedure.buyer:id,name', 'cpvCode'])
+            ->with([
+                'procedure.buyer:id,name',
+                'cpvCode',
+                'nutCode',
+                'awardCriterionType',
+                'durationUnit',
+                'tenders' => fn($query) => $query
+                    ->withIsWinner()
+                    ->orderByDesc('notice_record_id')
+                    ->orderByDesc('is_winner')
+                    ->orderBy('rank')
+                    ->with([
+                        'organizations:id,name,cin,town,country',
+                        'subcontractingApplicability',
+                        'notice.noticeType',
+                        'notice.formType',
+                    ]),
+                'lotResults' => fn($query) => $query
+                    ->orderByDesc('notice_record_id')
+                    ->with(['awardOutcome', 'nonAwardReason', 'notice.noticeType', 'notice.formType']),
+            ])
             ->orderByPivot('id', 'desc')
             ->paginate($perPage);
     }

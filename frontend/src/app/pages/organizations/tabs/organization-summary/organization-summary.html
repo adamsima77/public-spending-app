@@ -18,7 +18,7 @@
         variant="buyer"
         icon="account_balance"
         heading="Ako obstarávateľ"
-        [description]="buyer.total_estimated_value_eur | currency: 'EUR' : 'symbol' : '1.0-0'"
+        [description]="buyer.total_actual_value_eur | currency: 'EUR' : 'symbol' : '1.0-0'"
         [expanded]="true"
       >
         <div class="panel-body">
@@ -26,13 +26,19 @@
             <app-info-row label="Počet obstarávaní">
               {{ buyer.procedures_count | number }}
             </app-info-row>
+            <app-info-row label="Obstarávania s víťazom">
+              {{ buyer.awarded_procedures_count | number }}
+            </app-info-row>
+            <app-info-row label="Skutočná hodnota spolu">
+              {{ buyer.total_actual_value_eur | currency: 'EUR' : 'symbol' : '1.0-0' }}
+            </app-info-row>
             <app-info-row label="Predpokladaná hodnota spolu">
               {{ buyer.total_estimated_value_eur | currency: 'EUR' : 'symbol' : '1.0-0' }}
             </app-info-row>
-            <app-info-row label="Priemerná hodnota obstarávania">
-              @if (buyer.procedures_count > 0) {
+            <app-info-row label="Priemerná skutočná hodnota">
+              @if (buyer.awarded_procedures_count > 0) {
                 {{
-                  buyer.total_estimated_value_eur / buyer.procedures_count
+                  buyer.total_actual_value_eur / buyer.awarded_procedures_count
                     | currency: 'EUR' : 'symbol' : '1.0-0'
                 }}
               } @else {

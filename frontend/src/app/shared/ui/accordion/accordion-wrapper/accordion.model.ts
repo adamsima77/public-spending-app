@@ -1,1 +1,1 @@
-export type AccordionVariant = 'default' | 'buyer' | 'supplier' | 'bidder';
+export type AccordionVariant = 'default' | 'buyer' | 'supplier' | 'bidder' | 'flat';

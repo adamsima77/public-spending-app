@@ -1,7 +1,30 @@
-import { inject, Service, signal, linkedSignal } from '@angular/core';
+import { inject, linkedSignal, Service, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { OrganizationDetailService } from '@generated';
+import { PageEvent } from '@angular/material/paginator';
+import {
+  LotResultResource,
+  LotTenderResource,
+  NoticeLotResource,
+  NoticeResource,
+  OrganizationDetailService,
+} from '@generated';
 import { OrganizationDetailStore } from '@shared/facades/organizations/organization-detail/organization-detail-store';
+
+export interface NoticeGroup {
+  isCurrent: boolean;
+  notice: NoticeResource | null;
+  recordId: number;
+  results: LotResultResource[];
+  tenders: LotTenderResource[];
+}
+
+export interface NoticeView {
+  currentNotice: NoticeResource | null;
+  currentResults: LotResultResource[];
+  currentTenders: LotTenderResource[];
+  historyResults: LotResultResource[];
+  historyTenders: LotTenderResource[];
+}
 
 @Service()
 export class OrganizationWonLotsFacade {
@@ -25,7 +48,7 @@ export class OrganizationWonLotsFacade {
     stream: ({ params }) =>
       this.store.get(
         params.organization,
-        `won-lots:${params.page.toString()}: ${params.per_page.toString()}`,
+        `won-lots:${params.page.toString()}:${params.per_page.toString()}`,
         () => this.api.organizationDetailWonLots(params),
       ),
   });
@@ -34,4 +57,33 @@ export class OrganizationWonLotsFacade {
   readonly isLoadingWonLots = this.wonLotsResource.isLoading;
   readonly errorWonLots = this.wonLotsResource.error;
   readonly reloadWonLots = (): boolean => this.wonLotsResource.reload();
+
+  onPageChange(event: PageEvent): void {
+    if (event.pageSize !== this.perPageWonLots()) {
+      this.perPageWonLots.set(event.pageSize);
+
+      return;
+    }
+    this.pageWonLots.set(event.pageIndex + 1);
+  }
+
+  noticeView(lot: NoticeLotResource): NoticeView {
+    const winningId =
+      lot.winning_notice_record_id === undefined ? null : Number(lot.winning_notice_record_id);
+    const isCurrent = (item: { notice_record_id: number }): boolean =>
+      item.notice_record_id === winningId;
+
+    const tenders = lot.tenders ?? [];
+    const results = lot.lot_results ?? [];
+    const currentTenders = tenders.filter((t) => isCurrent(t));
+    const currentResults = results.filter((r) => isCurrent(r));
+
+    return {
+      currentNotice: currentResults[0]?.notice ?? currentTenders[0]?.notice ?? null,
+      currentResults,
+      currentTenders,
+      historyResults: results.filter((r) => !isCurrent(r)),
+      historyTenders: tenders.filter((t) => !isCurrent(t)),
+    };
+  }
 }

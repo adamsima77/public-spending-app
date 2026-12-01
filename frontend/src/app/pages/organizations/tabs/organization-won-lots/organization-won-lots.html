@@ -1,1 +1,409 @@
-<p>organization-won-lots.component works!</p>
+@if (facade.errorWonLots()) {
+  <div class="state">
+    <p>Vyhraté časti zákaziek sa nepodarilo načítať.</p>
+    <button mat-stroked-button type="button" (click)="facade.reloadWonLots()">
+      <mat-icon>refresh</mat-icon>
+      Skúsiť znova
+    </button>
+  </div>
+} @else if (facade.wonLots(); as result) {
+  <div class="panel-list">
+    <header class="panel-list-head">
+      <h2 class="section-title">Vyhraté časti zákaziek</h2>
+      <span class="total">{{ result.meta.total | number }} spolu</span>
+    </header>
+
+    @if (result.data.length === 0) {
+      <div class="state">
+        <mat-icon>inbox</mat-icon>
+        <p>Organizácia zatiaľ nevyhrala žiadne časti zákaziek.</p>
+      </div>
+    } @else {
+      <div class="list" [class.list--loading]="facade.isLoadingWonLots()">
+        <app-progress-bar class="list-progress" [loading]="facade.isLoadingWonLots()" />
+
+        <app-accordion>
+          @for (lot of result.data; track lot.id) {
+            @let view = facade.noticeView(lot);
+            @let tenderCount = view.currentTenders.length;
+
+            <app-accordion-panel #panel="appAccordionPanel" variant="flat">
+              <div class="head" panelHeader>
+                <div class="head-main">
+                  <h3 class="head-title">{{ lot.title ?? 'Bez názvu' }}</h3>
+
+                  <div class="tags">
+                    <app-status-label tone="neutral">{{ lot.lot_reference }}</app-status-label>
+                    @if (lot.award_criterion_type; as criterion) {
+                      <app-status-label tone="secondary">{{ criterion.label_sk }}</app-status-label>
+                    }
+                    @if (lot.eu_funded) {
+                      <app-status-label tone="success">Financované z EÚ</app-status-label>
+                    }
+                    @if (tenderCount > 0) {
+                      <app-status-label tone="neutral">
+                        {{ tenderCount | number }}
+                        {{ tenderCount === 1 ? 'ponuka' : tenderCount < 5 ? 'ponuky' : 'ponúk' }}
+                      </app-status-label>
+                    }
+                  </div>
+
+                  <p class="meta">
+                    @if (lot.procedure?.buyer?.name; as buyer) {
+                      <app-meta-item icon="domain">{{ buyer }}</app-meta-item>
+                    }
+                    @if (lot.cpv_code; as cpv) {
+                      <app-meta-item icon="category">{{ cpv.name_sk }}</app-meta-item>
+                    }
+                    @if (lot.nut_code?.name_sk ?? lot.place_of_performance; as place) {
+                      <app-meta-item icon="location_on">{{ place }}</app-meta-item>
+                    }
+                  </p>
+                </div>
+
+                <div class="head-value">
+                  @if (lot.winning_amount; as amount) {
+                    <p class="value">
+                      {{ amount | currency: lot.winning_currency ?? 'EUR' : 'symbol' : '1.0-0' }}
+                    </p>
+                    <p class="value-label">víťazná ponuka</p>
+                  } @else if (lot.estimated_value) {
+                    <p class="value">
+                      {{
+                        lot.estimated_value
+                          | currency: lot.estimated_currency ?? 'EUR' : 'symbol' : '1.0-0'
+                      }}
+                    </p>
+                    <p class="value-label">predpokladaná hodnota</p>
+                  } @else {
+                    <p class="value value--empty">—</p>
+                  }
+                </div>
+              </div>
+
+              @if (panel.hasOpened()) {
+                <div class="body">
+                  @if (lot.description) {
+                    <app-detail-section title="Popis">
+                      <p class="description">{{ lot.description }}</p>
+                    </app-detail-section>
+                  }
+
+                  <app-detail-section title="Hodnoty">
+                    <app-info-list>
+                      <app-info-row label="Víťazná ponuka">
+                        @if (lot.winning_amount; as amount) {
+                          {{
+                            amount | currency: lot.winning_currency ?? 'EUR' : 'symbol' : '1.0-2'
+                          }}
+                        } @else {
+                          —
+                        }
+                      </app-info-row>
+                      <app-info-row label="Predpokladaná hodnota">
+                        @if (lot.estimated_value) {
+                          {{
+                            lot.estimated_value
+                              | currency: lot.estimated_currency ?? 'EUR' : 'symbol' : '1.0-2'
+                          }}
+                        } @else {
+                          —
+                        }
+                      </app-info-row>
+                      @if (lot.framework_max_value) {
+                        <app-info-row label="Max. hodnota rámca">
+                          {{
+                            lot.framework_max_value
+                              | currency: lot.framework_max_currency ?? 'EUR' : 'symbol' : '1.0-2'
+                          }}
+                        </app-info-row>
+                      }
+                    </app-info-list>
+                  </app-detail-section>
+
+                  <app-detail-section title="Obstarávanie">
+                    <app-info-list>
+                      @if (lot.procedure?.title; as procedureTitle) {
+                        <app-info-row label="Názov">{{ procedureTitle }}</app-info-row>
+                      }
+                      @if (lot.procedure?.buyer?.name; as buyer) {
+                        <app-info-row label="Obstarávateľ">{{ buyer }}</app-info-row>
+                      }
+                      @if (lot.procedure?.procedure_reference; as reference) {
+                        <app-info-row label="Referencia">{{ reference }}</app-info-row>
+                      }
+                      @if (lot.procedure?.source_order_id; as sourceId) {
+                        <app-info-row label="Zdrojové ID">{{ sourceId }}</app-info-row>
+                      }
+                      @if (lot.procedure?.buyer_profile_url; as url) {
+                        <app-info-row label="Profil obstarávateľa">
+                          <a [href]="url" rel="noopener" target="_blank">
+                            {{ url }}
+                            <mat-icon class="inline-icon">open_in_new</mat-icon>
+                          </a>
+                        </app-info-row>
+                      }
+                      @if (lot.procedure?.performance_note; as note) {
+                        <app-info-row label="Poznámka k plneniu">{{ note }}</app-info-row>
+                      }
+                    </app-info-list>
+                  </app-detail-section>
+
+                  <app-detail-section title="Základné údaje">
+                    <app-info-list>
+                      <app-info-row label="Kritérium vyhodnotenia">
+                        {{ lot.award_criterion_type?.label_sk ?? lot.award_criterion ?? '—' }}
+                      </app-info-row>
+                      <app-info-row label="Hlavné CPV">
+                        @if (lot.cpv_code; as cpv) {
+                          {{ cpv.name_sk }}
+                          <span class="code">{{ cpv.code }}</span>
+                        } @else {
+                          {{ lot.main_cpv ?? '—' }}
+                        }
+                      </app-info-row>
+                      <app-info-row label="Región (NUTS)">
+                        @if (lot.nut_code; as nut) {
+                          {{ nut.name_sk }}
+                          <span class="code">{{ nut.code }}</span>
+                        } @else {
+                          {{ lot.nuts_code ?? '—' }}
+                        }
+                      </app-info-row>
+                      @if (lot.place_of_performance) {
+                        <app-info-row label="Miesto plnenia">
+                          {{ lot.place_of_performance }}
+                        </app-info-row>
+                      }
+                      @if (lot.duration_value !== null) {
+                        <app-info-row label="Trvanie">
+                          {{ lot.duration_value | number }}
+                          {{ lot.duration_unit_definition?.label_sk ?? lot.duration_unit ?? '' }}
+                        </app-info-row>
+                      }
+                      <app-info-row label="Lehota na predloženie ponúk">
+                        {{
+                          lot.submission_deadline
+                            ? (lot.submission_deadline | date: 'd. M. y, HH:mm')
+                            : '—'
+                        }}
+                      </app-info-row>
+                      <app-info-row label="Financovanie z EÚ">
+                        {{ lot.eu_funded === null ? '—' : lot.eu_funded ? 'Áno' : 'Nie' }}
+                      </app-info-row>
+                      <app-info-row label="E-objednávanie">
+                        {{
+                          lot.eordering_allowed === null
+                            ? '—'
+                            : lot.eordering_allowed
+                              ? 'Áno'
+                              : 'Nie'
+                        }}
+                      </app-info-row>
+                      <app-info-row label="E-platby">
+                        {{
+                          lot.epayment_allowed === null ? '—' : lot.epayment_allowed ? 'Áno' : 'Nie'
+                        }}
+                      </app-info-row>
+                      @if (lot.einvoicing_permission; as einvoicing) {
+                        <app-info-row label="E-fakturácia">{{ einvoicing.label_sk }}</app-info-row>
+                      }
+                      @if (lot.variants_applicability; as variants) {
+                        <app-info-row label="Variantné riešenia">
+                          {{ variants.label_sk }}
+                        </app-info-row>
+                      }
+                      @if (lot.reserved_participation_definition; as reserved) {
+                        <app-info-row label="Vyhradená účasť">{{ reserved.label_sk }}</app-info-row>
+                      }
+                      @if (lot.reserved_execution_definition; as reserved) {
+                        <app-info-row label="Vyhradené plnenie">
+                          {{ reserved.label_sk }}
+                        </app-info-row>
+                      }
+                      <app-info-row label="Odkazy">
+                        @if (lot.detail_url || lot.document_url) {
+                          <div class="links">
+                            @if (lot.detail_url; as url) {
+                              <a [href]="url" rel="noopener" target="_blank">Detail</a>
+                            }
+                            @if (lot.document_url; as url) {
+                              <a [href]="url" rel="noopener" target="_blank">Dokumenty</a>
+                            }
+                          </div>
+                        } @else {
+                          —
+                        }
+                      </app-info-row>
+                      <app-info-row label="Vytvorené">
+                        {{ lot.created_at ? (lot.created_at | date: 'd. M. y, HH:mm') : '—' }}
+                      </app-info-row>
+                      <app-info-row label="Aktualizované">
+                        {{ lot.updated_at ? (lot.updated_at | date: 'd. M. y, HH:mm') : '—' }}
+                      </app-info-row>
+                    </app-info-list>
+                  </app-detail-section>
+
+                  <app-detail-section
+                    [title]="'Ponuky (' + (view.currentTenders.length | number) + ')'"
+                  >
+                    @if (view.currentNotice; as notice) {
+                      <p class="meta">
+                        @if (notice.notice_type_definition; as type) {
+                          <app-meta-item icon="description">{{ type.label_sk }}</app-meta-item>
+                        }
+                        @if (notice.published_at; as published) {
+                          <app-meta-item icon="event">{{
+                            published | date: 'd. M. y'
+                          }}</app-meta-item>
+                        }
+                      </p>
+                    }
+                    <app-sub-list>
+                      @for (res of view.currentResults; track res.id) {
+                        <ng-container *ngTemplateOutlet="resultItem; context: { $implicit: res }" />
+                      }
+                      @for (tender of view.currentTenders; track tender.id) {
+                        <ng-container
+                          *ngTemplateOutlet="tenderItem; context: { $implicit: tender }"
+                        />
+                      }
+                    </app-sub-list>
+                  </app-detail-section>
+
+                  @if (view.historyTenders.length > 0 || view.historyResults.length > 0) {
+                    <app-detail-section title="História">
+                      <app-sub-list>
+                        @for (res of view.historyResults; track res.id) {
+                          <ng-container
+                            *ngTemplateOutlet="
+                              resultItem;
+                              context: { $implicit: res, showNotice: true }
+                            "
+                          />
+                        }
+                        @for (tender of view.historyTenders; track tender.id) {
+                          <ng-container
+                            *ngTemplateOutlet="
+                              tenderItem;
+                              context: { $implicit: tender, showNotice: true }
+                            "
+                          />
+                        }
+                      </app-sub-list>
+                    </app-detail-section>
+                  }
+                </div>
+              }
+            </app-accordion-panel>
+          }
+        </app-accordion>
+      </div>
+      <mat-paginator
+        [disabled]="facade.isLoadingWonLots()"
+        [length]="result.meta.total"
+        [pageIndex]="facade.pageWonLots() - 1"
+        [pageSize]="facade.perPageWonLots()"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="onPaginatorPageChange($event)"
+      />
+    }
+  </div>
+} @else {
+  <app-spinner-loader />
+}
+
+<ng-template #resultItem let-res let-showNotice="showNotice">
+  <app-sub-item>
+    <ng-container subTitle>
+      {{ res.award_outcome_definition?.label_sk ?? res.award_outcome ?? 'Výsledok' }}
+    </ng-container>
+    <ng-container subValue>
+      @if (res.lowest_offer_value) {
+        {{
+          res.lowest_offer_value | currency: res.lowest_offer_currency ?? 'EUR' : 'symbol' : '1.0-0'
+        }}
+      }
+    </ng-container>
+
+    <div class="tags">
+      @if (showNotice && res.notice; as notice) {
+        <app-status-label tone="secondary">
+          {{ notice.notice_type_definition?.label_sk ?? 'Oznámenie' }}
+          · {{ notice.published_at | date: 'd. M. y' }}
+        </app-status-label>
+      }
+      @if (res.non_award_reason_definition; as reason) {
+        <app-status-label tone="neutral">{{ reason.label_sk }}</app-status-label>
+      }
+    </div>
+
+    <p class="meta">
+      @if (res.lowest_offer_value) {
+        <app-meta-item icon="trending_down">
+          Najnižšia ponuka:
+          {{
+            res.lowest_offer_value
+              | currency: res.lowest_offer_currency ?? 'EUR' : 'symbol' : '1.0-0'
+          }}
+        </app-meta-item>
+      }
+      @if (res.highest_offer_value) {
+        <app-meta-item icon="trending_up">
+          Najvyššia ponuka:
+          {{
+            res.highest_offer_value
+              | currency: res.highest_offer_currency ?? 'EUR' : 'symbol' : '1.0-0'
+          }}
+        </app-meta-item>
+      }
+    </p>
+  </app-sub-item>
+</ng-template>
+
+<ng-template #tenderItem let-tender let-showNotice="showNotice">
+  <app-sub-item>
+    <ng-container subTitle>
+      @for (org of tender.organizations ?? []; track org.id; let last = $last) {
+        {{ org.name ?? '—' }}{{ last ? '' : ', ' }}
+      } @empty {
+        {{ tender.tender_ref }}
+      }
+    </ng-container>
+    <ng-container subValue>
+      @if (tender.tender_value) {
+        {{ tender.tender_value | currency: tender.tender_currency ?? 'EUR' : 'symbol' : '1.0-0' }}
+      }
+    </ng-container>
+
+    <div class="tags">
+      @if (showNotice && tender.notice; as notice) {
+        <app-status-label tone="secondary">
+          {{ notice.notice_type_definition?.label_sk ?? 'Oznámenie' }}
+          · {{ notice.published_at | date: 'd. M. y' }}
+        </app-status-label>
+      }
+      @if (tender.is_winner) {
+        <app-status-label tone="success">Víťaz</app-status-label>
+      }
+      @if (tender.rank !== null) {
+        <app-status-label tone="neutral">{{ tender.rank }}. miesto</app-status-label>
+      }
+      @if (tender.subcontracting_definition; as sub) {
+        <app-status-label tone="neutral">Subdodávky: {{ sub.label_sk }}</app-status-label>
+      }
+    </div>
+
+    <p class="meta">
+      @for (org of tender.organizations ?? []; track org.id) {
+        @if (org.cin) {
+          <app-meta-item icon="badge">{{ org.name }} · IČO {{ org.cin }}</app-meta-item>
+        }
+      }
+      <app-meta-item class="identifier">
+        <span class="identifier-label">Ref. ponuky:</span>
+        {{ tender.tender_ref }}
+      </app-meta-item>
+    </p>
+  </app-sub-item>
+</ng-template>

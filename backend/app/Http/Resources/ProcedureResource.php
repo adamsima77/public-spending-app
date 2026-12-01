@@ -36,6 +36,7 @@ class ProcedureResource extends JsonResource
             'extra_fields' => $this->resource->extra_fields,
             'created_at' => $this->resource->created_at,
             'updated_at' => $this->resource->updated_at,
+            'actual_value' => $this->whenAggregated('lotSuppliers', 'winning_amount', 'sum'),
             'buyer' => new OrganizationResource($this->whenLoaded('buyer')),
             'procedure_type_definition' => new CodelistResource($this->whenLoaded('procedureType')),
             'contract_nature' => new CodelistResource($this->whenLoaded('contractNature')),

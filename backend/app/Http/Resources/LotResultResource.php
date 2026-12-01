@@ -30,6 +30,7 @@ class LotResultResource extends JsonResource
             'created_at' => $this->resource->created_at,
             'updated_at' => $this->resource->updated_at,
             'lot' => new NoticeLotResource($this->whenLoaded('lot')),
+            'notice' => new NoticeResource($this->whenLoaded('notice')),
             'award_outcome_definition' => new CodelistResource($this->whenLoaded('awardOutcome')),
             'non_award_reason_definition' => new CodelistResource($this->whenLoaded('nonAwardReason')),
             'submission_stats' => LotResultSubmissionStatResource::collection($this->whenLoaded('submissionStats')),
