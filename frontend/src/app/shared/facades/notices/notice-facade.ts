@@ -154,7 +154,7 @@ export class NoticeFacade {
   }
 
   public getKpis(): Observable<NoticeKpiResource> {
-    const response$: Observable<NoticeKpisModel> = this.noticeService.noticeKpis();
+    const response$: Observable<NoticeKpisModel> = this.noticeService.v1NoticeKpis();
 
     return response$.pipe(map(({ data }) => data));
   }
@@ -164,7 +164,7 @@ export class NoticeFacade {
   }
 
   public getAllNotices(params: NoticeQueryParams): Observable<Paginated<Notice>> {
-    return this.noticeService.noticesIndex(params).pipe(
+    return this.noticeService.v1NoticesIndex(params).pipe(
       map(({ data, meta }) => ({
         data,
         meta: {
@@ -318,7 +318,7 @@ export class NoticeFacade {
   }
 
   public getNoticeTypes(): Observable<FilterOption[]> {
-    return this.filterService.codelistsNoticeTypes().pipe(
+    return this.filterService.v1CodelistsNoticeTypes().pipe(
       map(({ data }) =>
         data.map(({ code, label_sk: label }) => ({
           value: code,
@@ -329,7 +329,7 @@ export class NoticeFacade {
   }
 
   public getFormTypes(): Observable<FilterOption[]> {
-    return this.filterService.codelistsFormTypes().pipe(
+    return this.filterService.v1CodelistsFormTypes().pipe(
       map(({ data }) =>
         data.map(({ code, label_sk: label }) => ({
           value: code,

@@ -10,7 +10,7 @@
         }
     ],
     "paths": {
-        "/contact-messages": {
+        "/v1/contact-messages": {
             "post": {
                 "operationId": "contactMessage.store",
                 "tags": [
@@ -52,9 +52,9 @@
                 }
             }
         },
-        "/cpv-codes": {
+        "/v1/cpv-codes": {
             "get": {
-                "operationId": "cpv-codes.index",
+                "operationId": "v1.cpv-codes.index",
                 "tags": [
                     "CpvCode"
                 ],
@@ -261,9 +261,9 @@
                 }
             }
         },
-        "/cpv-codes/{cpvCode}": {
+        "/v1/cpv-codes/{cpvCode}": {
             "get": {
-                "operationId": "cpv-codes.show",
+                "operationId": "v1.cpv-codes.show",
                 "tags": [
                     "CpvCode"
                 ],
@@ -303,9 +303,9 @@
                 }
             }
         },
-        "/downloaded-files": {
+        "/v1/downloaded-files": {
             "get": {
-                "operationId": "downloaded-files.index",
+                "operationId": "v1.downloaded-files.index",
                 "summary": "Display a listing of the resource",
                 "tags": [
                     "DownloadedFile"
@@ -529,9 +529,9 @@
                 }
             }
         },
-        "/downloaded-files/{downloadedFile}": {
+        "/v1/downloaded-files/{downloadedFile}": {
             "get": {
-                "operationId": "downloaded-files.show",
+                "operationId": "v1.downloaded-files.show",
                 "summary": "Display the specified resource",
                 "tags": [
                     "DownloadedFile"
@@ -589,9 +589,9 @@
                 }
             }
         },
-        "/etl-logs": {
+        "/v1/etl-logs": {
             "get": {
-                "operationId": "etl-logs.index",
+                "operationId": "v1.etl-logs.index",
                 "summary": "Display a listing of the resource",
                 "tags": [
                     "EtlLog"
@@ -842,9 +842,9 @@
                 }
             }
         },
-        "/etl-logs/{etlLog}": {
+        "/v1/etl-logs/{etlLog}": {
             "get": {
-                "operationId": "etl-logs.show",
+                "operationId": "v1.etl-logs.show",
                 "summary": "Display the specified resource",
                 "tags": [
                     "EtlLog"
@@ -901,9 +901,9 @@
                 }
             }
         },
-        "/codelists/applicabilities": {
+        "/v1/codelists/applicabilities": {
             "get": {
-                "operationId": "codelists.applicabilities",
+                "operationId": "v1.codelists.applicabilities",
                 "tags": [
                     "Filter"
                 ],
@@ -932,9 +932,9 @@
                 }
             }
         },
-        "/codelists/award-criterion-types": {
+        "/v1/codelists/award-criterion-types": {
             "get": {
-                "operationId": "codelists.award-criterion-types",
+                "operationId": "v1.codelists.award-criterion-types",
                 "tags": [
                     "Filter"
                 ],
@@ -963,9 +963,9 @@
                 }
             }
         },
-        "/codelists/award-outcomes": {
+        "/v1/codelists/award-outcomes": {
             "get": {
-                "operationId": "codelists.award-outcomes",
+                "operationId": "v1.codelists.award-outcomes",
                 "tags": [
                     "Filter"
                 ],
@@ -994,9 +994,9 @@
                 }
             }
         },
-        "/codelists/company-sizes": {
+        "/v1/codelists/company-sizes": {
             "get": {
-                "operationId": "codelists.company-sizes",
+                "operationId": "v1.codelists.company-sizes",
                 "tags": [
                     "Filter"
                 ],
@@ -1025,9 +1025,9 @@
                 }
             }
         },
-        "/codelists/contract-natures": {
+        "/v1/codelists/contract-natures": {
             "get": {
-                "operationId": "codelists.contract-natures",
+                "operationId": "v1.codelists.contract-natures",
                 "tags": [
                     "Filter"
                 ],
@@ -1056,9 +1056,9 @@
                 }
             }
         },
-        "/codelists/duration-units": {
+        "/v1/codelists/duration-units": {
             "get": {
-                "operationId": "codelists.duration-units",
+                "operationId": "v1.codelists.duration-units",
                 "tags": [
                     "Filter"
                 ],
@@ -1087,9 +1087,9 @@
                 }
             }
         },
-        "/codelists/form-types": {
+        "/v1/codelists/form-types": {
             "get": {
-                "operationId": "codelists.form-types",
+                "operationId": "v1.codelists.form-types",
                 "tags": [
                     "Filter"
                 ],
@@ -1118,9 +1118,9 @@
                 }
             }
         },
-        "/codelists/legal-bases": {
+        "/v1/codelists/legal-bases": {
             "get": {
-                "operationId": "codelists.legal-bases",
+                "operationId": "v1.codelists.legal-bases",
                 "tags": [
                     "Filter"
                 ],
@@ -1149,9 +1149,9 @@
                 }
             }
         },
-        "/codelists/non-award-reasons": {
+        "/v1/codelists/non-award-reasons": {
             "get": {
-                "operationId": "codelists.non-award-reasons",
+                "operationId": "v1.codelists.non-award-reasons",
                 "tags": [
                     "Filter"
                 ],
@@ -1180,9 +1180,9 @@
                 }
             }
         },
-        "/codelists/notice-types": {
+        "/v1/codelists/notice-types": {
             "get": {
-                "operationId": "codelists.notice-types",
+                "operationId": "v1.codelists.notice-types",
                 "tags": [
                     "Filter"
                 ],
@@ -1211,9 +1211,9 @@
                 }
             }
         },
-        "/codelists/permissions": {
+        "/v1/codelists/permissions": {
             "get": {
-                "operationId": "codelists.permissions",
+                "operationId": "v1.codelists.permissions",
                 "tags": [
                     "Filter"
                 ],
@@ -1242,9 +1242,9 @@
                 }
             }
         },
-        "/codelists/procedure-types": {
+        "/v1/codelists/procedure-types": {
             "get": {
-                "operationId": "codelists.procedure-types",
+                "operationId": "v1.codelists.procedure-types",
                 "tags": [
                     "Filter"
                 ],
@@ -1273,9 +1273,9 @@
                 }
             }
         },
-        "/codelists/reserved-procurement": {
+        "/v1/codelists/reserved-procurement": {
             "get": {
-                "operationId": "codelists.reserved-procurement",
+                "operationId": "v1.codelists.reserved-procurement",
                 "tags": [
                     "Filter"
                 ],
@@ -1304,9 +1304,9 @@
                 }
             }
         },
-        "/codelists/submission-types": {
+        "/v1/codelists/submission-types": {
             "get": {
-                "operationId": "codelists.submission-types",
+                "operationId": "v1.codelists.submission-types",
                 "tags": [
                     "Filter"
                 ],
@@ -1335,9 +1335,9 @@
                 }
             }
         },
-        "/codelists/organization-countries": {
+        "/v1/codelists/organization-countries": {
             "get": {
-                "operationId": "codelists.organization-countries",
+                "operationId": "v1.codelists.organization-countries",
                 "tags": [
                     "Filter"
                 ],
@@ -1366,9 +1366,9 @@
                 }
             }
         },
-        "/codelists/buyers": {
+        "/v1/codelists/buyers": {
             "get": {
-                "operationId": "codelists.buyers",
+                "operationId": "v1.codelists.buyers",
                 "tags": [
                     "Filter"
                 ],
@@ -1424,9 +1424,9 @@
                 }
             }
         },
-        "/notices": {
+        "/v1/notices": {
             "get": {
-                "operationId": "notices.index",
+                "operationId": "v1.notices.index",
                 "summary": "Display a listing of the resource",
                 "tags": [
                     "Notice"
@@ -1724,9 +1724,9 @@
                 }
             }
         },
-        "/notices/{notice}": {
+        "/v1/notices/{notice}": {
             "get": {
-                "operationId": "notices.show",
+                "operationId": "v1.notices.show",
                 "summary": "Display the specified resource",
                 "tags": [
                     "Notice"
@@ -1783,9 +1783,9 @@
                 }
             }
         },
-        "/notice-kpis": {
+        "/v1/notice-kpis": {
             "get": {
-                "operationId": "notice-kpis",
+                "operationId": "v1.notice-kpis",
                 "tags": [
                     "Notice"
                 ],
@@ -1811,9 +1811,9 @@
                 }
             }
         },
-        "/notice-lots": {
+        "/v1/notice-lots": {
             "get": {
-                "operationId": "notice-lots.index",
+                "operationId": "v1.notice-lots.index",
                 "summary": "Display a listing of the resource",
                 "tags": [
                     "NoticeLot"
@@ -2058,9 +2058,9 @@
                 }
             }
         },
-        "/notice-lots/{noticeLot}": {
+        "/v1/notice-lots/{noticeLot}": {
             "get": {
-                "operationId": "notice-lots.show",
+                "operationId": "v1.notice-lots.show",
                 "summary": "Display the specified resource",
                 "tags": [
                     "NoticeLot"
@@ -2122,9 +2122,9 @@
                 }
             }
         },
-        "/nut-codes": {
+        "/v1/nut-codes": {
             "get": {
-                "operationId": "nut-codes.index",
+                "operationId": "v1.nut-codes.index",
                 "summary": "Display a listing of the resource",
                 "tags": [
                     "NutCode"
@@ -2272,9 +2272,9 @@
                 }
             }
         },
-        "/nut-codes/{nutCode}": {
+        "/v1/nut-codes/{nutCode}": {
             "get": {
-                "operationId": "nut-codes.show",
+                "operationId": "v1.nut-codes.show",
                 "summary": "Display the specified resource",
                 "tags": [
                     "NutCode"
@@ -2315,9 +2315,9 @@
                 }
             }
         },
-        "/organizations": {
+        "/v1/organizations": {
             "get": {
-                "operationId": "organizations.index",
+                "operationId": "v1.organizations.index",
                 "summary": "Display a listing of the resource",
                 "tags": [
                     "Organization"
@@ -2614,9 +2614,9 @@
                 }
             }
         },
-        "/organizations/{organization}": {
+        "/v1/organizations/{organization}": {
             "get": {
-                "operationId": "organizations.show",
+                "operationId": "v1.organizations.show",
                 "summary": "Display the specified resource",
                 "tags": [
                     "Organization"
@@ -2657,9 +2657,9 @@
                 }
             }
         },
-        "/organization-kpis": {
+        "/v1/organization-kpis": {
             "get": {
-                "operationId": "organization-kpis",
+                "operationId": "v1.organization-kpis",
                 "summary": "Get the KPIs for the organization",
                 "tags": [
                     "Organization"
@@ -2686,7 +2686,7 @@
                 }
             }
         },
-        "/organizations/{organization}/summary": {
+        "/v1/organizations/{organization}/summary": {
             "get": {
                 "operationId": "organizationDetail.summary",
                 "tags": [
@@ -2728,7 +2728,7 @@
                 }
             }
         },
-        "/organizations/{organization}/procedures": {
+        "/v1/organizations/{organization}/procedures": {
             "get": {
                 "operationId": "organizationDetail.procedures",
                 "tags": [
@@ -2937,7 +2937,7 @@
                 }
             }
         },
-        "/organizations/{organization}/buyer-stats": {
+        "/v1/organizations/{organization}/buyer-stats": {
             "get": {
                 "operationId": "organizationDetail.buyerStats",
                 "tags": [
@@ -2979,7 +2979,7 @@
                 }
             }
         },
-        "/organizations/{organization}/won-lots": {
+        "/v1/organizations/{organization}/won-lots": {
             "get": {
                 "operationId": "organizationDetail.wonLots",
                 "tags": [
@@ -3189,7 +3189,7 @@
                 }
             }
         },
-        "/organizations/{organization}/supplier-stats": {
+        "/v1/organizations/{organization}/supplier-stats": {
             "get": {
                 "operationId": "organizationDetail.supplierStats",
                 "tags": [
@@ -3231,7 +3231,7 @@
                 }
             }
         },
-        "/organizations/{organization}/tenders": {
+        "/v1/organizations/{organization}/tenders": {
             "get": {
                 "operationId": "organizationDetail.tenders",
                 "tags": [
@@ -3435,7 +3435,7 @@
                 }
             }
         },
-        "/organizations/{organization}/contracts": {
+        "/v1/organizations/{organization}/contracts": {
             "get": {
                 "operationId": "organizationDetail.contracts",
                 "tags": [
@@ -3639,7 +3639,7 @@
                 }
             }
         },
-        "/organizations/{organization}/timeline": {
+        "/v1/organizations/{organization}/timeline": {
             "get": {
                 "operationId": "organizationDetail.timeline",
                 "tags": [
@@ -3681,9 +3681,9 @@
                 }
             }
         },
-        "/procedures": {
+        "/v1/procedures": {
             "get": {
-                "operationId": "procedures.index",
+                "operationId": "v1.procedures.index",
                 "summary": "Display a listing of the resource",
                 "tags": [
                     "Procedure"
@@ -3925,9 +3925,9 @@
                 }
             }
         },
-        "/procedures/{procedure}": {
+        "/v1/procedures/{procedure}": {
             "get": {
-                "operationId": "procedures.show",
+                "operationId": "v1.procedures.show",
                 "summary": "Display the specified resource",
                 "tags": [
                     "Procedure"
@@ -3984,7 +3984,7 @@
                 }
             }
         },
-        "/settled-contracts/kpis": {
+        "/v1/settled-contracts/kpis": {
             "get": {
                 "operationId": "settledContract.kpis",
                 "tags": [
@@ -4027,7 +4027,7 @@
                 }
             }
         },
-        "/settled-contracts": {
+        "/v1/settled-contracts": {
             "get": {
                 "operationId": "settledContract.index",
                 "tags": [
@@ -4342,7 +4342,7 @@
                 }
             }
         },
-        "/settled-contracts/{settledContract}": {
+        "/v1/settled-contracts/{settledContract}": {
             "get": {
                 "operationId": "settledContract.show",
                 "tags": [
@@ -4395,9 +4395,9 @@
                 }
             }
         },
-        "/system-logs": {
+        "/v1/system-logs": {
             "get": {
-                "operationId": "system-logs.index",
+                "operationId": "v1.system-logs.index",
                 "summary": "Display a listing of the resource",
                 "tags": [
                     "SystemLog"
@@ -4654,9 +4654,9 @@
                 }
             }
         },
-        "/system-logs/{systemLog}": {
+        "/v1/system-logs/{systemLog}": {
             "get": {
-                "operationId": "system-logs.show",
+                "operationId": "v1.system-logs.show",
                 "summary": "Display the specified resource",
                 "tags": [
                     "SystemLog"
@@ -4713,7 +4713,7 @@
                 }
             }
         },
-        "/users": {
+        "/v1/users": {
             "get": {
                 "operationId": "user.index",
                 "summary": "Display a listing of the resource",
@@ -4890,7 +4890,7 @@
                 }
             }
         },
-        "/users/{user}": {
+        "/v1/users/{user}": {
             "get": {
                 "operationId": "user.show",
                 "summary": "Display the specified resource",

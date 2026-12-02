@@ -18,77 +18,79 @@ use App\Http\Controllers\SystemLogController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('throttle:public-api')->group(function (): void {
-    Route::prefix('codelists')->name('codelists.')->group(function (): void {
-        Route::get('applicabilities', [FilterController::class, 'applicabilities'])->name('applicabilities');
-        Route::get('award-criterion-types', [FilterController::class, 'awardCriterionTypes'])->name('award-criterion-types');
-        Route::get('award-outcomes', [FilterController::class, 'awardOutcomes'])->name('award-outcomes');
-        Route::get('company-sizes', [FilterController::class, 'companySizes'])->name('company-sizes');
-        Route::get('contract-natures', [FilterController::class, 'contractNatures'])->name('contract-natures');
-        Route::get('duration-units', [FilterController::class, 'durationUnits'])->name('duration-units');
-        Route::get('form-types', [FilterController::class, 'formTypes'])->name('form-types');
-        Route::get('legal-bases', [FilterController::class, 'legalBases'])->name('legal-bases');
-        Route::get('non-award-reasons', [FilterController::class, 'nonAwardReasons'])->name('non-award-reasons');
-        Route::get('notice-types', [FilterController::class, 'noticeTypes'])->name('notice-types');
-        Route::get('permissions', [FilterController::class, 'permissions'])->name('permissions');
-        Route::get('procedure-types', [FilterController::class, 'procedureTypes'])->name('procedure-types');
-        Route::get('reserved-procurement', [FilterController::class, 'reservedProcurement'])->name('reserved-procurement');
-        Route::get('submission-types', [FilterController::class, 'submissionTypes'])->name('submission-types');
-        Route::get('organization-countries', [FilterController::class, 'organizationCountries'])->name('organization-countries');
-        Route::get('buyers', [FilterController::class, 'buyers'])->name('buyers');
+Route::prefix('v1')->name('v1.')->group(function (): void {
+    Route::middleware('throttle:public-api')->group(function (): void {
+        Route::prefix('codelists')->name('codelists.')->group(function (): void {
+            Route::get('applicabilities', [FilterController::class, 'applicabilities'])->name('applicabilities');
+            Route::get('award-criterion-types', [FilterController::class, 'awardCriterionTypes'])->name('award-criterion-types');
+            Route::get('award-outcomes', [FilterController::class, 'awardOutcomes'])->name('award-outcomes');
+            Route::get('company-sizes', [FilterController::class, 'companySizes'])->name('company-sizes');
+            Route::get('contract-natures', [FilterController::class, 'contractNatures'])->name('contract-natures');
+            Route::get('duration-units', [FilterController::class, 'durationUnits'])->name('duration-units');
+            Route::get('form-types', [FilterController::class, 'formTypes'])->name('form-types');
+            Route::get('legal-bases', [FilterController::class, 'legalBases'])->name('legal-bases');
+            Route::get('non-award-reasons', [FilterController::class, 'nonAwardReasons'])->name('non-award-reasons');
+            Route::get('notice-types', [FilterController::class, 'noticeTypes'])->name('notice-types');
+            Route::get('permissions', [FilterController::class, 'permissions'])->name('permissions');
+            Route::get('procedure-types', [FilterController::class, 'procedureTypes'])->name('procedure-types');
+            Route::get('reserved-procurement', [FilterController::class, 'reservedProcurement'])->name('reserved-procurement');
+            Route::get('submission-types', [FilterController::class, 'submissionTypes'])->name('submission-types');
+            Route::get('organization-countries', [FilterController::class, 'organizationCountries'])->name('organization-countries');
+            Route::get('buyers', [FilterController::class, 'buyers'])->name('buyers');
+        });
+        Route::apiResource('notices', NoticeController::class)->only(['index', 'show']);
+        Route::get('notice-kpis', [NoticeController::class, 'getKpis'])->name('notice-kpis');
+        Route::apiResource('notice-lots', NoticeLotController::class)
+            ->parameters(['notice-lots' => 'noticeLot'])
+            ->only(['index', 'show']);
+        Route::get('settled-contracts/kpis', [SettledContractController::class, 'kpis']);
+        Route::get('settled-contracts', [SettledContractController::class, 'index']);
+        Route::get('settled-contracts/{settledContract}', [SettledContractController::class, 'show']);
+        Route::apiResource('organizations', OrganizationController::class)->only(['index', 'show']);
+        Route::get('organization-kpis', [OrganizationController::class, 'getOrganizationKpis'])->name('organization-kpis');
+        Route::apiResource('procedures', ProcedureController::class)->only(['index', 'show']);
+        Route::apiResource('nut-codes', NutCodeController::class)
+            ->parameters(['nut-codes' => 'nutCode'])
+            ->only(['index', 'show']);
+        Route::apiResource('cpv-codes', CpvCodeController::class)
+            ->parameters(['cpv-codes' => 'cpvCode'])
+            ->only(['index', 'show']);
+
+        Route::prefix('organizations/{organization}')->controller(OrganizationDetailController::class)->group(function (): void {
+            Route::get('summary', 'summary');
+            Route::get('procedures', 'procedures');
+            Route::get('buyer-stats', 'buyerStats');
+            Route::get('won-lots', 'wonLots');
+            Route::get('supplier-stats', 'supplierStats');
+            Route::get('tenders', 'tenders');
+            Route::get('contracts', 'contracts');
+            Route::get('timeline', 'timeline');
+        });
     });
-    Route::apiResource('notices', NoticeController::class)->only(['index', 'show']);
-    Route::get('notice-kpis', [NoticeController::class, 'getKpis'])->name('notice-kpis');
-    Route::apiResource('notice-lots', NoticeLotController::class)
-        ->parameters(['notice-lots' => 'noticeLot'])
-        ->only(['index', 'show']);
-    Route::get('settled-contracts/kpis', [SettledContractController::class, 'kpis']);
-    Route::get('settled-contracts', [SettledContractController::class, 'index']);
-    Route::get('settled-contracts/{settledContract}', [SettledContractController::class, 'show']);
-    Route::apiResource('organizations', OrganizationController::class)->only(['index', 'show']);
-    Route::get('organization-kpis', [OrganizationController::class, 'getOrganizationKpis'])->name('organization-kpis');
-    Route::apiResource('procedures', ProcedureController::class)->only(['index', 'show']);
-    Route::apiResource('nut-codes', NutCodeController::class)
-        ->parameters(['nut-codes' => 'nutCode'])
-        ->only(['index', 'show']);
-    Route::apiResource('cpv-codes', CpvCodeController::class)
-        ->parameters(['cpv-codes' => 'cpvCode'])
-        ->only(['index', 'show']);
 
-    Route::prefix('organizations/{organization}')->controller(OrganizationDetailController::class)->group(function (): void {
-        Route::get('summary', 'summary');
-        Route::get('procedures', 'procedures');
-        Route::get('buyer-stats', 'buyerStats');
-        Route::get('won-lots', 'wonLots');
-        Route::get('supplier-stats', 'supplierStats');
-        Route::get('tenders', 'tenders');
-        Route::get('contracts', 'contracts');
-        Route::get('timeline', 'timeline');
-    });
-});
-
-Route::middleware(['auth:sanctum', 'throttle:admin-api'])->group(function (): void {
-    Route::apiResource('downloaded-files', DownloadedFileController::class)
-        ->parameters(['downloaded-files' => 'downloadedFile'])
-        ->only(['index', 'show']);
-    Route::apiResource('etl-logs', EtlLogController::class)
-        ->parameters(['etl-logs' => 'etlLog'])
-        ->only(['index', 'show']);
-    Route::apiResource('system-logs', SystemLogController::class)
-        ->parameters(['system-logs' => 'systemLog'])
-        ->only(['index', 'show']);
-});
-
-Route::prefix('users')->group(function (): void {
     Route::middleware(['auth:sanctum', 'throttle:admin-api'])->group(function (): void {
-        Route::get('/', [UserController::class, 'index']);
-        Route::get('/{user}', [UserController::class, 'show']);
-        Route::put('/{user}', [UserController::class, 'update']);
-        Route::delete('/{user}', [UserController::class, 'anonymize']);
-        Route::post('/', [UserController::class, 'invite']);
+        Route::apiResource('downloaded-files', DownloadedFileController::class)
+            ->parameters(['downloaded-files' => 'downloadedFile'])
+            ->only(['index', 'show']);
+        Route::apiResource('etl-logs', EtlLogController::class)
+            ->parameters(['etl-logs' => 'etlLog'])
+            ->only(['index', 'show']);
+        Route::apiResource('system-logs', SystemLogController::class)
+            ->parameters(['system-logs' => 'systemLog'])
+            ->only(['index', 'show']);
     });
-});
 
-Route::prefix('contact-messages')->group(function (): void {
-    Route::post('/', [ContactMessageController::class, 'store'])->middleware('throttle:contact-messages');
+    Route::prefix('users')->group(function (): void {
+        Route::middleware(['auth:sanctum', 'throttle:admin-api'])->group(function (): void {
+            Route::get('/', [UserController::class, 'index']);
+            Route::get('/{user}', [UserController::class, 'show']);
+            Route::put('/{user}', [UserController::class, 'update']);
+            Route::delete('/{user}', [UserController::class, 'anonymize']);
+            Route::post('/', [UserController::class, 'invite']);
+        });
+    });
+
+    Route::prefix('contact-messages')->group(function (): void {
+        Route::post('/', [ContactMessageController::class, 'store'])->middleware('throttle:contact-messages');
+    });
 });

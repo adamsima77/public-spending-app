@@ -271,7 +271,7 @@ export class SettledContractFacade {
 
   public getBuyers(search = '', selectedId: number | null = null): Observable<FilterOption[]> {
     return this.filterService
-      .codelistsBuyers({ search: search || undefined, selected_id: selectedId ?? undefined })
+      .v1CodelistsBuyers({ search: search || undefined, selected_id: selectedId ?? undefined })
       .pipe(
         map(({ data }) => data.map(({ id, name }) => ({ value: id, label: name }))),
         catchError(() => of([])),

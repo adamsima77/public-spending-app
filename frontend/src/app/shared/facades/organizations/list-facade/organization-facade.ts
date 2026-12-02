@@ -139,7 +139,7 @@ export class OrganizationFacade {
 
   public getOrganizationKpis(): Observable<OrganizationKpisResource> {
     const response$: Observable<OrganizationKpisResponse> =
-      this.organizationService.organizationKpis();
+      this.organizationService.v1OrganizationKpis();
 
     return response$.pipe(map(({ data }) => data));
   }
@@ -149,7 +149,7 @@ export class OrganizationFacade {
   }
 
   public getAllOrganizations(params: OrganizationQueryParams): Observable<Paginated<Organization>> {
-    return this.organizationService.organizationsIndex(params).pipe(
+    return this.organizationService.v1OrganizationsIndex(params).pipe(
       map(({ data, meta }) => ({
         data,
         meta: {
@@ -182,7 +182,7 @@ export class OrganizationFacade {
   }
 
   public getCompanySizes(): Observable<FilterOption[]> {
-    return this.filterService.codelistsCompanySizes().pipe(
+    return this.filterService.v1CodelistsCompanySizes().pipe(
       map(({ data }) =>
         data.map(({ code, label_sk: label }) => ({
           value: code,
@@ -193,7 +193,7 @@ export class OrganizationFacade {
   }
 
   public getOrganizationCountries(): Observable<FilterOption[]> {
-    return this.filterService.codelistsOrganizationCountries().pipe(
+    return this.filterService.v1CodelistsOrganizationCountries().pipe(
       map(({ data }) =>
         data.map(({ name }) => ({
           value: name,

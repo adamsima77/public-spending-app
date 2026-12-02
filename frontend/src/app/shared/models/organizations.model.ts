@@ -1,16 +1,16 @@
-import { OrganizationResource, OrganizationsIndex$Params } from '@generated';
+import { OrganizationResource, V1OrganizationsIndex$Params } from '@generated';
 import { PageParams } from '@shared/config/tables/models/paginated.model';
 import { FormControl, FormGroup } from '@angular/forms';
 
 export type Organization = OrganizationResource;
 
-export type OrganizationSort = NonNullable<OrganizationsIndex$Params['sort']>;
+export type OrganizationSort = NonNullable<V1OrganizationsIndex$Params['sort']>;
 
 export type OrganizationQueryParams = PageParams<OrganizationSort> &
-  Partial<OrganizationsIndex$Params>;
+  Partial<V1OrganizationsIndex$Params>;
 
 export type OrganizationFilterParams = Pick<
-  OrganizationsIndex$Params,
+  V1OrganizationsIndex$Params,
   'search' | 'country[]' | 'company_size[]' | 'role[]'
 >;
 
