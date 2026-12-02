@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\DTOs\UserIdData;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
@@ -45,7 +46,7 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user, UserService $userService): JsonResponse
     {
         $this->authorize('update', $user);
-        $userService->updateUser($user, $request->toDto());
+        $userService->updateUser($request->toDto($user->id));
 
         return response()->json(['message' => 'Užívateľ bol úspešne upravený !'], Response::HTTP_OK);
     }
@@ -56,7 +57,7 @@ class UserController extends Controller
     public function anonymize(User $user, UserService $userService): JsonResponse
     {
         $this->authorize('anonymize', $user);
-        $userService->anonymizeUser($user);
+        $userService->anonymizeUser(new UserIdData($user->id));
 
         return response()->json(['message' => 'Užívateľ bol úspešne anonymizovaný !'], Response::HTTP_OK);
     }

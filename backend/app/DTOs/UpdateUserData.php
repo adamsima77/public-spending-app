@@ -7,6 +7,7 @@ namespace App\DTOs;
 final readonly class UpdateUserData
 {
     public function __construct(
+        public int $userId,
         public ?string $name = null,
         public ?string $surname = null,
         public ?string $email = null,

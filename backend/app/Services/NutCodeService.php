@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTOs\NutCodeData;
+use App\DTOs\NutCodeIdData;
+use App\DTOs\UpdateNutCodeData;
 use App\Models\NutCode;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -21,13 +23,13 @@ class NutCodeService
         NutCode::create($data->toArray());
     }
 
-    public function updateNutCode(NutCode $nutCode, NutCodeData $data): void
+    public function updateNutCode(UpdateNutCodeData $data): void
     {
-        $nutCode->update($data->toArray());
+        NutCode::query()->findOrFail($data->nutCodeId)->update($data->toArray());
     }
 
-    public function deleteNutCode(NutCode $nutCode): void
+    public function deleteNutCode(NutCodeIdData $data): void
     {
-        $nutCode->delete();
+        NutCode::query()->findOrFail($data->nutCodeId)->delete();
     }
 }

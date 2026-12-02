@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTOs\UpdateUserData;
+use App\DTOs\UserIdData;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
@@ -17,7 +18,7 @@ class UserService
         return User::with(['role'])->paginate(15);
     }
 
-    public function updateUser(User $user, UpdateUserData $data): void
+    public function updateUser(UpdateUserData $data): void
     {
         $attributes = array_filter([
             'name' => $data->name,
@@ -26,11 +27,13 @@ class UserService
             'password' => $data->password,
         ], fn(?string $value): bool => $value !== null);
 
-        $user->update($attributes);
+        User::query()->findOrFail($data->userId)->update($attributes);
     }
 
-    public function anonymizeUser(User $user): void
+    public function anonymizeUser(UserIdData $data): void
     {
+        $user = User::query()->findOrFail($data->userId);
+
         $user->forceFill([
             'name' => 'Anonymized',
             'surname' => 'User',

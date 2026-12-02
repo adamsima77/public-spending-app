@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\DTOs\OrganizationDetailData;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,13 +19,15 @@ class OrganizationDetailRequest extends FormRequest
         ];
     }
 
-    public function perPage(): int
+    public function toDto(int $organizationId): OrganizationDetailData
     {
-        return $this->integer('per_page', 25);
-    }
+        $data = $this->validated();
 
-    public function role(): string
-    {
-        return $this->input('role', 'buyer');
+        return new OrganizationDetailData(
+            organizationId: $organizationId,
+            perPage: (int) ($data['per_page'] ?? 25),
+            page: (int) ($data['page'] ?? 1),
+            role: $data['role'] ?? 'buyer',
+        );
     }
 }

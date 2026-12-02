@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\SettledContractDetailData;
 use App\DTOs\SettledContractFilters;
 use App\DTOs\SettledContractKpiFilters;
 use App\Models\Organization;
@@ -24,7 +25,7 @@ class SettledContractService
             'notice.noticeType',
         ]);
 
-        if (! empty($filters->search)) {
+        if ($filters->search !== null && $filters->search !== '') {
             $term = '%' . addcslashes($filters->search, '%_\\') . '%';
 
             $query->where(function (Builder $query) use ($term): void {
@@ -85,9 +86,9 @@ class SettledContractService
             );
     }
 
-    public function getSettledContract(SettledContract $settledContract): SettledContract
+    public function getSettledContract(SettledContractDetailData $data): SettledContract
     {
-        return $settledContract->load([
+        return SettledContract::query()->findOrFail($data->settledContractId)->load([
             'notice.procedure.buyer',
             'notice.procedure.cpvCode',
             'notice.procedure.nutCode',

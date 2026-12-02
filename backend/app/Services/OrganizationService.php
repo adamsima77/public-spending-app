@@ -27,9 +27,12 @@ class OrganizationService
             });
         }
 
-        if (! empty($filters->companySizes) || ! empty($filters->withoutCompanySize)) {
+        $hasCompanySizeFilter = $filters->companySizes !== null && $filters->companySizes !== [];
+        $includesOrganizationsWithoutCompanySize = $filters->withoutCompanySize === true;
+
+        if ($hasCompanySizeFilter || $includesOrganizationsWithoutCompanySize) {
             $query->where(function (Builder $q) use ($filters): void {
-                if (! empty($filters->companySizes)) {
+                if ($filters->companySizes !== null && $filters->companySizes !== []) {
                     $companySizes = $filters->companySizes;
 
                     if (in_array('sme', $companySizes, true)) {
@@ -44,17 +47,17 @@ class OrganizationService
                     $q->whereIn('company_size', $companySizes);
                 }
 
-                if (! empty($filters->withoutCompanySize)) {
+                if ($filters->withoutCompanySize === true) {
                     $q->orWhereNull('company_size');
                 }
             });
         }
 
-        if (! empty($filters->countries)) {
+        if ($filters->countries !== null && $filters->countries !== []) {
             $query->whereIn('country', $filters->countries);
         }
 
-        if (! empty($filters->roles)) {
+        if ($filters->roles !== null && $filters->roles !== []) {
             $buyerIds = Procedure::query()
                 ->select('buyer_id')
                 ->whereNotNull('buyer_id');

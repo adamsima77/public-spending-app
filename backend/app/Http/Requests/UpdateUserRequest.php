@@ -35,11 +35,12 @@ class UpdateUserRequest extends FormRequest
         ];
     }
 
-    public function toDto(): UpdateUserData
+    public function toDto(int $userId): UpdateUserData
     {
         $data = $this->validated();
 
         return new UpdateUserData(
+            userId: $userId,
             name: $data['name'] ?? null,
             surname: $data['surname'] ?? null,
             email: $data['email'] ?? null,

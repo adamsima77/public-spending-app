@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\BuyerOptionsData;
 use App\Models\ClApplicability;
 use App\Models\ClAwardCriterionType;
 use App\Models\ClAwardOutcome;
@@ -123,24 +124,24 @@ class CodelistService
         return ClSubmissionType::all();
     }
 
-    public function buyers(?string $search = null, ?int $selectedId = null, int $limit = 50): Collection
+    public function buyers(BuyerOptionsData $data): Collection
     {
         return Organization::query()
             ->whereNotNull('name')
-            ->where(function (Builder $query) use ($selectedId): void {
+            ->where(function (Builder $query) use ($data): void {
                 $query->buyersWithContracts();
 
-                if ($selectedId !== null) {
-                    $query->orWhere('id', $selectedId);
+                if ($data->selectedId !== null) {
+                    $query->orWhere('id', $data->selectedId);
                 }
             })
-            ->when($search, fn(Builder $query, string $term) => $query->where(
+            ->when($data->search, fn(Builder $query, string $term) => $query->where(
                 fn(Builder $q) => $q
                     ->where('name', 'ilike', '%' . addcslashes($term, '%_\\') . '%')
-                    ->when($selectedId, fn(Builder $w) => $w->orWhere('id', $selectedId)),
+                    ->when($data->selectedId, fn(Builder $w) => $w->orWhere('id', $data->selectedId)),
             ))
             ->orderBy('name')
-            ->limit($limit)
+            ->limit($data->limit)
             ->get(['id', 'name']);
     }
 }

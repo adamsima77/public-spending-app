@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\OrganizationDetailData;
 use App\Models\CpvCode;
 use App\Models\LotSupplier;
 use App\Models\LotTender;
@@ -19,8 +20,9 @@ use Illuminate\Support\Collection;
 
 class OrganizationDetailService
 {
-    public function summary(Organization $org): array
+    public function summary(OrganizationDetailData $data): array
     {
+        $org = $this->organization($data);
         $procedures = Procedure::query()->where('buyer_id', $org->id);
 
         $proceduresCount = $procedures->clone()->count();
@@ -66,8 +68,10 @@ class OrganizationDetailService
     }
 
     /** @return LengthAwarePaginator<int, Procedure> */
-    public function procedures(Organization $org, int $perPage): LengthAwarePaginator
+    public function procedures(OrganizationDetailData $data): LengthAwarePaginator
     {
+        $org = $this->organization($data);
+
         return Procedure::query()
             ->where('buyer_id', $org->id)
             ->with([
@@ -88,11 +92,13 @@ class OrganizationDetailService
                 'winning_amount',
             )
             ->latest('id')
-            ->paginate($perPage);
+            ->paginate($data->perPage, ['*'], 'page', $data->page);
     }
 
-    public function buyerStats(Organization $org): array
+    public function buyerStats(OrganizationDetailData $data): array
     {
+        $org = $this->organization($data);
+
         $topSuppliers = LotSupplier::query()
             ->current()
             ->join('notice_lots', 'notice_lots.id', '=', 'lot_suppliers.lot_id')
@@ -121,8 +127,10 @@ class OrganizationDetailService
     }
 
     /** @return LengthAwarePaginator<int, NoticeLot> */
-    public function wonLots(Organization $org, int $perPage): LengthAwarePaginator
+    public function wonLots(OrganizationDetailData $data): LengthAwarePaginator
     {
+        $org = $this->organization($data);
+
         return $org->suppliedLots()
             ->whereIn('lot_suppliers.notice_record_id', Notice::query()->current()->select('id'))
             ->with([
@@ -147,11 +155,13 @@ class OrganizationDetailService
                     ->with(['awardOutcome', 'nonAwardReason', 'notice.noticeType', 'notice.formType']),
             ])
             ->orderByPivot('id', 'desc')
-            ->paginate($perPage);
+            ->paginate($data->perPage, ['*'], 'page', $data->page);
     }
 
-    public function supplierStats(Organization $org): array
+    public function supplierStats(OrganizationDetailData $data): array
     {
+        $org = $this->organization($data);
+
         $topBuyers = $this->wins($org)
             ->join('notice_lots', 'notice_lots.id', '=', 'lot_suppliers.lot_id')
             ->join('procedures', 'procedures.id', '=', 'notice_lots.procedure_id')
@@ -177,8 +187,10 @@ class OrganizationDetailService
     }
 
     /** @return LengthAwarePaginator<int, LotTender> */
-    public function tenders(Organization $org, int $perPage): LengthAwarePaginator
+    public function tenders(OrganizationDetailData $data): LengthAwarePaginator
     {
+        $org = $this->organization($data);
+
         return $this->bids($org)
             ->with(['lot:id,title,procedure_id', 'lot.procedure:id,buyer_id', 'lot.procedure.buyer:id,name'])
             ->select('lot_tenders.*')
@@ -192,16 +204,18 @@ class OrganizationDetailService
             ])
             ->withCasts(['won' => 'boolean'])
             ->latest('lot_tenders.id')
-            ->paginate($perPage);
+            ->paginate($data->perPage, ['*'], 'page', $data->page);
     }
 
     /** @return LengthAwarePaginator<int, SettledContract> */
-    public function contracts(Organization $org, string $role, int $perPage): LengthAwarePaginator
+    public function contracts(OrganizationDetailData $data): LengthAwarePaginator
     {
+        $org = $this->organization($data);
+
         return SettledContract::query()
             ->current()
             ->when(
-                $role === 'buyer',
+                $data->role === 'buyer',
                 fn(Builder $q) => $q->forBuyer($org->id),
                 fn(Builder $q) => $q->whereHas(
                     'tenders.organizations',
@@ -210,11 +224,13 @@ class OrganizationDetailService
             )
             ->with('notice.procedure.buyer:id,name')
             ->orderByDesc('conclusion_date')
-            ->paginate($perPage);
+            ->paginate($data->perPage, ['*'], 'page', $data->page);
     }
 
-    public function timeline(Organization $org): array
+    public function timeline(OrganizationDetailData $data): array
     {
+        $org = $this->organization($data);
+
         $asBuyer = Notice::query()
             ->current()
             ->whereNotNull('published_at')
@@ -248,6 +264,11 @@ class OrganizationDetailService
             ->values();
 
         return ['as_buyer' => $asBuyer, 'as_supplier' => $asSupplier];
+    }
+
+    private function organization(OrganizationDetailData $data): Organization
+    {
+        return Organization::query()->findOrFail($data->organizationId);
     }
 
     private function wins(Organization $org): Builder

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\DTOs\NutCodeData;
+use App\DTOs\UpdateNutCodeData;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,11 +26,12 @@ class UpdateNutCodeRequest extends FormRequest
         ];
     }
 
-    public function toDto(): NutCodeData
+    public function toDto(int $nutCodeId): UpdateNutCodeData
     {
         $data = $this->validated();
 
-        return new NutCodeData(
+        return new UpdateNutCodeData(
+            nutCodeId: $nutCodeId,
             code: $data['code'],
             nameSk: $data['name_sk'],
             level: (int) $data['level'],

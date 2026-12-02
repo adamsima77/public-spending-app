@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\DTOs\SettledContractDetailData;
 use App\Http\Requests\SettledContractIndexFormRequest;
 use App\Http\Requests\SettledContractKpi;
 use App\Http\Resources\SettledContractKpiResource;
@@ -26,7 +27,7 @@ class SettledContractController extends Controller
     public function show(SettledContract $settledContract): SettledContractResource
     {
         return new SettledContractResource(
-            $this->service->getSettledContract($settledContract),
+            $this->service->getSettledContract(new SettledContractDetailData($settledContract->id)),
         );
     }
 

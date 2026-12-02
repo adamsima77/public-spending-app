@@ -42,7 +42,7 @@ class NoticeService
             'notice_type' => $filters->noticeTypes,
             'form_type' => $filters->formTypes,
         ] as $field => $values) {
-            if (! empty($values)) {
+            if ($values !== null && $values !== []) {
                 $query->whereIn($field, $values);
             }
         }

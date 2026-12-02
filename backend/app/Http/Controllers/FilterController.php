@@ -138,10 +138,7 @@ class FilterController extends Controller
         CodelistService $codelistService,
     ): AnonymousResourceCollection {
         return BuyerOptionResource::collection(
-            $codelistService->buyers(
-                $request->validated('search'),
-                $request->integer('selected_id') ?: null,
-            ),
+            $codelistService->buyers($request->toDto()),
         );
     }
 }
