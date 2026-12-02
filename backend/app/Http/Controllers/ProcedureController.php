@@ -27,21 +27,8 @@ class ProcedureController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Procedure $procedure): ProcedureResource
+    public function show(Procedure $procedure, ProcedureService $procedureService): ProcedureResource
     {
-        $procedure->load([
-            'buyer.nutCode',
-            'buyer.companySize',
-            'cpvCode',
-            'nutCode',
-            'procedureType',
-            'contractNature',
-            'notices.formType',
-            'notices.noticeType',
-            'noticeLots.cpvCode',
-            'noticeLots.nutCode',
-        ]);
-
-        return new ProcedureResource($procedure);
+        return new ProcedureResource($procedureService->getProcedureDetail($procedure));
     }
 }

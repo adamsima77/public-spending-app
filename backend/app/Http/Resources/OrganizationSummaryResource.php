@@ -7,6 +7,13 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @property-read \App\Models\Organization $organization
+ * @property-read \App\DTOs\OrganizationRolesData $roles
+ * @property-read \App\DTOs\OrganizationBuyerSummaryData $buyer
+ * @property-read \App\DTOs\OrganizationSupplierSummaryData $supplier
+ * @property-read \App\DTOs\OrganizationBidderSummaryData $bidder
+ */
 class OrganizationSummaryResource extends JsonResource
 {
     /**
@@ -15,25 +22,25 @@ class OrganizationSummaryResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'organization' => new OrganizationResource($this->resource['organization']),
+            'organization' => new OrganizationResource($this->organization),
             'roles' => [
-                'buyer' => (bool) $this->resource['roles']['buyer'],
-                'supplier' => (bool) $this->resource['roles']['supplier'],
-                'bidder' => (bool) $this->resource['roles']['bidder'],
+                'buyer' => $this->roles->buyer,
+                'supplier' => $this->roles->supplier,
+                'bidder' => $this->roles->bidder,
             ],
             'buyer' => [
-                'procedures_count' => (int) $this->resource['buyer']['procedures_count'],
-                'awarded_procedures_count' => (int) $this->resource['buyer']['awarded_procedures_count'],
-                'total_estimated_value_eur' => (float) $this->resource['buyer']['total_estimated_value_eur'],
-                'total_actual_value_eur' => (float) $this->resource['buyer']['total_actual_value_eur'],
+                'procedures_count' => $this->buyer->proceduresCount,
+                'awarded_procedures_count' => $this->buyer->awardedProceduresCount,
+                'total_estimated_value_eur' => $this->buyer->totalEstimatedValueEur,
+                'total_actual_value_eur' => $this->buyer->totalActualValueEur,
             ],
             'supplier' => [
-                'won_lots_count' => (int) $this->resource['supplier']['won_lots_count'],
-                'total_won_value_eur' => (float) $this->resource['supplier']['total_won_value_eur'],
+                'won_lots_count' => $this->supplier->wonLotsCount,
+                'total_won_value_eur' => $this->supplier->totalWonValueEur,
             ],
             'bidder' => [
-                'tenders_count' => (int) $this->resource['bidder']['tenders_count'],
-                'lots_bid_on' => (int) $this->resource['bidder']['lots_bid_on'],
+                'tenders_count' => $this->bidder->tendersCount,
+                'lots_bid_on' => $this->bidder->lotsBidOn,
             ],
         ];
     }

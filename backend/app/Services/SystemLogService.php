@@ -10,6 +10,13 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class SystemLogService
 {
+    private const DETAIL_RELATIONS = ['user.role'];
+
+    public function getLogDetail(SystemLog $systemLog): SystemLog
+    {
+        return $systemLog->load(self::DETAIL_RELATIONS);
+    }
+
     /** @return LengthAwarePaginator<int, SystemLog> */
     public function getAllLogs(SystemLogFilters $filters): LengthAwarePaginator
     {

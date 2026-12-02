@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTOs\OrganizationFilters;
+use App\DTOs\OrganizationKpisData;
 use App\Models\LotSupplier;
 use App\Models\Organization;
 use App\Models\Procedure;
@@ -101,7 +102,7 @@ class OrganizationService
             );
     }
 
-    public function getOrganizationKpis(): array
+    public function getOrganizationKpis(): OrganizationKpisData
     {
         $buyerIds = Procedure::query()
             ->select('buyer_id')
@@ -115,14 +116,14 @@ class OrganizationService
             ->whereIn('company_size', ['micro', 'small', 'medium', 'sme']) // skontroluj reálne hodnoty
             ->count();
 
-        return [
-            'total_organizations' => Organization::count(),
-            'buyers' => Organization::whereIn('id', $buyerIds)->count(),
-            'suppliers' => $suppliers,
-            'countries' => Organization::whereNotNull('country')->distinct()->count('country'),
-            'sme_suppliers_pct' => $suppliers > 0
+        return new OrganizationKpisData(
+            totalOrganizations: Organization::count(),
+            buyers: Organization::whereIn('id', $buyerIds)->count(),
+            suppliers: $suppliers,
+            countries: Organization::whereNotNull('country')->distinct()->count('country'),
+            smeSuppliersPct: $suppliers > 0
                 ? round($smeSuppliers / $suppliers * 100, 1)
                 : null,
-        ];
+        );
     }
 }

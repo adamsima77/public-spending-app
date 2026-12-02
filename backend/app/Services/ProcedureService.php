@@ -11,6 +11,24 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProcedureService
 {
+    private const DETAIL_RELATIONS = [
+        'buyer.nutCode',
+        'buyer.companySize',
+        'cpvCode',
+        'nutCode',
+        'procedureType',
+        'contractNature',
+        'notices.formType',
+        'notices.noticeType',
+        'noticeLots.cpvCode',
+        'noticeLots.nutCode',
+    ];
+
+    public function getProcedureDetail(Procedure $procedure): Procedure
+    {
+        return $procedure->load(self::DETAIL_RELATIONS);
+    }
+
     /** @return LengthAwarePaginator<int, Procedure> */
     public function getAllProcedures(ProcedureFilters $filters): LengthAwarePaginator
     {

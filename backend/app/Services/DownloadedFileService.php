@@ -11,6 +11,13 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class DownloadedFileService
 {
+    private const DETAIL_RELATIONS = ['status', 'logs'];
+
+    public function getDownloadedFileDetail(DownloadedFile $downloadedFile): DownloadedFile
+    {
+        return $downloadedFile->load(self::DETAIL_RELATIONS);
+    }
+
     /** @return LengthAwarePaginator<int, DownloadedFile> */
     public function getAllDownloadedFiles(DownloadedFileFilters $filters): LengthAwarePaginator
     {

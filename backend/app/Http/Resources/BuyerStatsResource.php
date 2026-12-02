@@ -8,10 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @property array{
- *     top_suppliers: \Illuminate\Support\Collection<int, \App\Models\Organization>,
- *     top_cpv: \Illuminate\Support\Collection<int, array{code: string, cpv: ?\App\Models\CpvCode, lots_count: int}>
- * } $resource
+ * @property-read \Illuminate\Support\Collection<int, \App\DTOs\OrganizationTopPartyData> $topSuppliers
+ * @property-read \Illuminate\Support\Collection<int, \App\DTOs\OrganizationTopCpvData> $topCpv
  */
 class BuyerStatsResource extends JsonResource
 {
@@ -21,19 +19,19 @@ class BuyerStatsResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'top_suppliers' => collect($this->resource['top_suppliers'])
+            'top_suppliers' => $this->topSuppliers
                 ->map(fn($supplier): array => [
-                    'id' => (int) $supplier->id,
+                    'id' => $supplier->id,
                     'name' => $supplier->name,
-                    'lots_count' => (int) $supplier->getAttribute('lots_count'),
-                    'total_value' => (float) $supplier->getAttribute('total_value'),
+                    'lots_count' => $supplier->lotsCount,
+                    'total_value' => $supplier->totalValue,
                 ])
                 ->all(),
-            'top_cpv' => collect($this->resource['top_cpv'])
-                ->map(fn(array $item): array => [
-                    'code' => $item['code'],
-                    'cpv' => $item['cpv'] === null ? null : new CpvCodeResource($item['cpv']),
-                    'lots_count' => (int) $item['lots_count'],
+            'top_cpv' => $this->topCpv
+                ->map(fn($item): array => [
+                    'code' => $item->code,
+                    'cpv' => $item->cpv === null ? null : new CpvCodeResource($item->cpv),
+                    'lots_count' => $item->lotsCount,
                 ])
                 ->all(),
         ];

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\DTOs\OrganizationDetailData;
+use App\Models\Organization;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class OrganizationDetailRequest extends FormRequest
 {
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
@@ -19,12 +21,12 @@ class OrganizationDetailRequest extends FormRequest
         ];
     }
 
-    public function toDto(int $organizationId): OrganizationDetailData
+    public function toDto(Organization $organization): OrganizationDetailData
     {
         $data = $this->validated();
 
         return new OrganizationDetailData(
-            organizationId: $organizationId,
+            organization: $organization,
             perPage: (int) ($data['per_page'] ?? 25),
             page: (int) ($data['page'] ?? 1),
             role: $data['role'] ?? 'buyer',

@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\DTOs\SettledContractDetailData;
+use App\DTOs\SettledContractContractStatsData;
+use App\DTOs\SettledContractCoverageData;
 use App\DTOs\SettledContractFilters;
+use App\DTOs\SettledContractKpiData;
 use App\DTOs\SettledContractKpiFilters;
+use App\DTOs\SettledContractMonthlyData;
+use App\DTOs\SettledContractReachData;
 use App\Models\Organization;
 use App\Models\SettledContract;
 use Carbon\Carbon;
@@ -16,6 +20,18 @@ use Illuminate\Support\Facades\Cache;
 
 class SettledContractService
 {
+    private const DETAIL_RELATIONS = [
+        'notice.procedure.buyer',
+        'notice.procedure.cpvCode',
+        'notice.procedure.nutCode',
+        'notice.procedure.procedureType',
+        'notice.procedure.contractNature',
+        'notice.formType',
+        'notice.noticeType',
+        'notice.legalBasis',
+        'tenders',
+    ];
+
     /** @return LengthAwarePaginator<int, SettledContract> */
     public function getSettledContracts(SettledContractFilters $filters): LengthAwarePaginator
     {
@@ -86,33 +102,22 @@ class SettledContractService
             );
     }
 
-    public function getSettledContract(SettledContractDetailData $data): SettledContract
+    public function getSettledContract(SettledContract $settledContract): SettledContract
     {
-        return SettledContract::query()->findOrFail($data->settledContractId)->load([
-            'notice.procedure.buyer',
-            'notice.procedure.cpvCode',
-            'notice.procedure.nutCode',
-            'notice.procedure.procedureType',
-            'notice.procedure.contractNature',
-            'notice.formType',
-            'notice.noticeType',
-            'notice.legalBasis',
-            'tenders',
-        ]);
+        return $settledContract->load(self::DETAIL_RELATIONS);
     }
 
-    /** @return array<string, mixed> */
-    public function getKpis(SettledContractKpiFilters $filters): array
+    public function getKpis(SettledContractKpiFilters $filters): SettledContractKpiData
     {
         $cacheFilters = $filters->buyerId === null ? [] : ['buyer_id' => $filters->buyerId];
         $key = 'settled_contracts.kpis.' . md5(json_encode($cacheFilters, JSON_THROW_ON_ERROR));
 
-        return Cache::remember($key, now()->addMinutes(15), fn(): array => [
-            'contracts' => $this->contractStats($filters->buyerId),
-            'coverage' => $this->coverageStats($filters->buyerId),
-            'reach' => $this->reachStats($filters->buyerId),
-            'monthly' => $this->monthlyTrend($filters->buyerId),
-        ]);
+        return Cache::remember($key, now()->addMinutes(15), fn(): SettledContractKpiData => new SettledContractKpiData(
+            contracts: $this->contractStats($filters->buyerId),
+            coverage: $this->coverageStats($filters->buyerId),
+            reach: $this->reachStats($filters->buyerId),
+            monthly: $this->monthlyTrend($filters->buyerId),
+        ));
     }
 
     /** @return Builder<SettledContract> */
@@ -126,7 +131,7 @@ class SettledContractService
             );
     }
 
-    private function contractStats(?int $buyerId): array
+    private function contractStats(?int $buyerId): SettledContractContractStatsData
     {
         $now = now();
 
@@ -135,45 +140,45 @@ class SettledContractService
             ->concludedBetween($now->copy()->subDays(60), $now->copy()->subDays(30))
             ->count();
 
-        return [
-            'total' => $this->baseQuery($buyerId)->count(),
-            'last_30' => $last30,
-            'prev_30' => $prev30,
-            'change_pct' => $prev30 > 0 ? round(($last30 - $prev30) / $prev30 * 100, 1) : null,
-            'latest_conclusion' => $this->baseQuery($buyerId)->max('conclusion_date'),
-        ];
+        return new SettledContractContractStatsData(
+            total: $this->baseQuery($buyerId)->count(),
+            last30: $last30,
+            previous30: $prev30,
+            changePct: $prev30 > 0 ? round(($last30 - $prev30) / $prev30 * 100, 1) : null,
+            latestConclusion: $this->baseQuery($buyerId)->max('conclusion_date'),
+        );
     }
 
-    private function coverageStats(?int $buyerId): array
+    private function coverageStats(?int $buyerId): SettledContractCoverageData
     {
         $total = $this->baseQuery($buyerId)->count();
         $withUrl = $this->baseQuery($buyerId)->withContractUrl()->count();
         $withTenders = $this->baseQuery($buyerId)->has('tenders')->count();
 
-        return [
-            'with_url' => $withUrl,
-            'with_url_pct' => $total > 0 ? round($withUrl / $total * 100, 1) : 0.0,
-            'with_tenders' => $withTenders,
-            'with_tenders_pct' => $total > 0 ? round($withTenders / $total * 100, 1) : 0.0,
-            'with_tender_refs' => $this->baseQuery($buyerId)->whereNotNull('tender_refs')->count(),
-        ];
+        return new SettledContractCoverageData(
+            withUrl: $withUrl,
+            withUrlPct: $total > 0 ? round($withUrl / $total * 100, 1) : 0.0,
+            withTenders: $withTenders,
+            withTendersPct: $total > 0 ? round($withTenders / $total * 100, 1) : 0.0,
+            withTenderRefs: $this->baseQuery($buyerId)->whereNotNull('tender_refs')->count(),
+        );
     }
 
-    private function reachStats(?int $buyerId): array
+    private function reachStats(?int $buyerId): SettledContractReachData
     {
-        return [
-            'notices' => $this->baseQuery($buyerId)->distinct()->count('notice_record_id'),
-            'buyers' => Organization::query()
+        return new SettledContractReachData(
+            notices: $this->baseQuery($buyerId)->distinct()->count('notice_record_id'),
+            buyers: Organization::query()
                 ->whereHas('procedures.notices', fn(Builder $q) => $q->current()->has('settledContracts'))
                 ->when($buyerId, fn(Builder $q, int $id) => $q->whereKey($id))
                 ->count(),
-        ];
+        );
     }
 
     /**
      * Contracts concluded per month for the last 12 months (PostgreSQL).
      *
-     * @return list<array{month: string, total: int}>
+     * @return array<int, SettledContractMonthlyData>
      */
     private function monthlyTrend(?int $buyerId): array
     {
@@ -182,11 +187,13 @@ class SettledContractService
             ->selectRaw("DATE_TRUNC('month', conclusion_date) AS month, COUNT(*) AS total")
             ->groupBy('month')
             ->orderBy('month')
+            ->toBase()
             ->get()
-            ->map(fn($row): array => [
-                'month' => Carbon::parse($row->month)->format('Y-m'),
-                'total' => (int) $row->total,
-            ])
+            ->map(fn($row): SettledContractMonthlyData => new SettledContractMonthlyData(
+                month: Carbon::parse($row->month)->format('Y-m'),
+                total: (int) $row->total,
+            ))
+            ->values()
             ->all();
     }
 }

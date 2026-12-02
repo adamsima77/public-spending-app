@@ -5070,15 +5070,18 @@
                 "type": "object",
                 "properties": {
                     "top_suppliers": {
-                        "type": "object",
-                        "additionalProperties": {
+                        "type": "array",
+                        "items": {
                             "type": "object",
                             "properties": {
                                 "id": {
                                     "type": "integer"
                                 },
                                 "name": {
-                                    "type": "string"
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 },
                                 "lots_count": {
                                     "type": "integer"
@@ -5096,8 +5099,8 @@
                         }
                     },
                     "top_cpv": {
-                        "type": "object",
-                        "additionalProperties": {
+                        "type": "array",
+                        "items": {
                             "type": "object",
                             "properties": {
                                 "code": {
@@ -6646,8 +6649,8 @@
                 "type": "object",
                 "properties": {
                     "as_buyer": {
-                        "type": "object",
-                        "additionalProperties": {
+                        "type": "array",
+                        "items": {
                             "type": "object",
                             "properties": {
                                 "year": {
@@ -6668,8 +6671,8 @@
                         }
                     },
                     "as_supplier": {
-                        "type": "object",
-                        "additionalProperties": {
+                        "type": "array",
+                        "items": {
                             "type": "object",
                             "properties": {
                                 "year": {
@@ -6938,10 +6941,16 @@
                                 "type": "integer"
                             },
                             "change_pct": {
-                                "type": "string"
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
                             },
                             "latest_conclusion": {
-                                "type": "string"
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         },
                         "required": [
@@ -6995,7 +7004,22 @@
                         ]
                     },
                     "monthly": {
-                        "type": "string"
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "month": {
+                                    "type": "string"
+                                },
+                                "total": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "month",
+                                "total"
+                            ]
+                        }
                     }
                 },
                 "required": [
@@ -7101,15 +7125,18 @@
                 "type": "object",
                 "properties": {
                     "top_buyers": {
-                        "type": "object",
-                        "additionalProperties": {
+                        "type": "array",
+                        "items": {
                             "type": "object",
                             "properties": {
                                 "id": {
                                     "type": "integer"
                                 },
                                 "name": {
-                                    "type": "string"
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 },
                                 "lots_count": {
                                     "type": "integer"
@@ -7127,8 +7154,8 @@
                         }
                     },
                     "top_cpv": {
-                        "type": "object",
-                        "additionalProperties": {
+                        "type": "array",
+                        "items": {
                             "type": "object",
                             "properties": {
                                 "code": {

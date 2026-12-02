@@ -28,11 +28,10 @@ class SystemLogController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(SystemLog $systemLog): SystemLogResource
+    public function show(SystemLog $systemLog, SystemLogService $systemLogService): SystemLogResource
     {
         $this->authorize('view', $systemLog);
-        $systemLog->load(['user.role']);
 
-        return new SystemLogResource($systemLog);
+        return new SystemLogResource($systemLogService->getLogDetail($systemLog));
     }
 }

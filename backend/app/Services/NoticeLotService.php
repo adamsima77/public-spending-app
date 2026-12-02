@@ -11,6 +11,37 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class NoticeLotService
 {
+    private const DETAIL_RELATIONS = [
+        'procedure.buyer.nutCode',
+        'procedure.buyer.companySize',
+        'procedure.cpvCode',
+        'procedure.nutCode',
+        'procedure.procedureType',
+        'procedure.contractNature',
+        'cpvCode',
+        'nutCode',
+        'durationUnit',
+        'awardCriterionType',
+        'reservedExecutionType',
+        'reservedParticipationType',
+        'einvoicingPermission',
+        'variantsApplicability',
+        'suppliers.nutCode',
+        'suppliers.companySize',
+        'lotResults.awardOutcome',
+        'lotResults.nonAwardReason',
+        'lotResults.submissionStats',
+        'tenders.organizations.nutCode',
+        'tenders.organizations.companySize',
+        'tenders.subcontractingApplicability',
+        'tenders.settledContracts',
+    ];
+
+    public function getNoticeLotDetail(NoticeLot $noticeLot): NoticeLot
+    {
+        return $noticeLot->load(self::DETAIL_RELATIONS);
+    }
+
     /** @return LengthAwarePaginator<int, NoticeLot> */
     public function getLots(NoticeLotFilters $filters): LengthAwarePaginator
     {

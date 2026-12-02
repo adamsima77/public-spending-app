@@ -28,11 +28,12 @@ class DownloadedFileController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(DownloadedFile $downloadedFile): DownloadedFileResource
-    {
+    public function show(
+        DownloadedFile $downloadedFile,
+        DownloadedFileService $downloadedFileService,
+    ): DownloadedFileResource {
         $this->authorize('view', $downloadedFile);
-        $downloadedFile->load(['status', 'logs']);
 
-        return new DownloadedFileResource($downloadedFile);
+        return new DownloadedFileResource($downloadedFileService->getDownloadedFileDetail($downloadedFile));
     }
 }

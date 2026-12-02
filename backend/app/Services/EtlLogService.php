@@ -10,6 +10,13 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class EtlLogService
 {
+    private const DETAIL_RELATIONS = ['file.status'];
+
+    public function getLogDetail(EtlLog $etlLog): EtlLog
+    {
+        return $etlLog->load(self::DETAIL_RELATIONS);
+    }
+
     /** @return LengthAwarePaginator<int, EtlLog> */
     public function getAllLogs(EtlLogFilters $filters): LengthAwarePaginator
     {

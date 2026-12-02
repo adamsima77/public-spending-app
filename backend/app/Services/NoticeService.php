@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTOs\NoticeFilters;
+use App\DTOs\NoticeKpiCompetitionData;
+use App\DTOs\NoticeKpiData;
+use App\DTOs\NoticeKpiLotStatsData;
+use App\DTOs\NoticeKpiNoticeStatsData;
 use App\Models\LotResult;
 use App\Models\LotResultSubmissionStat;
 use App\Models\Notice;
@@ -16,6 +20,32 @@ use Illuminate\Support\Facades\Cache;
 class NoticeService
 {
     private const OUTCOME_AWARDED = 'selec-w';
+
+    private const DETAIL_RELATIONS = [
+        'procedure.buyer.nutCode',
+        'procedure.buyer.companySize',
+        'procedure.cpvCode',
+        'procedure.nutCode',
+        'procedure.procedureType',
+        'procedure.contractNature',
+        'formType',
+        'noticeType',
+        'legalBasis',
+        'lotResults.lot',
+        'lotResults.awardOutcome',
+        'lotResults.nonAwardReason',
+        'lotResults.submissionStats',
+        'lotTenders.lot',
+        'lotTenders.organizations',
+        'lotTenders.subcontractingApplicability',
+        'lotTenders.settledContracts',
+        'settledContracts.tenders.organizations',
+    ];
+
+    public function getNoticeDetail(Notice $notice): Notice
+    {
+        return $notice->load(self::DETAIL_RELATIONS);
+    }
 
     /** @return LengthAwarePaginator<int, Notice> */
     public function getNotices(NoticeFilters $filters): LengthAwarePaginator
@@ -77,52 +107,52 @@ class NoticeService
             );
     }
 
-    public function getKpis(): array
+    public function getKpis(): NoticeKpiData
     {
-        return Cache::remember('notices.kpis', now()->addMinutes(15), fn(): array => [
-            'notices' => $this->noticeStats(),
-            'lots' => $this->lotStats(),
-            'competition' => $this->competitionStats(),
-        ]);
+        return Cache::remember('notices.kpis', now()->addMinutes(15), fn(): NoticeKpiData => new NoticeKpiData(
+            notices: $this->noticeStats(),
+            lots: $this->lotStats(),
+            competition: $this->competitionStats(),
+        ));
     }
 
-    private function noticeStats(): array
+    private function noticeStats(): NoticeKpiNoticeStatsData
     {
         $now = now();
 
-        return [
-            'total' => Notice::current()->count(),
-            'last_30' => Notice::current()->publishedBetween($now->copy()->subDays(30))->count(),
-            'prev_30' => Notice::current()->publishedBetween($now->copy()->subDays(60), $now->copy()->subDays(30))->count(),
-        ];
+        return new NoticeKpiNoticeStatsData(
+            total: Notice::current()->count(),
+            last30: Notice::current()->publishedBetween($now->copy()->subDays(30))->count(),
+            previous30: Notice::current()->publishedBetween($now->copy()->subDays(60), $now->copy()->subDays(30))->count(),
+        );
     }
 
-    private function lotStats(): array
+    private function lotStats(): NoticeKpiLotStatsData
     {
-        return [
-            'lots' => LotResult::current()->count(),
-            'total_value' => (float) NoticeLot::current()->inEur()->sum('estimated_value'),
-            'with_outcome' => LotResult::current()->withOutcome()->count(),
-            'awarded' => LotResult::current()->awarded()->count(),
-            'eu_known' => NoticeLot::current()->whereNotNull('eu_funded')->count(),
-            'eu_funded' => NoticeLot::current()->euFunded()->count(),
-        ];
+        return new NoticeKpiLotStatsData(
+            lots: LotResult::current()->count(),
+            totalValue: (float) NoticeLot::current()->inEur()->sum('estimated_value'),
+            withOutcome: LotResult::current()->withOutcome()->count(),
+            awarded: LotResult::current()->awarded()->count(),
+            euKnown: NoticeLot::current()->whereNotNull('eu_funded')->count(),
+            euFunded: NoticeLot::current()->euFunded()->count(),
+        );
     }
 
-    private function competitionStats(): array
+    private function competitionStats(): NoticeKpiCompetitionData
     {
         $statsQuery = LotResultSubmissionStat::query()
             ->where('category_code', LotResult::STAT_TOTAL_TENDERS)
             ->whereNotNull('count')
             ->whereHas('lotResult', fn(Builder $q) => $q->current());
 
-        return [
-            'lots' => (clone $statsQuery)->count(),
-            'avg_bids' => round((float) (clone $statsQuery)->avg('count'), 1),
-            'median_bids' => round((float) (clone $statsQuery)
+        return new NoticeKpiCompetitionData(
+            lots: (clone $statsQuery)->count(),
+            averageBids: round((float) (clone $statsQuery)->avg('count'), 1),
+            medianBids: round((float) (clone $statsQuery)
                 ->selectRaw('PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY count) AS median')
                 ->value('median'), 1),
-            'single_bid' => (clone $statsQuery)->where('count', 1)->count(),
-        ];
+            singleBidLots: (clone $statsQuery)->where('count', 1)->count(),
+        );
     }
 }

@@ -25,7 +25,7 @@ class OrganizationDetailController extends Controller
         OrganizationDetailService $service,
     ): OrganizationSummaryResource {
         return new OrganizationSummaryResource(
-            $service->summary(new OrganizationDetailData($organization->id)),
+            $service->summary(new OrganizationDetailData($organization)),
         );
     }
 
@@ -35,7 +35,7 @@ class OrganizationDetailController extends Controller
         OrganizationDetailService $service,
     ): AnonymousResourceCollection {
         return ProcedureResource::collection(
-            $service->procedures($request->toDto($organization->id)),
+            $service->procedures($request->toDto($organization)),
         );
     }
 
@@ -44,7 +44,7 @@ class OrganizationDetailController extends Controller
         OrganizationDetailService $service,
     ): BuyerStatsResource {
         return new BuyerStatsResource(
-            $service->buyerStats(new OrganizationDetailData($organization->id)),
+            $service->buyerStats(new OrganizationDetailData($organization)),
         );
     }
 
@@ -54,7 +54,7 @@ class OrganizationDetailController extends Controller
         OrganizationDetailService $service,
     ): AnonymousResourceCollection {
         return NoticeLotResource::collection(
-            $service->wonLots($request->toDto($organization->id)),
+            $service->wonLots($request->toDto($organization)),
         );
     }
 
@@ -63,7 +63,7 @@ class OrganizationDetailController extends Controller
         OrganizationDetailService $service,
     ): SupplierStatsResource {
         return new SupplierStatsResource(
-            $service->supplierStats(new OrganizationDetailData($organization->id)),
+            $service->supplierStats(new OrganizationDetailData($organization)),
         );
     }
 
@@ -73,7 +73,7 @@ class OrganizationDetailController extends Controller
         OrganizationDetailService $service,
     ): AnonymousResourceCollection {
         return LotTenderResource::collection(
-            $service->tenders($request->toDto($organization->id)),
+            $service->tenders($request->toDto($organization)),
         );
     }
 
@@ -83,7 +83,7 @@ class OrganizationDetailController extends Controller
         OrganizationDetailService $service,
     ): AnonymousResourceCollection {
         return SettledContractResource::collection(
-            $service->contracts($request->toDto($organization->id)),
+            $service->contracts($request->toDto($organization)),
         );
     }
 
@@ -92,7 +92,7 @@ class OrganizationDetailController extends Controller
         OrganizationDetailService $service,
     ): OrganizationTimelineResource {
         return new OrganizationTimelineResource(
-            $service->timeline(new OrganizationDetailData($organization->id)),
+            $service->timeline(new OrganizationDetailData($organization)),
         );
     }
 }

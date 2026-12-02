@@ -26,11 +26,10 @@ class EtlLogController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(EtlLog $etlLog): EtlLogResource
+    public function show(EtlLog $etlLog, EtlLogService $etlLogService): EtlLogResource
     {
         $this->authorize('view', $etlLog);
-        $etlLog->load(['file.status']);
 
-        return new EtlLogResource($etlLog);
+        return new EtlLogResource($etlLogService->getLogDetail($etlLog));
     }
 }

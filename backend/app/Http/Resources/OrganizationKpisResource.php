@@ -7,6 +7,13 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @property-read int $totalOrganizations
+ * @property-read int $buyers
+ * @property-read int $suppliers
+ * @property-read int $countries
+ * @property-read ?float $smeSuppliersPct
+ */
 class OrganizationKpisResource extends JsonResource
 {
     /**
@@ -17,12 +24,12 @@ class OrganizationKpisResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'total_organizations' => (int) $this->resource['total_organizations'],
-            'buyers' => (int) $this->resource['buyers'],
-            'suppliers' => (int) $this->resource['suppliers'],
-            'countries' => (int) $this->resource['countries'],
-            'sme_suppliers_pct' => $this->resource['sme_suppliers_pct'] !== null
-                ? (float) $this->resource['sme_suppliers_pct']
+            'total_organizations' => $this->totalOrganizations,
+            'buyers' => $this->buyers,
+            'suppliers' => $this->suppliers,
+            'countries' => $this->countries,
+            'sme_suppliers_pct' => $this->smeSuppliersPct !== null
+                ? (float) $this->smeSuppliersPct
                 : null,
         ];
     }

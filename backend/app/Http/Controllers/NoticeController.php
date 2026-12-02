@@ -26,30 +26,9 @@ class NoticeController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Notice $notice): NoticeResource
+    public function show(Notice $notice, NoticeService $noticeService): NoticeResource
     {
-        $notice->load([
-            'procedure.buyer.nutCode',
-            'procedure.buyer.companySize',
-            'procedure.cpvCode',
-            'procedure.nutCode',
-            'procedure.procedureType',
-            'procedure.contractNature',
-            'formType',
-            'noticeType',
-            'legalBasis',
-            'lotResults.lot',
-            'lotResults.awardOutcome',
-            'lotResults.nonAwardReason',
-            'lotResults.submissionStats',
-            'lotTenders.lot',
-            'lotTenders.organizations',
-            'lotTenders.subcontractingApplicability',
-            'lotTenders.settledContracts',
-            'settledContracts.tenders.organizations',
-        ]);
-
-        return new NoticeResource($notice);
+        return new NoticeResource($noticeService->getNoticeDetail($notice));
     }
 
     public function getKpis(NoticeService $noticeService): NoticeKpiResource

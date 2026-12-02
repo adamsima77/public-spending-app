@@ -7,28 +7,34 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @property-read \App\DTOs\NoticeKpiNoticeStatsData $notices
+ * @property-read \App\DTOs\NoticeKpiLotStatsData $lots
+ * @property-read \App\DTOs\NoticeKpiCompetitionData $competition
+ */
 class NoticeKpiResource extends JsonResource
 {
+    /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        $notices = $this->resource['notices'];
-        $lots = $this->resource['lots'];
-        $competition = $this->resource['competition'];
+        $notices = $this->notices;
+        $lots = $this->lots;
+        $competition = $this->competition;
 
-        $noticesTotal = (int) $notices['total'];
-        $noticesLast30 = (int) $notices['last_30'];
-        $noticesPrev30 = (int) $notices['prev_30'];
+        $noticesTotal = $notices->total;
+        $noticesLast30 = $notices->last30;
+        $noticesPrev30 = $notices->previous30;
 
-        $lotsTotal = (int) $lots['lots'];
-        $lotsTotalValue = (float) $lots['total_value'];
-        $lotsAwarded = (int) $lots['awarded'];
-        $lotsWithOutcome = (int) $lots['with_outcome'];
-        $lotsEuFunded = (int) $lots['eu_funded'];
-        $lotsEuKnown = (int) $lots['eu_known'];
+        $lotsTotal = $lots->lots;
+        $lotsTotalValue = $lots->totalValue;
+        $lotsAwarded = $lots->awarded;
+        $lotsWithOutcome = $lots->withOutcome;
+        $lotsEuFunded = $lots->euFunded;
+        $lotsEuKnown = $lots->euKnown;
 
-        $competitionAvgBids = (float) $competition['avg_bids'];
-        $competitionSingleBid = (int) $competition['single_bid'];
-        $competitionLots = (int) $competition['lots'];
+        $competitionAvgBids = $competition->averageBids;
+        $competitionSingleBid = $competition->singleBidLots;
+        $competitionLots = $competition->lots;
 
         return [
             'notices' => [

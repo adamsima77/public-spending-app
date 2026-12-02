@@ -25,34 +25,8 @@ class NoticeLotController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(NoticeLot $noticeLot): NoticeLotResource
+    public function show(NoticeLot $noticeLot, NoticeLotService $noticeLotService): NoticeLotResource
     {
-        $noticeLot->load([
-            'procedure.buyer.nutCode',
-            'procedure.buyer.companySize',
-            'procedure.cpvCode',
-            'procedure.nutCode',
-            'procedure.procedureType',
-            'procedure.contractNature',
-            'cpvCode',
-            'nutCode',
-            'durationUnit',
-            'awardCriterionType',
-            'reservedExecutionType',
-            'reservedParticipationType',
-            'einvoicingPermission',
-            'variantsApplicability',
-            'suppliers.nutCode',
-            'suppliers.companySize',
-            'lotResults.awardOutcome',
-            'lotResults.nonAwardReason',
-            'lotResults.submissionStats',
-            'tenders.organizations.nutCode',
-            'tenders.organizations.companySize',
-            'tenders.subcontractingApplicability',
-            'tenders.settledContracts',
-        ]);
-
-        return new NoticeLotResource($noticeLot);
+        return new NoticeLotResource($noticeLotService->getNoticeLotDetail($noticeLot));
     }
 }
