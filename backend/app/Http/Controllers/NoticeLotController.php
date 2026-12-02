@@ -17,7 +17,7 @@ class NoticeLotController extends Controller
      */
     public function index(NoticeLotIndexRequest $request, NoticeLotService $noticeLotService): AnonymousResourceCollection
     {
-        $lots = $noticeLotService->getLots($request->validated());
+        $lots = $noticeLotService->getLots($request->toDto());
 
         return NoticeLotResource::collection($lots);
     }

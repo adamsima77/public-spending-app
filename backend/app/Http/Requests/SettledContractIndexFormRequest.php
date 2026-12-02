@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\DTOs\PaginationData;
+use App\DTOs\SettledContractFilters;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -37,6 +39,29 @@ class SettledContractIndexFormRequest extends FormRequest
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
+    }
+
+    public function toDto(): SettledContractFilters
+    {
+        $data = $this->validated();
+
+        return new SettledContractFilters(
+            pagination: new PaginationData(
+                perPage: (int) ($data['per_page'] ?? 15),
+                page: (int) ($data['page'] ?? 1),
+            ),
+            search: $data['search'] ?? null,
+            noticeId: $data['notice_id'] ?? null,
+            procedureId: isset($data['procedure_id']) ? (int) $data['procedure_id'] : null,
+            buyerId: isset($data['buyer_id']) ? (int) $data['buyer_id'] : null,
+            conclusionFrom: $data['conclusion_from'] ?? null,
+            conclusionTo: $data['conclusion_to'] ?? null,
+            hasUrl: isset($data['has_url']) ? (bool) $data['has_url'] : null,
+            hasTenders: isset($data['has_tenders']) ? (bool) $data['has_tenders'] : null,
+            onlyCurrent: isset($data['only_current']) ? (bool) $data['only_current'] : null,
+            sort: $data['sort'] ?? 'conclusion_date',
+            direction: $data['direction'] ?? 'desc',
+        );
     }
 
     protected function prepareForValidation(): void

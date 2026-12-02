@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\DTOs\PaginationData;
+use App\DTOs\SystemLogFilters;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SystemLogIndexRequest extends FormRequest
@@ -26,5 +28,23 @@ class SystemLogIndexRequest extends FormRequest
             'per_page' => ['nullable', 'integer', 'between:1,100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
+    }
+
+    public function toDto(): SystemLogFilters
+    {
+        $data = $this->validated();
+
+        return new SystemLogFilters(
+            pagination: new PaginationData(
+                perPage: (int) ($data['per_page'] ?? 15),
+                page: (int) ($data['page'] ?? 1),
+            ),
+            type: $data['type'] ?? null,
+            event: $data['event'] ?? null,
+            method: $data['method'] ?? null,
+            userId: isset($data['user_id']) ? (int) $data['user_id'] : null,
+            createdFrom: $data['created_from'] ?? null,
+            createdTo: $data['created_to'] ?? null,
+        );
     }
 }

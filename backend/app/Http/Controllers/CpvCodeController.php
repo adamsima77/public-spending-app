@@ -16,7 +16,7 @@ class CpvCodeController extends Controller
         CpvCodeIndexRequest $request,
         CpvCodeService $cpvCodeService,
     ): AnonymousResourceCollection {
-        return CpvCodeResource::collection($cpvCodeService->getAllCpvCodes($request->validated()));
+        return CpvCodeResource::collection($cpvCodeService->getAllCpvCodes($request->toDto()));
     }
 
     public function show(CpvCode $cpvCode): CpvCodeResource

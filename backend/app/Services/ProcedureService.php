@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\ProcedureFilters;
 use App\Models\Procedure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProcedureService
 {
-    /** @param array<string, mixed> $filters
-     * @return LengthAwarePaginator<int, Procedure>
-     */
-    public function getAllProcedures(array $filters = []): LengthAwarePaginator
+    /** @return LengthAwarePaginator<int, Procedure> */
+    public function getAllProcedures(ProcedureFilters $filters): LengthAwarePaginator
     {
         $query = Procedure::query()->with([
             'buyer.nutCode',
@@ -24,17 +23,22 @@ class ProcedureService
             'contractNature',
         ]);
 
-        foreach (['procedure_type', 'buyer_id', 'main_cpv', 'nuts_code'] as $field) {
-            if (isset($filters[$field])) {
-                $query->where($field, $filters[$field]);
+        foreach ([
+            'procedure_type' => $filters->procedureType,
+            'buyer_id' => $filters->buyerId,
+            'main_cpv' => $filters->mainCpv,
+            'nuts_code' => $filters->nutsCode,
+        ] as $field => $value) {
+            if ($value !== null) {
+                $query->where($field, $value);
             }
         }
 
-        if (isset($filters['search'])) {
+        if ($filters->search !== null) {
             $query->where(function (Builder $query) use ($filters): void {
-                $query->where('procedure_reference', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('procedure_identifier', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('title', 'like', '%' . $filters['search'] . '%');
+                $query->where('procedure_reference', 'like', '%' . $filters->search . '%')
+                    ->orWhere('procedure_identifier', 'like', '%' . $filters->search . '%')
+                    ->orWhere('title', 'like', '%' . $filters->search . '%');
             });
         }
 
@@ -42,10 +46,10 @@ class ProcedureService
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(
-                (int) ($filters['per_page'] ?? 15),
+                $filters->pagination->perPage,
                 ['*'],
                 'page',
-                (int) ($filters['page'] ?? 1),
+                $filters->pagination->page,
             );
     }
 }

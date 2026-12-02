@@ -4,44 +4,46 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\EtlLogFilters;
 use App\Models\EtlLog;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class EtlLogService
 {
-    /** @param array<string, mixed> $filters
-     * @return LengthAwarePaginator<int, EtlLog>
-     */
-    public function getAllLogs(array $filters = []): LengthAwarePaginator
+    /** @return LengthAwarePaginator<int, EtlLog> */
+    public function getAllLogs(EtlLogFilters $filters): LengthAwarePaginator
     {
         $query = EtlLog::query()->with(['file.status']);
 
-        foreach (['file_id', 'level'] as $field) {
-            if (isset($filters[$field])) {
-                $query->where($field, $filters[$field]);
+        foreach ([
+            'file_id' => $filters->fileId,
+            'level' => $filters->level,
+        ] as $field => $value) {
+            if ($value !== null) {
+                $query->where($field, $value);
             }
         }
 
-        if (isset($filters['search'])) {
-            $query->where('message', 'like', '%' . $filters['search'] . '%');
+        if ($filters->search !== null) {
+            $query->where('message', 'like', '%' . $filters->search . '%');
         }
 
-        if (isset($filters['created_from'])) {
-            $query->whereDate('created_at', '>=', $filters['created_from']);
+        if ($filters->createdFrom !== null) {
+            $query->whereDate('created_at', '>=', $filters->createdFrom);
         }
 
-        if (isset($filters['created_to'])) {
-            $query->whereDate('created_at', '<=', $filters['created_to']);
+        if ($filters->createdTo !== null) {
+            $query->whereDate('created_at', '<=', $filters->createdTo);
         }
 
         return $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(
-                (int) ($filters['per_page'] ?? 15),
+                $filters->pagination->perPage,
                 ['*'],
                 'page',
-                (int) ($filters['page'] ?? 1),
+                $filters->pagination->page,
             );
     }
 }

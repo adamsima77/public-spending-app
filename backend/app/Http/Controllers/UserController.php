@@ -45,8 +45,7 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user, UserService $userService): JsonResponse
     {
         $this->authorize('update', $user);
-        $validateEntryData = $request->validated();
-        $userService->updateUser($user, $validateEntryData);
+        $userService->updateUser($user, $request->toDto());
 
         return response()->json(['message' => 'Užívateľ bol úspešne upravený !'], Response::HTTP_OK);
     }

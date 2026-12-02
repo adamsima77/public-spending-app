@@ -18,7 +18,7 @@ class NoticeController extends Controller
      */
     public function index(NoticeIndexRequest $request, NoticeService $noticeService): AnonymousResourceCollection
     {
-        $notices = $noticeService->getNotices($request->validated());
+        $notices = $noticeService->getNotices($request->toDto());
 
         return NoticeResource::collection($notices);
     }

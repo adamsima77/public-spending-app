@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\OrganizationFilters;
 use App\Models\LotSupplier;
 use App\Models\Organization;
 use App\Models\Procedure;
@@ -13,25 +14,23 @@ use Illuminate\Support\Facades\DB;
 
 class OrganizationService
 {
-    /** @param array<string, mixed> $filters
-     * @return LengthAwarePaginator<int, Organization>
-     */
-    public function getAllOrganizations(array $filters = []): LengthAwarePaginator
+    /** @return LengthAwarePaginator<int, Organization> */
+    public function getAllOrganizations(OrganizationFilters $filters): LengthAwarePaginator
     {
         $query = Organization::query()->with(['nutCode', 'companySize']);
 
-        if (isset($filters['search'])) {
+        if ($filters->search !== null) {
             $query->where(function (Builder $query) use ($filters): void {
-                $query->where('name', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('cin', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('tin', 'like', '%' . $filters['search'] . '%');
+                $query->where('name', 'like', '%' . $filters->search . '%')
+                    ->orWhere('cin', 'like', '%' . $filters->search . '%')
+                    ->orWhere('tin', 'like', '%' . $filters->search . '%');
             });
         }
 
-        if (! empty($filters['company_size']) || ! empty($filters['without_company_size'])) {
+        if (! empty($filters->companySizes) || ! empty($filters->withoutCompanySize)) {
             $query->where(function (Builder $q) use ($filters): void {
-                if (! empty($filters['company_size'])) {
-                    $companySizes = $filters['company_size'];
+                if (! empty($filters->companySizes)) {
+                    $companySizes = $filters->companySizes;
 
                     if (in_array('sme', $companySizes, true)) {
                         $companySizes = array_values(array_unique([
@@ -45,17 +44,17 @@ class OrganizationService
                     $q->whereIn('company_size', $companySizes);
                 }
 
-                if (! empty($filters['without_company_size'])) {
+                if (! empty($filters->withoutCompanySize)) {
                     $q->orWhereNull('company_size');
                 }
             });
         }
 
-        if (! empty($filters['country'])) {
-            $query->whereIn('country', $filters['country']);
+        if (! empty($filters->countries)) {
+            $query->whereIn('country', $filters->countries);
         }
 
-        if (! empty($filters['role'])) {
+        if (! empty($filters->roles)) {
             $buyerIds = Procedure::query()
                 ->select('buyer_id')
                 ->whereNotNull('buyer_id');
@@ -69,7 +68,7 @@ class OrganizationService
                 $supplierIds,
                 $tenderOrganizationIds,
             ): void {
-                foreach ($filters['role'] as $role) {
+                foreach ($filters->roles as $role) {
                     $roleQuery = match ($role) {
                         'buyer' => fn(Builder $roleQuery) => $roleQuery->whereIn('id', $buyerIds),
                         'supplier' => fn(Builder $roleQuery) => $roleQuery->whereIn('id', $supplierIds),
@@ -85,17 +84,17 @@ class OrganizationService
             });
         }
 
-        $sort = $filters['sort'] ?? 'name';
-        $direction = ($filters['direction'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+        $sort = $filters->sort;
+        $direction = $filters->direction === 'desc' ? 'desc' : 'asc';
 
         return $query
             ->orderBy($sort, $direction)
             ->orderBy('id')
             ->paginate(
-                (int) ($filters['per_page'] ?? 25),
+                $filters->pagination->perPage,
                 ['*'],
                 'page',
-                (int) ($filters['page'] ?? 1),
+                $filters->pagination->page,
             );
     }
 

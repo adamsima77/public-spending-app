@@ -4,37 +4,39 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\CpvCodeFilters;
 use App\Models\CpvCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class CpvCodeService
 {
-    /** @param array<string, mixed> $filters
-     * @return LengthAwarePaginator<int, CpvCode>
-     */
-    public function getAllCpvCodes(array $filters = []): LengthAwarePaginator
+    /** @return LengthAwarePaginator<int, CpvCode> */
+    public function getAllCpvCodes(CpvCodeFilters $filters): LengthAwarePaginator
     {
         $query = CpvCode::query()->with(['parent']);
 
-        foreach (['level', 'parent_code'] as $field) {
-            if (isset($filters[$field])) {
-                $query->where($field, $filters[$field]);
+        foreach ([
+            'level' => $filters->level,
+            'parent_code' => $filters->parentCode,
+        ] as $field => $value) {
+            if ($value !== null) {
+                $query->where($field, $value);
             }
         }
 
-        if (isset($filters['search'])) {
+        if ($filters->search !== null) {
             $query->where(function (Builder $query) use ($filters): void {
-                $query->where('code', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('name_sk', 'like', '%' . $filters['search'] . '%');
+                $query->where('code', 'like', '%' . $filters->search . '%')
+                    ->orWhere('name_sk', 'like', '%' . $filters->search . '%');
             });
         }
 
         return $query->orderBy('code')->paginate(
-            (int) ($filters['per_page'] ?? 50),
+            $filters->pagination->perPage,
             ['*'],
             'page',
-            (int) ($filters['page'] ?? 1),
+            $filters->pagination->page,
         );
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\DTOs\NoticeFilters;
+use App\DTOs\PaginationData;
 use Illuminate\Foundation\Http\FormRequest;
 
 class NoticeIndexRequest extends FormRequest
@@ -31,6 +33,27 @@ class NoticeIndexRequest extends FormRequest
             'per_page' => ['nullable', 'integer', 'between:1,100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
+    }
+
+    public function toDto(): NoticeFilters
+    {
+        $data = $this->validated();
+
+        return new NoticeFilters(
+            pagination: new PaginationData(
+                perPage: (int) ($data['per_page'] ?? 15),
+                page: (int) ($data['page'] ?? 1),
+            ),
+            search: $data['search'] ?? null,
+            noticeTypes: $data['notice_type'] ?? null,
+            formTypes: $data['form_type'] ?? null,
+            procedureId: isset($data['procedure_id']) ? (int) $data['procedure_id'] : null,
+            isLatest: isset($data['is_latest']) ? (bool) $data['is_latest'] : null,
+            publishedFrom: $data['published_from'] ?? null,
+            publishedTo: $data['published_to'] ?? null,
+            sort: $data['sort'] ?? 'created_at',
+            direction: $data['direction'] ?? 'desc',
+        );
     }
 
     protected function prepareForValidation(): void

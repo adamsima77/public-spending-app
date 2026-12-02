@@ -19,7 +19,7 @@ class ProcedureController extends Controller
         ProcedureIndexRequest $request,
         ProcedureService $procedureService,
     ): AnonymousResourceCollection {
-        $procedures = $procedureService->getAllProcedures($request->validated());
+        $procedures = $procedureService->getAllProcedures($request->toDto());
 
         return ProcedureResource::collection($procedures);
     }

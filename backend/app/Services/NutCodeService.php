@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\NutCodeData;
 use App\Models\NutCode;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -15,16 +16,14 @@ class NutCodeService
         return NutCode::paginate(15);
     }
 
-    /** @param array<string, mixed> $validatedData */
-    public function createNutCode(array $validatedData): void
+    public function createNutCode(NutCodeData $data): void
     {
-        NutCode::create($validatedData);
+        NutCode::create($data->toArray());
     }
 
-    /** @param array<string, mixed> $validatedData */
-    public function updateNutCode(NutCode $nutCode, array $validatedData): void
+    public function updateNutCode(NutCode $nutCode, NutCodeData $data): void
     {
-        $nutCode->update($validatedData);
+        $nutCode->update($data->toArray());
     }
 
     public function deleteNutCode(NutCode $nutCode): void

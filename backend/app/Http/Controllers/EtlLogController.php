@@ -18,7 +18,7 @@ class EtlLogController extends Controller
     public function index(EtlLogIndexRequest $request, EtlLogService $etlLogService): AnonymousResourceCollection
     {
         $this->authorize('viewAny', EtlLog::class);
-        $logs = $etlLogService->getAllLogs($request->validated());
+        $logs = $etlLogService->getAllLogs($request->toDto());
 
         return EtlLogResource::collection($logs);
     }

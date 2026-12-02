@@ -20,7 +20,7 @@ class SystemLogController extends Controller
         SystemLogService $systemLogService,
     ): AnonymousResourceCollection {
         $this->authorize('viewAny', SystemLog::class);
-        $logs = $systemLogService->getAllLogs($request->validated());
+        $logs = $systemLogService->getAllLogs($request->toDto());
 
         return SystemLogResource::collection($logs);
     }

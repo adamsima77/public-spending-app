@@ -4,40 +4,44 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\SystemLogFilters;
 use App\Models\SystemLog;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class SystemLogService
 {
-    /** @param array<string, mixed> $filters
-     * @return LengthAwarePaginator<int, SystemLog>
-     */
-    public function getAllLogs(array $filters = []): LengthAwarePaginator
+    /** @return LengthAwarePaginator<int, SystemLog> */
+    public function getAllLogs(SystemLogFilters $filters): LengthAwarePaginator
     {
         $query = SystemLog::query()->with(['user.role']);
 
-        foreach (['type', 'event', 'method', 'user_id'] as $field) {
-            if (isset($filters[$field])) {
-                $query->where($field, $filters[$field]);
+        foreach ([
+            'type' => $filters->type,
+            'event' => $filters->event,
+            'method' => $filters->method,
+            'user_id' => $filters->userId,
+        ] as $field => $value) {
+            if ($value !== null) {
+                $query->where($field, $value);
             }
         }
 
-        if (isset($filters['created_from'])) {
-            $query->whereDate('created_at', '>=', $filters['created_from']);
+        if ($filters->createdFrom !== null) {
+            $query->whereDate('created_at', '>=', $filters->createdFrom);
         }
 
-        if (isset($filters['created_to'])) {
-            $query->whereDate('created_at', '<=', $filters['created_to']);
+        if ($filters->createdTo !== null) {
+            $query->whereDate('created_at', '<=', $filters->createdTo);
         }
 
         return $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(
-                (int) ($filters['per_page'] ?? 15),
+                $filters->pagination->perPage,
                 ['*'],
                 'page',
-                (int) ($filters['page'] ?? 1),
+                $filters->pagination->page,
             );
     }
 }

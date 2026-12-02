@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\DTOs\NutCodeData;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,6 +24,18 @@ class UpdateNutCodeRequest extends FormRequest
             'level' => ['required', 'integer', 'between:0,3'],
             'parent_code' => ['nullable', 'string', 'exists:nut_codes,code'],
         ];
+    }
+
+    public function toDto(): NutCodeData
+    {
+        $data = $this->validated();
+
+        return new NutCodeData(
+            code: $data['code'],
+            nameSk: $data['name_sk'],
+            level: (int) $data['level'],
+            parentCode: $data['parent_code'] ?? null,
+        );
     }
 
     public function messages(): array

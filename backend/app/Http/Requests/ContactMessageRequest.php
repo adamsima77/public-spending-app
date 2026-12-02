@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\DTOs\ContactMessageData;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -30,5 +31,17 @@ class ContactMessageRequest extends FormRequest
             'email' => ['required', 'email', 'max:255'],
             'message' => ['required', 'string', 'min:10', 'max:1000'],
         ];
+    }
+
+    public function toDto(): ContactMessageData
+    {
+        $data = $this->validated();
+
+        return new ContactMessageData(
+            name: $data['name'],
+            surname: $data['surname'],
+            email: $data['email'],
+            message: $data['message'],
+        );
     }
 }

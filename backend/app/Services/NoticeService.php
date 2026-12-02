@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\NoticeFilters;
 use App\Models\LotResult;
 use App\Models\LotResultSubmissionStat;
 use App\Models\Notice;
@@ -16,10 +17,8 @@ class NoticeService
 {
     private const OUTCOME_AWARDED = 'selec-w';
 
-    /** @param array<string, mixed> $filters
-     * @return LengthAwarePaginator<int, Notice>
-     */
-    public function getNotices(array $filters = []): LengthAwarePaginator
+    /** @return LengthAwarePaginator<int, Notice> */
+    public function getNotices(NoticeFilters $filters): LengthAwarePaginator
     {
         $query = Notice::query()->with([
             'procedure.buyer',
@@ -32,46 +31,49 @@ class NoticeService
             'legalBasis',
         ]);
 
-        if (isset($filters['search'])) {
+        if ($filters->search !== null) {
             $query->where(function (Builder $query) use ($filters): void {
-                $query->where('notice_id', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('title', 'like', '%' . $filters['search'] . '%');
+                $query->where('notice_id', 'like', '%' . $filters->search . '%')
+                    ->orWhere('title', 'like', '%' . $filters->search . '%');
             });
         }
 
-        foreach (['notice_type', 'form_type'] as $field) {
-            if (! empty($filters[$field])) {
-                $query->whereIn($field, $filters[$field]);
+        foreach ([
+            'notice_type' => $filters->noticeTypes,
+            'form_type' => $filters->formTypes,
+        ] as $field => $values) {
+            if (! empty($values)) {
+                $query->whereIn($field, $values);
             }
         }
 
-        if (isset($filters['procedure_id'])) {
-            $query->where('procedure_id', $filters['procedure_id']);
+        if ($filters->procedureId !== null) {
+            $query->where('procedure_id', $filters->procedureId);
         }
 
-        if (isset($filters['is_latest'])) {
-            $query->where('is_latest', $filters['is_latest']);
+        if ($filters->isLatest !== null) {
+            $query->where('is_latest', $filters->isLatest);
         }
 
-        if (isset($filters['published_from'])) {
-            $query->whereDate('published_at', '>=', $filters['published_from']);
+        if ($filters->publishedFrom !== null) {
+            $query->whereDate('published_at', '>=', $filters->publishedFrom);
         }
 
-        if (isset($filters['published_to'])) {
-            $query->whereDate('published_at', '<=', $filters['published_to']);
+        if ($filters->publishedTo !== null) {
+            $query->whereDate('published_at', '<=', $filters->publishedTo);
         }
 
-        $sort = $filters['sort'] ?? 'created_at';
-        $direction = ($filters['direction'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
+        $sort = $filters->sort;
+        $direction = $filters->direction === 'asc' ? 'asc' : 'desc';
 
         return $query
             ->orderBy($sort, $direction)
             ->orderByDesc('id')
             ->paginate(
-                (int) ($filters['per_page'] ?? 15),
+                $filters->pagination->perPage,
                 ['*'],
                 'page',
-                (int) ($filters['page'] ?? 1),
+                $filters->pagination->page,
             );
     }
 

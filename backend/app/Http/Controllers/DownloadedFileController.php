@@ -20,7 +20,7 @@ class DownloadedFileController extends Controller
         DownloadedFileService $downloadedFileService,
     ): AnonymousResourceCollection {
         $this->authorize('viewAny', DownloadedFile::class);
-        $files = $downloadedFileService->getAllDownloadedFiles($request->validated());
+        $files = $downloadedFileService->getAllDownloadedFiles($request->toDto());
 
         return DownloadedFileResource::collection($files);
     }

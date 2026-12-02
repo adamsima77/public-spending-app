@@ -12,8 +12,7 @@ class ContactMessageController extends Controller
 {
     public function store(ContactMessageRequest $request, ContactMessageService $contactMessageService)
     {
-        $validatedData = $request->validated();
-        $contactMessageService->createContactMessage($validatedData);
+        $contactMessageService->createContactMessage($request->toDto());
 
         return response()->json(['message' => 'Contact message created successfully.'], Response::HTTP_CREATED);
     }

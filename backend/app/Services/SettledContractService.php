@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\SettledContractFilters;
+use App\DTOs\SettledContractKpiFilters;
 use App\Models\Organization;
 use App\Models\SettledContract;
 use Carbon\Carbon;
@@ -13,10 +15,8 @@ use Illuminate\Support\Facades\Cache;
 
 class SettledContractService
 {
-    /** @param array<string, mixed> $filters
-     * @return LengthAwarePaginator<int, SettledContract>
-     */
-    public function getSettledContracts(array $filters = []): LengthAwarePaginator
+    /** @return LengthAwarePaginator<int, SettledContract> */
+    public function getSettledContracts(SettledContractFilters $filters): LengthAwarePaginator
     {
         $query = SettledContract::query()->with([
             'notice.procedure.buyer',
@@ -24,8 +24,8 @@ class SettledContractService
             'notice.noticeType',
         ]);
 
-        if (! empty($filters['search'])) {
-            $term = '%' . addcslashes((string) $filters['search'], '%_\\') . '%';
+        if (! empty($filters->search)) {
+            $term = '%' . addcslashes($filters->search, '%_\\') . '%';
 
             $query->where(function (Builder $query) use ($term): void {
                 $query->where('title', 'ilike', $term)
@@ -35,53 +35,53 @@ class SettledContractService
             });
         }
 
-        if (isset($filters['notice_id'])) {
-            $query->where('notice_id', $filters['notice_id']);
+        if ($filters->noticeId !== null) {
+            $query->where('notice_id', $filters->noticeId);
         }
 
-        if (isset($filters['procedure_id'])) {
-            $query->forProcedure((int) $filters['procedure_id']);
+        if ($filters->procedureId !== null) {
+            $query->forProcedure($filters->procedureId);
         }
 
-        if (isset($filters['buyer_id'])) {
-            $query->forBuyer((int) $filters['buyer_id']);
+        if ($filters->buyerId !== null) {
+            $query->forBuyer($filters->buyerId);
         }
 
-        if (isset($filters['conclusion_from'])) {
-            $query->whereDate('conclusion_date', '>=', $filters['conclusion_from']);
+        if ($filters->conclusionFrom !== null) {
+            $query->whereDate('conclusion_date', '>=', $filters->conclusionFrom);
         }
 
-        if (isset($filters['conclusion_to'])) {
-            $query->whereDate('conclusion_date', '<=', $filters['conclusion_to']);
+        if ($filters->conclusionTo !== null) {
+            $query->whereDate('conclusion_date', '<=', $filters->conclusionTo);
         }
 
-        if (isset($filters['has_url'])) {
-            $this->flag($filters['has_url'])
+        if ($filters->hasUrl !== null) {
+            $filters->hasUrl
                 ? $query->withContractUrl()
                 : $query->where(fn(Builder $q) => $q->whereNull('contract_url')->orWhere('contract_url', ''));
         }
 
-        if (isset($filters['has_tenders'])) {
-            $this->flag($filters['has_tenders'])
+        if ($filters->hasTenders !== null) {
+            $filters->hasTenders
                 ? $query->has('tenders')
                 : $query->doesntHave('tenders');
         }
 
-        if (isset($filters['only_current']) && $this->flag($filters['only_current'])) {
+        if ($filters->onlyCurrent === true) {
             $query->current();
         }
 
-        $sort = $filters['sort'] ?? 'conclusion_date';
-        $direction = ($filters['direction'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
+        $sort = $filters->sort;
+        $direction = $filters->direction === 'asc' ? 'asc' : 'desc';
 
         return $query
             ->orderBy($sort, $direction)
             ->orderByDesc('id')
             ->paginate(
-                (int) ($filters['per_page'] ?? 15),
+                $filters->pagination->perPage,
                 ['*'],
                 'page',
-                (int) ($filters['page'] ?? 1),
+                $filters->pagination->page,
             );
     }
 
@@ -100,78 +100,71 @@ class SettledContractService
         ]);
     }
 
-    /** @param array<string, mixed> $filters
-     * @return array<string, mixed>
-     */
-    public function getKpis(array $filters = []): array
+    /** @return array<string, mixed> */
+    public function getKpis(SettledContractKpiFilters $filters): array
     {
-        $filters = array_intersect_key($filters, ['buyer_id' => true]);
-        $key = 'settled_contracts.kpis.' . md5(json_encode($filters, JSON_THROW_ON_ERROR));
+        $cacheFilters = $filters->buyerId === null ? [] : ['buyer_id' => $filters->buyerId];
+        $key = 'settled_contracts.kpis.' . md5(json_encode($cacheFilters, JSON_THROW_ON_ERROR));
 
         return Cache::remember($key, now()->addMinutes(15), fn(): array => [
-            'contracts' => $this->contractStats($filters),
-            'coverage' => $this->coverageStats($filters),
-            'reach' => $this->reachStats($filters),
-            'monthly' => $this->monthlyTrend($filters),
+            'contracts' => $this->contractStats($filters->buyerId),
+            'coverage' => $this->coverageStats($filters->buyerId),
+            'reach' => $this->reachStats($filters->buyerId),
+            'monthly' => $this->monthlyTrend($filters->buyerId),
         ]);
     }
 
-    /** @param array<string, mixed> $filters
-     * @return Builder<SettledContract>
-     */
-    private function baseQuery(array $filters): Builder
+    /** @return Builder<SettledContract> */
+    private function baseQuery(?int $buyerId): Builder
     {
         return SettledContract::query()
             ->current()
             ->when(
-                $filters['buyer_id'] ?? null,
-                fn(Builder $q, $buyerId) => $q->forBuyer((int) $buyerId),
+                $buyerId,
+                fn(Builder $q, int $id) => $q->forBuyer($id),
             );
     }
 
-    /** @param array<string, mixed> $filters */
-    private function contractStats(array $filters): array
+    private function contractStats(?int $buyerId): array
     {
         $now = now();
 
-        $last30 = $this->baseQuery($filters)->concludedBetween($now->copy()->subDays(30))->count();
-        $prev30 = $this->baseQuery($filters)
+        $last30 = $this->baseQuery($buyerId)->concludedBetween($now->copy()->subDays(30))->count();
+        $prev30 = $this->baseQuery($buyerId)
             ->concludedBetween($now->copy()->subDays(60), $now->copy()->subDays(30))
             ->count();
 
         return [
-            'total' => $this->baseQuery($filters)->count(),
+            'total' => $this->baseQuery($buyerId)->count(),
             'last_30' => $last30,
             'prev_30' => $prev30,
             'change_pct' => $prev30 > 0 ? round(($last30 - $prev30) / $prev30 * 100, 1) : null,
-            'latest_conclusion' => $this->baseQuery($filters)->max('conclusion_date'),
+            'latest_conclusion' => $this->baseQuery($buyerId)->max('conclusion_date'),
         ];
     }
 
-    /** @param array<string, mixed> $filters */
-    private function coverageStats(array $filters): array
+    private function coverageStats(?int $buyerId): array
     {
-        $total = $this->baseQuery($filters)->count();
-        $withUrl = $this->baseQuery($filters)->withContractUrl()->count();
-        $withTenders = $this->baseQuery($filters)->has('tenders')->count();
+        $total = $this->baseQuery($buyerId)->count();
+        $withUrl = $this->baseQuery($buyerId)->withContractUrl()->count();
+        $withTenders = $this->baseQuery($buyerId)->has('tenders')->count();
 
         return [
             'with_url' => $withUrl,
             'with_url_pct' => $total > 0 ? round($withUrl / $total * 100, 1) : 0.0,
             'with_tenders' => $withTenders,
             'with_tenders_pct' => $total > 0 ? round($withTenders / $total * 100, 1) : 0.0,
-            'with_tender_refs' => $this->baseQuery($filters)->whereNotNull('tender_refs')->count(),
+            'with_tender_refs' => $this->baseQuery($buyerId)->whereNotNull('tender_refs')->count(),
         ];
     }
 
-    /** @param array<string, mixed> $filters */
-    private function reachStats(array $filters): array
+    private function reachStats(?int $buyerId): array
     {
         return [
-            'notices' => $this->baseQuery($filters)->distinct()->count('notice_record_id'),
+            'notices' => $this->baseQuery($buyerId)->distinct()->count('notice_record_id'),
             'buyers' => Organization::query()
                 ->whereHas('procedures.notices', fn(Builder $q) => $q->current()->has('settledContracts'))
-                ->when($filters['buyer_id'] ?? null, fn(Builder $q, $id) => $q->whereKey($id))
+                ->when($buyerId, fn(Builder $q, int $id) => $q->whereKey($id))
                 ->count(),
         ];
     }
@@ -179,13 +172,11 @@ class SettledContractService
     /**
      * Contracts concluded per month for the last 12 months (PostgreSQL).
      *
-     * @param array<string, mixed> $filters
-     *
      * @return list<array{month: string, total: int}>
      */
-    private function monthlyTrend(array $filters): array
+    private function monthlyTrend(?int $buyerId): array
     {
-        return $this->baseQuery($filters)
+        return $this->baseQuery($buyerId)
             ->where('conclusion_date', '>=', now()->subMonths(11)->startOfMonth())
             ->selectRaw("DATE_TRUNC('month', conclusion_date) AS month, COUNT(*) AS total")
             ->groupBy('month')
@@ -196,10 +187,5 @@ class SettledContractService
                 'total' => (int) $row->total,
             ])
             ->all();
-    }
-
-    private function flag(mixed $value): bool
-    {
-        return filter_var($value, FILTER_VALIDATE_BOOLEAN);
     }
 }

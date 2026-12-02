@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\DTOs\OrganizationFilters;
+use App\DTOs\PaginationData;
 use Illuminate\Foundation\Http\FormRequest;
 
 class OrganizationIndexRequest extends FormRequest
@@ -37,6 +39,28 @@ class OrganizationIndexRequest extends FormRequest
             'per_page' => ['nullable', 'integer', 'between:1,100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
+    }
+
+    public function toDto(): OrganizationFilters
+    {
+        $data = $this->validated();
+
+        return new OrganizationFilters(
+            pagination: new PaginationData(
+                perPage: (int) ($data['per_page'] ?? 25),
+                page: (int) ($data['page'] ?? 1),
+            ),
+            search: $data['search'] ?? null,
+            nutsCode: $data['nuts_code'] ?? null,
+            companySizes: $data['company_size'] ?? null,
+            withoutCompanySize: isset($data['without_company_size'])
+                ? (bool) $data['without_company_size']
+                : null,
+            countries: $data['country'] ?? null,
+            roles: $data['role'] ?? null,
+            sort: $data['sort'] ?? 'name',
+            direction: $data['direction'] ?? 'asc',
+        );
     }
 
     protected function prepareForValidation(): void

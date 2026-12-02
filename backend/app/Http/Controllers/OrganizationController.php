@@ -20,7 +20,7 @@ class OrganizationController extends Controller
         OrganizationIndexRequest $request,
         OrganizationService $organizationService,
     ): AnonymousResourceCollection {
-        $organizations = $organizationService->getAllOrganizations($request->validated());
+        $organizations = $organizationService->getAllOrganizations($request->toDto());
 
         return OrganizationResource::collection($organizations);
     }

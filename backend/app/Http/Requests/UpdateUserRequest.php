@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\DTOs\UpdateUserData;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -32,6 +33,18 @@ class UpdateUserRequest extends FormRequest
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'surname' => ['sometimes', 'required', 'string', 'max:255'],
         ];
+    }
+
+    public function toDto(): UpdateUserData
+    {
+        $data = $this->validated();
+
+        return new UpdateUserData(
+            name: $data['name'] ?? null,
+            surname: $data['surname'] ?? null,
+            email: $data['email'] ?? null,
+            password: $data['password'] ?? null,
+        );
     }
 
     public function messages(): array

@@ -19,7 +19,7 @@ class SettledContractController extends Controller
     public function index(SettledContractIndexFormRequest $request): AnonymousResourceCollection
     {
         return SettledContractResource::collection(
-            $this->service->getSettledContracts($request->validated()),
+            $this->service->getSettledContracts($request->toDto()),
         );
     }
 
@@ -33,7 +33,7 @@ class SettledContractController extends Controller
     public function kpis(SettledContractKpi $request): SettledContractKpiResource
     {
         return new SettledContractKpiResource(
-            $this->service->getKpis($request->validated()),
+            $this->service->getKpis($request->toDto()),
         );
     }
 }

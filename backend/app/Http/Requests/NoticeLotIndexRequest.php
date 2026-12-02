@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\DTOs\NoticeLotFilters;
+use App\DTOs\PaginationData;
 use Illuminate\Foundation\Http\FormRequest;
 
 class NoticeLotIndexRequest extends FormRequest
@@ -25,5 +27,22 @@ class NoticeLotIndexRequest extends FormRequest
             'per_page' => ['nullable', 'integer', 'between:1,100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
+    }
+
+    public function toDto(): NoticeLotFilters
+    {
+        $data = $this->validated();
+
+        return new NoticeLotFilters(
+            pagination: new PaginationData(
+                perPage: (int) ($data['per_page'] ?? 15),
+                page: (int) ($data['page'] ?? 1),
+            ),
+            search: $data['search'] ?? null,
+            procedureId: isset($data['procedure_id']) ? (int) $data['procedure_id'] : null,
+            mainCpv: $data['main_cpv'] ?? null,
+            nutsCode: $data['nuts_code'] ?? null,
+            euFunded: isset($data['eu_funded']) ? (bool) $data['eu_funded'] : null,
+        );
     }
 }

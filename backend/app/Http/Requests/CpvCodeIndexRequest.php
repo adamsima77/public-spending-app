@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\DTOs\CpvCodeFilters;
+use App\DTOs\PaginationData;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CpvCodeIndexRequest extends FormRequest
@@ -23,5 +25,20 @@ class CpvCodeIndexRequest extends FormRequest
             'per_page' => ['nullable', 'integer', 'between:1,100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
+    }
+
+    public function toDto(): CpvCodeFilters
+    {
+        $data = $this->validated();
+
+        return new CpvCodeFilters(
+            pagination: new PaginationData(
+                perPage: (int) ($data['per_page'] ?? 50),
+                page: (int) ($data['page'] ?? 1),
+            ),
+            search: $data['search'] ?? null,
+            level: isset($data['level']) ? (int) $data['level'] : null,
+            parentCode: $data['parent_code'] ?? null,
+        );
     }
 }

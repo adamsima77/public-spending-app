@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\DTOs\NoticeLotFilters;
 use App\Models\NoticeLot;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class NoticeLotService
 {
-    /** @param array<string, mixed> $filters
-     * @return LengthAwarePaginator<int, NoticeLot>
-     */
-    public function getLots(array $filters = []): LengthAwarePaginator
+    /** @return LengthAwarePaginator<int, NoticeLot> */
+    public function getLots(NoticeLotFilters $filters): LengthAwarePaginator
     {
         $query = NoticeLot::query()->with([
             'procedure.buyer',
@@ -31,16 +30,21 @@ class NoticeLotService
             'variantsApplicability',
         ]);
 
-        if (isset($filters['search'])) {
+        if ($filters->search !== null) {
             $query->where(function (Builder $query) use ($filters): void {
-                $query->where('lot_reference', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('title', 'like', '%' . $filters['search'] . '%');
+                $query->where('lot_reference', 'like', '%' . $filters->search . '%')
+                    ->orWhere('title', 'like', '%' . $filters->search . '%');
             });
         }
 
-        foreach (['procedure_id', 'main_cpv', 'nuts_code', 'eu_funded'] as $field) {
-            if (isset($filters[$field])) {
-                $query->where($field, $filters[$field]);
+        foreach ([
+            'procedure_id' => $filters->procedureId,
+            'main_cpv' => $filters->mainCpv,
+            'nuts_code' => $filters->nutsCode,
+            'eu_funded' => $filters->euFunded,
+        ] as $field => $value) {
+            if ($value !== null) {
+                $query->where($field, $value);
             }
         }
 
@@ -48,10 +52,10 @@ class NoticeLotService
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(
-                (int) ($filters['per_page'] ?? 15),
+                $filters->pagination->perPage,
                 ['*'],
                 'page',
-                (int) ($filters['page'] ?? 1),
+                $filters->pagination->page,
             );
     }
 }
