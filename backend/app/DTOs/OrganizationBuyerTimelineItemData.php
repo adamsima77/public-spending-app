@@ -10,5 +10,6 @@ final readonly class OrganizationBuyerTimelineItemData
         public int $year,
         public int $proceduresCount,
         public float $estimatedValue,
+        public float $awardedValue,
     ) {}
 }

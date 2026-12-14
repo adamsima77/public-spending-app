@@ -28,6 +28,7 @@ class LotTenderResource extends JsonResource
             'updated_at' => $this->resource->updated_at,
             'lot' => new NoticeLotResource($this->whenLoaded('lot')),
             'notice' => new NoticeResource($this->whenLoaded('notice')),
+            'won' => $this->when(array_key_exists('won', $this->resource->getAttributes()), fn() => (bool) $this->won),
             'rank' => $this->resource->rank,
             'is_winner' => (bool) ($this->resource->is_winner ?? false),
             'subcontracting_definition' => new CodelistResource($this->whenLoaded('subcontractingApplicability')),

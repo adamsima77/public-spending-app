@@ -140,4 +140,10 @@ class NoticeLot extends Model
     {
         return $query->where('eu_funded', true);
     }
+
+    /** @return HasMany<LotSupplier, $this> */
+    public function lotSuppliers(): HasMany
+    {
+        return $this->hasMany(LotSupplier::class, 'lot_id');
+    }
 }

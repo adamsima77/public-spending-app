@@ -1,1 +1,212 @@
-<p>organization-contracts.component works!</p>
+@if (facade.errorContracts()) {
+  <div class="state">
+    <p>Zmluvy sa nepodarilo načítať.</p>
+    <button mat-stroked-button type="button" (click)="facade.reloadContracts()">
+      <mat-icon>refresh</mat-icon>
+      Skúsiť znova
+    </button>
+  </div>
+} @else if (facade.contracts(); as result) {
+  <div class="panel-list">
+    <header class="panel-list-head">
+      <div class="section-heading">
+        <h2 class="section-title">Zmluvy</h2>
+
+        <mat-button-toggle-group
+          aria-label="Rola organizácie"
+          hideSingleSelectionIndicator
+          [value]="facade.contractsRole()"
+          (change)="facade.contractsRole.set($event.value)"
+        >
+          <mat-button-toggle value="buyer"> Ako obstarávateľ </mat-button-toggle>
+          <mat-button-toggle value="supplier"> Ako dodávateľ </mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
+      <span class="total">{{ result.meta.total | number }} spolu</span>
+    </header>
+
+    @if (result.data.length === 0) {
+      <div class="state">
+        <mat-icon>inbox</mat-icon>
+        <p>
+          {{
+            facade.contractsRole() === 'buyer'
+              ? 'Organizácia ako obstarávateľ zatiaľ neuzavrela žiadne zmluvy.'
+              : 'Organizácia ako dodávateľ zatiaľ nemá žiadne zmluvy.'
+          }}
+        </p>
+      </div>
+    } @else {
+      <div class="list" [class.list--loading]="facade.isLoadingContracts()">
+        <app-progress-bar class="list-progress" [loading]="facade.isLoadingContracts()" />
+
+        <app-accordion>
+          @for (contract of result.data; track contract.id) {
+            @let view = facade.contractView(contract);
+            @let notice = contract.notice;
+            @let procedure = notice?.procedure;
+            @let buyer = procedure?.buyer?.name;
+            @let firstSupplier = view.suppliers[0];
+            @let buyerOrg = procedure?.buyer;
+
+            <app-accordion-panel #panel="appAccordionPanel" variant="flat">
+              <div class="head" panelHeader>
+                <div class="head-main">
+                  <h3 class="head-title">
+                    {{ contract.title ?? contract.contract_number ?? contract.contract_ref }}
+                  </h3>
+
+                  <div class="tags">
+                    @if (contract.contract_number; as number) {
+                      <app-status-label tone="neutral">{{ number }}</app-status-label>
+                    }
+                    @if (view.lots.length > 0) {
+                      <app-status-label tone="neutral">
+                        {{ view.lots.length | number }}
+                        {{ view.lots.length === 1 ? 'časť' : 'častí' }}
+                      </app-status-label>
+                    }
+                  </div>
+
+                  <p class="meta">
+                    @if (facade.contractsRole() === 'buyer') {
+                      @if (firstSupplier) {
+                        <app-meta-item icon="storefront">
+                          {{ firstSupplier.name }}
+                          @if (view.suppliers.length > 1) {
+                            (+{{ view.suppliers.length - 1 }})
+                          }
+                        </app-meta-item>
+                      }
+                    } @else if (buyer) {
+                      <app-meta-item icon="domain">{{ buyer }}</app-meta-item>
+                    }
+                    @if (contract.conclusion_date; as date) {
+                      <app-meta-item icon="event">
+                        Uzavretá: {{ date | date: 'd. M. y' }}
+                      </app-meta-item>
+                    }
+                  </p>
+                </div>
+              </div>
+
+              @if (panel.hasOpened()) {
+                <div class="body">
+                  <app-detail-section title="Základné údaje">
+                    <app-info-list>
+                      <app-info-row label="Číslo zmluvy">
+                        {{ contract.contract_number ?? '—' }}
+                      </app-info-row>
+                      <app-info-row label="Referencia">{{ contract.contract_ref }}</app-info-row>
+                      <app-info-row label="Dátum uzavretia">
+                        {{
+                          contract.conclusion_date
+                            ? (contract.conclusion_date | date: 'd. M. y')
+                            : '—'
+                        }}
+                      </app-info-row>
+                      @if (buyerOrg; as org) {
+                        <app-info-row label="Obstarávateľ">
+                          @if (org.id !== facade.organizationId()) {
+                            <a [routerLink]="['/organizacie', org.id]">{{ org.name }}</a>
+                          } @else {
+                            {{ org.name }}
+                          }
+                        </app-info-row>
+                      }
+                      @if (procedure?.title; as title) {
+                        <app-info-row label="Obstarávanie">{{ title }}</app-info-row>
+                      }
+                      <app-info-row label="Zmluva">
+                        @if (contract.contract_url; as url) {
+                          <a [href]="url" rel="noopener" target="_blank">
+                            Otvoriť
+                            <mat-icon class="inline-icon">open_in_new</mat-icon>
+                          </a>
+                        } @else {
+                          —
+                        }
+                      </app-info-row>
+                    </app-info-list>
+                  </app-detail-section>
+
+                  @if (view.suppliers.length > 0) {
+                    <app-detail-section
+                      [title]="'Dodávatelia (' + (view.suppliers.length | number) + ')'"
+                    >
+                      <app-sub-list>
+                        @for (org of view.suppliers; track org.id) {
+                          <app-sub-item>
+                            <ng-container subTitle>
+                              @if (org.id !== facade.organizationId()) {
+                                <a [routerLink]="['/organizacie', org.id]">{{ org.name ?? '—' }}</a>
+                              } @else {
+                                {{ org.name ?? '—' }}
+                              }
+                            </ng-container>
+                            @if (org.cin) {
+                              <p class="meta">
+                                <app-meta-item icon="badge">IČO {{ org.cin }}</app-meta-item>
+                              </p>
+                            }
+                          </app-sub-item>
+                        }
+                      </app-sub-list>
+                    </app-detail-section>
+                  }
+
+                  @if (view.lots.length > 0) {
+                    <app-detail-section
+                      [title]="'Časti zákazky (' + (view.lots.length | number) + ')'"
+                    >
+                      <app-sub-list>
+                        @for (lot of view.lots; track lot.id) {
+                          <app-sub-item>
+                            <ng-container subTitle>
+                              <span class="lot-reference">{{ lot.lot_reference }}</span>
+                              {{ lot.title ?? 'Bez názvu' }}
+                            </ng-container>
+                          </app-sub-item>
+                        }
+                      </app-sub-list>
+                    </app-detail-section>
+                  }
+
+                  @if (notice; as n) {
+                    <app-detail-section title="Oznámenie">
+                      <p class="meta">
+                        @if (n.notice_type_definition; as type) {
+                          <app-meta-item icon="description">{{ type.label_sk }}</app-meta-item>
+                        }
+                        @if (n.published_at; as published) {
+                          <app-meta-item icon="event">
+                            {{ published | date: 'd. M. y' }}
+                          </app-meta-item>
+                        }
+                        <app-meta-item class="identifier">
+                          <span class="identifier-label">ID oznámenia:</span>
+                          {{ n.notice_id }}
+                        </app-meta-item>
+                      </p>
+                    </app-detail-section>
+                  }
+                </div>
+              }
+            </app-accordion-panel>
+          }
+        </app-accordion>
+      </div>
+      <mat-paginator
+        [disabled]="facade.isLoadingContracts()"
+        [length]="result.meta.total"
+        [pageIndex]="facade.pageContracts() - 1"
+        [pageSize]="facade.perPageContracts()"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="onPaginatorPageChange($event)"
+      />
+    }
+  </div>
+} @else {
+  <app-spinner-loader />
+}

@@ -16,7 +16,6 @@ use App\Models\SettledContract;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
 
 class SettledContractService
 {
@@ -109,15 +108,12 @@ class SettledContractService
 
     public function getKpis(SettledContractKpiFilters $filters): SettledContractKpiData
     {
-        $cacheFilters = $filters->buyerId === null ? [] : ['buyer_id' => $filters->buyerId];
-        $key = 'settled_contracts.kpis.' . md5(json_encode($cacheFilters, JSON_THROW_ON_ERROR));
-
-        return Cache::remember($key, now()->addMinutes(15), fn(): SettledContractKpiData => new SettledContractKpiData(
+        return new SettledContractKpiData(
             contracts: $this->contractStats($filters->buyerId),
             coverage: $this->coverageStats($filters->buyerId),
             reach: $this->reachStats($filters->buyerId),
             monthly: $this->monthlyTrend($filters->buyerId),
-        ));
+        );
     }
 
     /** @return Builder<SettledContract> */

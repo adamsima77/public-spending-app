@@ -1,1 +1,47 @@
-<p>organization-timeline.component works!</p>
+@if (facade.isLoadingTimeline()) {
+  <app-spinner-loader />
+} @else if (facade.errorTimeline()) {
+  <div class="state" role="alert">
+    <p>Časovú os sa nepodarilo načítať.</p>
+    <button mat-stroked-button type="button" (click)="facade.reloadTimeline()">
+      <mat-icon>refresh</mat-icon>
+      Skúsiť znova
+    </button>
+  </div>
+} @else if (!facade.hasAnyActivity()) {
+  <div class="state" role="status">
+    <mat-icon aria-hidden="true">bar_chart</mat-icon>
+    <p>Pre túto organizáciu zatiaľ nie sú k dispozícii žiadne časové vizualizácie.</p>
+  </div>
+} @else {
+  <div class="grid">
+    @if (facade.hasBuyerActivity()) {
+      @defer (on viewport) {
+        <app-bar-chart
+          [data]="facade.buyerSeries()"
+          [config]="buyerChartConfig"
+          width="100%"
+          height="320px"
+        />
+      } @placeholder {
+        <div class="chart-placeholder"></div>
+      } @loading {
+        <div class="chart-placeholder"></div>
+      }
+    }
+    @if (facade.hasSupplierActivity()) {
+      @defer (on viewport) {
+        <app-bar-chart
+          [data]="facade.supplierSeries()"
+          [config]="supplierChartConfig"
+          width="100%"
+          height="320px"
+        />
+      } @placeholder {
+        <div class="chart-placeholder"></div>
+      } @loading {
+        <div class="chart-placeholder"></div>
+      }
+    }
+  </div>
+}

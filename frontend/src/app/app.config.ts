@@ -1,4 +1,9 @@
-import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  LOCALE_ID,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeSk from '@angular/common/locales/sk';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -16,6 +21,7 @@ import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { provideApiConfiguration } from './generated';
 import { SlovakPaginatorIntl } from './shared/translations/slovak-paginator-intl';
+import { applyChartTheme } from '@shared/ui/charts/chart-theme';
 
 registerLocaleData(localeSk);
 
@@ -43,6 +49,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([ssrApiUrlInterceptor])),
     provideApiConfiguration(environment.apiUrl),
     provideClientHydration(),
+    provideAppInitializer(applyChartTheme),
     provideCharts(withDefaultRegisterables()),
     { provide: MatPaginatorIntl, useClass: SlovakPaginatorIntl },
     { provide: LOCALE_ID, useValue: 'sk' },

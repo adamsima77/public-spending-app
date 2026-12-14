@@ -21,6 +21,7 @@ import { SubItem } from '@shared/ui/description-list/sub-item/sub-item';
 import { SubList } from '@shared/ui/description-list/sub-list/sub-list';
 import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
+import { PercentPipe } from '@angular/common';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +44,7 @@ import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader'
     StatusLabel,
     SubItem,
     SubList,
+    PercentPipe,
   ],
   selector: 'app-organization-won-lots',
   styleUrl: './organization-won-lots.scss',

@@ -1,2 +1,12 @@
 @use 'styles/mixins/accordion-list.mixin' as *;
 @include accordion-list;
+
+.value-delta {
+  color: var(--color-warning);
+  font-size: var(--font-size-xs);
+  margin: 0;
+
+  &--below {
+    color: var(--color-success);
+  }
+}

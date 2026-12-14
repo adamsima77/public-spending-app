@@ -15,12 +15,9 @@ use App\Models\Notice;
 use App\Models\NoticeLot;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
 
 class NoticeService
 {
-    private const OUTCOME_AWARDED = 'selec-w';
-
     private const DETAIL_RELATIONS = [
         'procedure.buyer.nutCode',
         'procedure.buyer.companySize',
@@ -109,11 +106,11 @@ class NoticeService
 
     public function getKpis(): NoticeKpiData
     {
-        return Cache::remember('notices.kpis', now()->addMinutes(15), fn(): NoticeKpiData => new NoticeKpiData(
+        return new NoticeKpiData(
             notices: $this->noticeStats(),
             lots: $this->lotStats(),
             competition: $this->competitionStats(),
-        ));
+        );
     }
 
     private function noticeStats(): NoticeKpiNoticeStatsData

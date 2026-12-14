@@ -183,11 +183,15 @@
                               {{ lot.title ?? 'Bez názvu' }}
                             </ng-container>
                             <ng-container subValue>
-                              @if (lot.estimated_value) {
+                              @if (lot.actual_value; as actual) {
+                                {{ actual | currency: 'EUR' : 'symbol' : '1.0-0' }}
+                                <span class="sub-value-label">skutočná</span>
+                              } @else if (lot.estimated_value) {
                                 {{
                                   lot.estimated_value
                                     | currency: lot.estimated_currency ?? 'EUR' : 'symbol' : '1.0-0'
                                 }}
+                                <span class="sub-value-label">predpokladaná</span>
                               }
                             </ng-container>
 

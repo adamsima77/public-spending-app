@@ -60,6 +60,7 @@ class NoticeLotResource extends JsonResource
             'suppliers' => OrganizationResource::collection($this->whenLoaded('suppliers')),
             'lot_results' => LotResultResource::collection($this->whenLoaded('lotResults')),
             'tenders' => LotTenderResource::collection($this->whenLoaded('tenders')),
+            'actual_value' => $this->whenAggregated('lotSuppliers', 'winning_amount', 'sum'),
         ];
     }
 }

@@ -95,6 +95,10 @@ class OrganizationDetailService
                 'nutCode',
                 'noticeLots' => fn($q) => $q
                     ->with(['cpvCode', 'durationUnit', 'awardCriterionType'])
+                    ->withSum(
+                        ['lotSuppliers' => fn($query) => $query->current()->where('winning_currency', 'EUR')],
+                        'winning_amount',
+                    )
                     ->orderBy('id'),
                 'notices' => fn($q) => $q
                     ->current()
@@ -198,7 +202,11 @@ class OrganizationDetailService
         $org = $data->organization;
 
         return $this->bids($org)
-            ->with(['lot:id,title,procedure_id', 'lot.procedure:id,buyer_id', 'lot.procedure.buyer:id,name'])
+            ->with([
+                'lot:id,title,procedure_id,estimated_value,estimated_currency',
+                'lot.procedure:id,title,buyer_id',
+                'lot.procedure.buyer:id,name',
+            ])
             ->select('lot_tenders.*')
             ->addSelect([
                 'won' => LotSupplier::query()
@@ -228,7 +236,14 @@ class OrganizationDetailService
                     fn(Builder $o) => $o->whereKey($org->id),
                 ),
             )
-            ->with('notice.procedure.buyer:id,name')
+            ->with([
+                'notice:id,notice_id,procedure_id,published_at,notice_type',
+                'notice.procedure:id,title,buyer_id',
+                'notice.procedure.buyer:id,name',
+                'tenders:id,lot_id,tender_ref,tender_value,tender_currency',
+                'tenders.lot:id,title,lot_reference',
+                'tenders.organizations:id,name,cin',
+            ])
             ->orderByDesc('conclusion_date')
             ->paginate($data->perPage, ['*'], 'page', $data->page);
     }
@@ -236,6 +251,7 @@ class OrganizationDetailService
     public function timeline(OrganizationDetailData $data): OrganizationTimelineData
     {
         $org = $data->organization;
+
         $procedureYears = Notice::query()
             ->current()
             ->whereNotNull('published_at')
@@ -244,19 +260,39 @@ class OrganizationDetailService
             ->selectRaw('extract(year from published_at)::int as year')
             ->distinct();
 
-        $asBuyer = DB::query()
+        $procedureRows = DB::query()
             ->fromSub($procedureYears, 'py')
             ->join('procedures', 'procedures.id', '=', 'py.procedure_id')
             ->groupBy('py.year')
-            ->orderBy('py.year')
             ->select('py.year')
             ->selectRaw('count(*) as procedures_count')
             ->selectRaw("coalesce(sum(case when procedures.currency = 'EUR' then procedures.estimated_value end), 0) as estimated_value")
             ->get()
-            ->map(fn(object $row) => new OrganizationBuyerTimelineItemData(
-                year: (int) $row->year,
-                proceduresCount: (int) $row->procedures_count,
-                estimatedValue: (float) $row->estimated_value,
+            ->keyBy('year');
+
+        $awardedByYear = Notice::query()
+            ->current()
+            ->whereNotNull('notices.published_at')
+            ->join('procedures', 'procedures.id', '=', 'notices.procedure_id')
+            ->join('lot_suppliers', 'lot_suppliers.notice_record_id', '=', 'notices.id')
+            ->where('procedures.buyer_id', $org->id)
+            ->where('lot_suppliers.winning_currency', 'EUR')
+            ->selectRaw('extract(year from notices.published_at)::int as year')
+            ->selectRaw('sum(lot_suppliers.winning_amount) as awarded_value')
+            ->groupBy('year')
+            ->toBase()
+            ->get()
+            ->pluck('awarded_value', 'year');
+
+        $asBuyer = $procedureRows->keys()
+            ->merge($awardedByYear->keys())
+            ->unique()
+            ->sort()
+            ->map(fn(int|string $year) => new OrganizationBuyerTimelineItemData(
+                year: (int) $year,
+                proceduresCount: (int) ($procedureRows[$year]->procedures_count ?? 0),
+                estimatedValue: (float) ($procedureRows[$year]->estimated_value ?? 0),
+                awardedValue: (float) ($awardedByYear[$year] ?? 0),
             ))
             ->values();
 

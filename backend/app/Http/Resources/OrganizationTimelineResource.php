@@ -24,6 +24,7 @@ class OrganizationTimelineResource extends JsonResource
                     'year' => $year->year,
                     'procedures_count' => $year->proceduresCount,
                     'estimated_value' => $year->estimatedValue,
+                    'awarded_value' => $year->awardedValue,
                 ])
                 ->all(),
             'as_supplier' => $this->asSupplier

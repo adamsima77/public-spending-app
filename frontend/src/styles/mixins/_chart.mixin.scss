@@ -1,0 +1,31 @@
+@mixin chart-card {
+  :host {
+    display: block;
+  }
+
+  .card {
+    background: var(--color-surface);
+    border: var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-4) var(--spacing-6);
+  }
+
+  .title {
+    color: var(--color-text-primary);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .subtitle {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    margin: var(--spacing-1) 0 var(--spacing-4);
+  }
+
+  .chart-wrap {
+    height: var(--chart-height);
+    position: relative;
+  }
+}

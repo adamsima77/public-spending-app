@@ -86,4 +86,24 @@ export class OrganizationWonLotsFacade {
       historyTenders: tenders.filter((t) => !isCurrent(t)),
     };
   }
+
+  readonly priceDelta = (lot: {
+    winning_amount?: string;
+    winning_currency?: string;
+    estimated_value: string | null;
+    estimated_currency: string | null;
+  }): number | null => {
+    const winning = Number(lot.winning_amount);
+    const estimated = Number(lot.estimated_value);
+
+    if (!lot.winning_amount || !estimated) {
+      return null;
+    }
+
+    if ((lot.winning_currency ?? 'EUR') !== (lot.estimated_currency ?? 'EUR')) {
+      return null;
+    }
+
+    return (winning - estimated) / estimated;
+  };
 }

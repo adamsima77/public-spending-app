@@ -1,0 +1,7 @@
+<section class="card">
+  <h3 class="title">{{ config().title }}</h3>
+  <p class="subtitle">{{ config().subtitle }}</p>
+  <div class="chart-wrap" [style.width]="width()" [style.height]="height()">
+    <canvas baseChart type="bar" [data]="chartData()" [options]="options()"></canvas>
+  </div>
+</section>

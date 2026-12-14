@@ -1,0 +1,32 @@
+.grid {
+  display: grid;
+  gap: var(--spacing-4);
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  margin-top: 50px;
+}
+
+.state {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  justify-content: center;
+  margin-top: 50px;
+  min-height: 12rem;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+
+  mat-icon {
+    color: var(--color-text-muted);
+  }
+}
+
+.chart-placeholder {
+  background: var(--color-surface-subtle);
+  border: var(--border-default);
+  border-radius: var(--radius-lg);
+  height: var(--chart-height);
+}

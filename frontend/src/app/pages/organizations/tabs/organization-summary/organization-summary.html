@@ -168,6 +168,23 @@
       </app-info-list>
     </app-accordion-panel>
 
+    @let extraFields = facade.extraFields();
+    @if (extraFields.length) {
+      <app-accordion-panel
+        icon="data_object"
+        heading="Dodatočné údaje"
+        [description]="extraFields.length + ' údajov'"
+      >
+        <app-info-list>
+          @for (field of extraFields; track $index) {
+            <app-info-row [label]="field.label">
+              <span class="extra-field-value">{{ field.value }}</span>
+            </app-info-row>
+          }
+        </app-info-list>
+      </app-accordion-panel>
+    }
+
     <app-accordion-panel icon="history" heading="Záznam v databáze">
       <app-info-list>
         <app-info-row label="Vytvorený">

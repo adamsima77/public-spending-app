@@ -2,6 +2,12 @@ import { inject, Service, signal, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { OrganizationDetailService } from '@generated';
 import { OrganizationDetailStore } from '@shared/facades/organizations/organization-detail/organization-detail-store';
+import type { NoticeLotResource, OrganizationResource, SettledContractResource } from '@generated';
+
+interface ContractView {
+  suppliers: OrganizationResource[];
+  lots: NoticeLotResource[];
+}
 
 type ContractsRole = 'buyer' | 'supplier';
 
@@ -42,8 +48,22 @@ export class OrganizationContractsFacade {
       ),
   });
 
+  readonly contractView = (contract: SettledContractResource): ContractView => {
+    const tenders = contract.tenders ?? [];
+
+    return {
+      suppliers: [
+        ...new Map(
+          tenders.flatMap((t) => t.organizations ?? []).map((org) => [org.id, org] as const),
+        ).values(),
+      ],
+      lots: tenders.flatMap((t) => (t.lot ? [t.lot] : [])),
+    };
+  };
+
   readonly contracts = this.contractsResource.value;
   readonly isLoadingContracts = this.contractsResource.isLoading;
   readonly errorContracts = this.contractsResource.error;
   readonly reloadContracts = (): boolean => this.contractsResource.reload();
+  readonly organizationId = this.store.organizationId;
 }

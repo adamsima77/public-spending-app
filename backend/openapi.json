@@ -3498,7 +3498,8 @@
                                                     {
                                                         "type": "object",
                                                         "required": [
-                                                            "notice"
+                                                            "notice",
+                                                            "tenders"
                                                         ]
                                                     }
                                                 ]
@@ -5676,6 +5677,9 @@
                     "notice": {
                         "$ref": "#/components/schemas/NoticeResource"
                     },
+                    "won": {
+                        "type": "boolean"
+                    },
                     "rank": {
                         "type": [
                             "integer",
@@ -6119,6 +6123,9 @@
                         "items": {
                             "$ref": "#/components/schemas/LotTenderResource"
                         }
+                    },
+                    "actual_value": {
+                        "type": "number"
                     }
                 },
                 "required": [
@@ -6661,12 +6668,16 @@
                                 },
                                 "estimated_value": {
                                     "type": "number"
+                                },
+                                "awarded_value": {
+                                    "type": "number"
                                 }
                             },
                             "required": [
                                 "year",
                                 "procedures_count",
-                                "estimated_value"
+                                "estimated_value",
+                                "awarded_value"
                             ]
                         }
                     },
@@ -7094,6 +7105,12 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "contract_value": {
+                        "type": "string"
+                    },
+                    "contract_currency": {
+                        "type": "string"
                     },
                     "notice": {
                         "$ref": "#/components/schemas/NoticeResource"
