@@ -1,0 +1,233 @@
+<app-content-card-shell maxWidth="1480px" [title]="lotDetailFacade.lot()?.title ?? 'Časť zákazky'">
+  @if (lotDetailFacade.error()) {
+    <div class="state">
+      <p>Časť zákazky sa nepodarilo načítať.</p>
+      <button mat-stroked-button type="button" (click)="lotDetailFacade.reload()">
+        <mat-icon>refresh</mat-icon>
+        Skúsiť znova
+      </button>
+    </div>
+  } @else if (lotDetailFacade.lot(); as lot) {
+    @let procedure = lot.procedure;
+    @let buyer = procedure?.buyer;
+
+    <div class="lot">
+      <header class="summary">
+        <div class="tags">
+          <span class="reference">{{ lot.lot_reference }}</span>
+          @if (lot.cpv_code; as cpv) {
+            <app-status-label tone="neutral">CPV {{ cpv.code }}</app-status-label>
+          }
+          @if (lot.eu_funded) {
+            <app-status-label tone="neutral">Financované z EÚ</app-status-label>
+          }
+        </div>
+
+        <p class="meta">
+          @if (buyer; as org) {
+            <app-meta-item icon="domain">
+              <a [routerLink]="['/organizacie', org.id]">{{ org.name }}</a>
+            </app-meta-item>
+          }
+          @if (lot.place_of_performance; as place) {
+            <app-meta-item icon="place">{{ place }}</app-meta-item>
+          }
+          @if (lot.submission_deadline; as deadline) {
+            <app-meta-item icon="event">
+              Lehota na predloženie: {{ deadline | date: 'd. M. y' }}
+            </app-meta-item>
+          }
+        </p>
+      </header>
+
+      <section class="kpis" aria-label="Kľúčové údaje">
+        <div class="kpi kpi--primary">
+          <span class="kpi-label">Odhadovaná hodnota</span>
+          <span class="kpi-value">
+            @if (lot.estimated_value; as value) {
+              {{ value | number: '1.0-2' }} {{ lot.estimated_currency }}
+            } @else {
+              —
+            }
+          </span>
+        </div>
+
+        <div class="kpi kpi--secondary">
+          <span class="kpi-label">Víťazná suma</span>
+          <span class="kpi-value">
+            @if (lot.winning_amount; as amount) {
+              {{ amount | number: '1.0-2' }} {{ lot.winning_currency }}
+            } @else {
+              —
+            }
+          </span>
+        </div>
+
+        <div class="kpi kpi--warning">
+          <span class="kpi-label">Trvanie</span>
+          <span class="kpi-value">
+            @if (lot.duration_value !== null) {
+              {{ lot.duration_value | number }}
+              {{ lot.duration_unit_definition?.label_sk ?? lot.duration_unit }}
+            } @else {
+              —
+            }
+          </span>
+        </div>
+
+        <div class="kpi kpi--info">
+          <span class="kpi-label">Rámcová max. hodnota</span>
+          <span class="kpi-value">
+            @if (lot.framework_max_value; as max) {
+              {{ max | number: '1.0-2' }} {{ lot.framework_max_currency }}
+            } @else {
+              —
+            }
+          </span>
+        </div>
+      </section>
+
+      <div class="layout">
+        <div class="main">
+          @if (lot.description; as description) {
+            <app-detail-section title="Popis">
+              <p class="description">{{ description }}</p>
+            </app-detail-section>
+          }
+
+          @if (lot.lot_results?.length; as count) {
+            <app-detail-section [title]="'Výsledky (' + (count | number) + ')'">
+              <app-sub-list>
+                @for (result of lot.lot_results; track result.id) {
+                  <app-sub-item>
+                    <ng-container subTitle>
+                      {{ result.award_outcome_definition?.label_sk ?? result.award_outcome ?? '—' }}
+                    </ng-container>
+                    <p class="meta">
+                      @if (result.lowest_offer_value; as low) {
+                        <app-meta-item icon="trending_down">
+                          Najnižšia: {{ low | number: '1.0-2' }} {{ result.lowest_offer_currency }}
+                        </app-meta-item>
+                      }
+                      @if (result.highest_offer_value; as high) {
+                        <app-meta-item icon="trending_up">
+                          Najvyššia: {{ high | number: '1.0-2' }}
+                          {{ result.highest_offer_currency }}
+                        </app-meta-item>
+                      }
+                      @if (result.non_award_reason_definition; as reason) {
+                        <app-meta-item icon="info">{{ reason.label_sk }}</app-meta-item>
+                      }
+                      <app-meta-item class="identifier">
+                        <span class="identifier-label">ID oznámenia:</span>
+                        {{ result.notice_id }}
+                      </app-meta-item>
+                    </p>
+                  </app-sub-item>
+                }
+              </app-sub-list>
+            </app-detail-section>
+          }
+
+          @if (lot.suppliers?.length; as count) {
+            <app-detail-section [title]="'Dodávatelia (' + (count | number) + ')'">
+              <app-sub-list>
+                @for (org of lot.suppliers; track org.id) {
+                  <app-sub-item>
+                    <ng-container subTitle>
+                      <a [routerLink]="['/organizacie', org.id]">{{ org.name ?? '—' }}</a>
+                    </ng-container>
+                    @if (org.cin) {
+                      <p class="meta">
+                        <app-meta-item icon="badge">IČO {{ org.cin }}</app-meta-item>
+                      </p>
+                    }
+                  </app-sub-item>
+                }
+              </app-sub-list>
+            </app-detail-section>
+          }
+        </div>
+
+        <aside class="aside">
+          <app-detail-section title="Základné údaje">
+            <app-info-list>
+              @if (procedure?.title; as title) {
+                <app-info-row label="Obstarávanie">{{ title }}</app-info-row>
+              }
+              <app-info-row label="Kritérium">
+                {{ lot.award_criterion_type?.label_sk ?? lot.award_criterion ?? '—' }}
+              </app-info-row>
+              <app-info-row label="CPV">
+                {{
+                  lot.cpv_code
+                    ? lot.cpv_code.code + ' – ' + lot.cpv_code.name_sk
+                    : (lot.main_cpv ?? '—')
+                }}
+              </app-info-row>
+              <app-info-row label="NUTS">
+                {{ lot.nut_code?.code ?? lot.nuts_code ?? '—' }}
+              </app-info-row>
+              <app-info-row label="Variantné riešenia">
+                {{ lot.variants_applicability?.label_sk ?? lot.variants_allowed ?? '—' }}
+              </app-info-row>
+              <app-info-row label="Vyhradená účasť">
+                {{ lot.reserved_participation_definition?.label_sk ?? '—' }}
+              </app-info-row>
+              <app-info-row label="Vyhradené plnenie">
+                {{ lot.reserved_execution_definition?.label_sk ?? '—' }}
+              </app-info-row>
+            </app-info-list>
+          </app-detail-section>
+
+          <app-detail-section title="Elektronické procesy">
+            <ul class="flags">
+              @for (
+                flag of [
+                  { label: 'Elektronické objednávanie', value: lot.eordering_allowed },
+                  { label: 'Elektronická platba', value: lot.epayment_allowed },
+                  { label: 'Financované z EÚ', value: lot.eu_funded },
+                ];
+                track flag.label
+              ) {
+                <li class="flag">
+                  @switch (flag.value) {
+                    @case (true) {
+                      <mat-icon class="flag-icon flag-icon--yes">check_circle</mat-icon>
+                    }
+                    @case (false) {
+                      <mat-icon class="flag-icon flag-icon--no">cancel</mat-icon>
+                    }
+                    @default {
+                      <mat-icon class="flag-icon">remove_circle_outline</mat-icon>
+                    }
+                  }
+                  {{ flag.label }}
+                </li>
+              }
+            </ul>
+          </app-detail-section>
+        </aside>
+      </div>
+    </div>
+  } @else {
+    <app-spinner-loader />
+  }
+
+  <div actions class="actions">
+    @if (lotDetailFacade.lot(); as lot) {
+      @if (lot.detail_url; as url) {
+        <a mat-stroked-button [href]="url" rel="noopener" target="_blank">
+          <mat-icon>open_in_new</mat-icon>
+          Detail
+        </a>
+      }
+      @if (lot.document_url; as url) {
+        <a mat-stroked-button [href]="url" rel="noopener" target="_blank">
+          <mat-icon>description</mat-icon>
+          Dokumenty
+        </a>
+      }
+    }
+  </div>
+</app-content-card-shell>

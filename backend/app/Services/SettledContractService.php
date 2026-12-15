@@ -28,7 +28,8 @@ class SettledContractService
         'notice.formType',
         'notice.noticeType',
         'notice.legalBasis',
-        'tenders',
+        'tenders.organizations',
+        'tenders.lot',
     ];
 
     /** @return LengthAwarePaginator<int, SettledContract> */
@@ -103,7 +104,18 @@ class SettledContractService
 
     public function getSettledContract(SettledContract $settledContract): SettledContract
     {
-        return $settledContract->load(self::DETAIL_RELATIONS);
+        $settledContract
+            ->load(self::DETAIL_RELATIONS)
+            ->loadSum('tenders as contract_value', 'tender_value');
+
+        $settledContract->setAttribute(
+            'contract_currency',
+            $settledContract->tenders->pluck('tender_currency')->filter()->unique()->count() === 1
+                ? $settledContract->tenders->first()->tender_currency
+                : null,
+        );
+
+        return $settledContract;
     }
 
     public function getKpis(SettledContractKpiFilters $filters): SettledContractKpiData

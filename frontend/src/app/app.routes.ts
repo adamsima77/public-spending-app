@@ -36,7 +36,18 @@ export const routes: Routes = [
       {
         path: 'zmluvy',
         loadComponent: () =>
-          import('./pages/settled-contracts/settled-contracts').then((m) => m.SettledContracts),
+          import('./pages/settled-contracts/list/settled-contracts').then(
+            (m) => m.SettledContracts,
+          ),
+      },
+      {
+        path: 'zmluvy/:id',
+        loadComponent: () =>
+          import('./pages/settled-contracts/detail/contract-detail').then((m) => m.ContractDetail),
+      },
+      {
+        path: 'casti-zakazky/:id',
+        loadComponent: () => import('./pages/lots/lot-detail/lot-detail').then((m) => m.LotDetail),
       },
       {
         path: '**',

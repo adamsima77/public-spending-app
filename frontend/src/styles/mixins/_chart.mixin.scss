@@ -1,5 +1,9 @@
+@use 'styles/breakpoints' as bp;
+
 @mixin chart-card {
   :host {
+    --chart-height: 320px;
+
     display: block;
   }
 
@@ -27,5 +31,15 @@
   .chart-wrap {
     height: var(--chart-height);
     position: relative;
+  }
+
+  @media (max-width: bp.$mobile) {
+    :host {
+      --chart-height: 240px;
+    }
+
+    .card {
+      padding: var(--spacing-3);
+    }
   }
 }

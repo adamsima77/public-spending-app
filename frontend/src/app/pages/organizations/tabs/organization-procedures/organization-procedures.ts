@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { OrganizationProceduresFacade } from '@shared/facades/organizations/organization-detail/organization-procedure-facade/organization-procedures-facade';
+import { EllipsisDirective } from '@shared/directives/ellipsis.directive';
 import { Accordion } from '@shared/ui/accordion/accordion-wrapper/accordion';
 import { AccordionPanel } from '@shared/ui/accordion/accordion-panel/accordion-panel';
 import { DetailSection } from '@shared/ui/description-list/detail-section/detail-section';
@@ -15,6 +16,8 @@ import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader'
 import { MetaItem } from '@shared/ui/data-display/meta-item/meta-item';
 import { SubItem } from '@shared/ui/description-list/sub-item/sub-item';
 import { SubList } from '@shared/ui/description-list/sub-list/sub-list';
+import { RouterLink } from '@angular/router';
+import { OrganizationRelatedLinks } from '../organization-related-links/organization-related-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,6 +25,7 @@ import { SubList } from '@shared/ui/description-list/sub-list/sub-list';
     Accordion,
     AccordionPanel,
     StatusLabel,
+    EllipsisDirective,
     CurrencyPipe,
     DatePipe,
     DecimalPipe,
@@ -36,6 +40,8 @@ import { SubList } from '@shared/ui/description-list/sub-list/sub-list';
     SpinnerLoader,
     SubItem,
     SubList,
+    RouterLink,
+    OrganizationRelatedLinks,
   ],
   selector: 'app-organization-procedures',
   styleUrl: './organization-procedures.scss',

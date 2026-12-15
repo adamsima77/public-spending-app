@@ -1,0 +1,171 @@
+@let contract = contractsDetail.settledContract();
+
+<app-content-card-shell
+  maxWidth="1480px"
+  [title]="contract?.title ?? contract?.contract_number ?? contract?.contract_ref ?? 'Zmluva'"
+>
+  @if (contractsDetail.error()) {
+    <div class="state">
+      <p>Zmluvu sa nepodarilo načítať.</p>
+      <button mat-stroked-button type="button" (click)="contractsDetail.reload()">
+        <mat-icon>refresh</mat-icon>
+        Skúsiť znova
+      </button>
+    </div>
+  } @else if (contract) {
+    @let notice = contract.notice;
+    @let procedure = notice?.procedure;
+    @let buyer = procedure?.buyer;
+    @let suppliers = contractsDetail.suppliers();
+    @let lots = contractsDetail.lots();
+
+    <div class="contract">
+      <header class="summary">
+        <div class="tags">
+          @if (contract.contract_number; as number) {
+            <span appEllipsis [matTooltip]="number" class="reference">{{ number }}</span>
+          }
+          @if (notice?.notice_type_definition; as type) {
+            <app-status-label tone="neutral">
+              <span appEllipsis [matTooltip]="type.label_sk">{{ type.label_sk }}</span>
+            </app-status-label>
+          }
+        </div>
+
+        <p class="meta">
+          @if (buyer; as org) {
+            <app-meta-item icon="domain">
+              <a [routerLink]="['/organizacie', org.id]">{{ org.name }}</a>
+            </app-meta-item>
+          }
+          @if (contract.conclusion_date; as date) {
+            <app-meta-item icon="event">Uzavretá: {{ date | date: 'd. M. y' }}</app-meta-item>
+          }
+        </p>
+      </header>
+
+      <section class="kpis" aria-label="Kľúčové údaje">
+        <div class="kpi kpi--primary">
+          <span class="kpi-label">Hodnota zmluvy</span>
+          <span class="kpi-value">
+            @if (contract.contract_value && contract.contract_currency) {
+              {{ contract.contract_value | number: '1.0-2' }} {{ contract.contract_currency }}
+            } @else {
+              —
+            }
+          </span>
+        </div>
+
+        <div class="kpi kpi--secondary">
+          <span class="kpi-label">Dátum uzavretia</span>
+          <span class="kpi-value">
+            {{ contract.conclusion_date ? (contract.conclusion_date | date: 'd. M. y') : '—' }}
+          </span>
+        </div>
+
+        <div class="kpi kpi--warning">
+          <span class="kpi-label">Dodávatelia</span>
+          <span class="kpi-value">{{ suppliers.length | number }}</span>
+        </div>
+
+        <div class="kpi kpi--info">
+          <span class="kpi-label">Časti zákazky</span>
+          <span class="kpi-value">{{ lots.length | number }}</span>
+        </div>
+      </section>
+
+      <div class="layout">
+        <div class="main">
+          @if (suppliers.length > 0) {
+            <app-detail-section [title]="'Dodávatelia (' + (suppliers.length | number) + ')'">
+              <app-sub-list>
+                @for (org of suppliers; track org.id) {
+                  <app-sub-item>
+                    <ng-container subTitle>
+                      <a [routerLink]="['/organizacie', org.id]">{{ org.name ?? '—' }}</a>
+                    </ng-container>
+                    @if (org.cin) {
+                      <p class="meta">
+                        <app-meta-item icon="badge">IČO {{ org.cin }}</app-meta-item>
+                      </p>
+                    }
+                  </app-sub-item>
+                }
+              </app-sub-list>
+            </app-detail-section>
+          }
+
+          @if (lots.length > 0) {
+            <app-detail-section [title]="'Časti zákazky (' + (lots.length | number) + ')'">
+              <app-sub-list>
+                @for (lot of lots; track lot.id) {
+                  <app-sub-item>
+                    <ng-container subTitle>
+                      <span class="lot-reference">{{ lot.lot_reference }}</span>
+                      <a [routerLink]="['/casti-zakazky', lot.id]">
+                        {{ lot.title ?? 'Bez názvu' }}
+                      </a>
+                    </ng-container>
+                  </app-sub-item>
+                }
+              </app-sub-list>
+            </app-detail-section>
+          }
+
+          @if (suppliers.length === 0 && lots.length === 0) {
+            <div class="state">
+              <mat-icon>inbox</mat-icon>
+              <p>K zmluve nie sú dostupné žiadni dodávatelia ani časti zákazky.</p>
+            </div>
+          }
+        </div>
+
+        <aside class="aside">
+          <app-detail-section title="Základné údaje">
+            <app-info-list>
+              <app-info-row label="Číslo zmluvy">{{
+                contract.contract_number ?? '—'
+              }}</app-info-row>
+              <app-info-row label="Referencia">{{ contract.contract_ref }}</app-info-row>
+              @if (buyer; as org) {
+                <app-info-row label="Obstarávateľ">
+                  <a [routerLink]="['/organizacie', org.id]">{{ org.name }}</a>
+                </app-info-row>
+              }
+              @if (procedure?.title; as title) {
+                <app-info-row label="Obstarávanie">{{ title }}</app-info-row>
+              }
+            </app-info-list>
+          </app-detail-section>
+
+          @if (notice; as n) {
+            <app-detail-section title="Oznámenie">
+              <app-info-list>
+                @if (n.notice_type_definition; as type) {
+                  <app-info-row label="Typ">{{ type.label_sk }}</app-info-row>
+                }
+                @if (n.published_at; as published) {
+                  <app-info-row label="Publikované">{{ published | date: 'd. M. y' }}</app-info-row>
+                }
+                <app-info-row label="ID oznámenia">
+                  <span class="identifier">{{ n.notice_id }}</span>
+                </app-info-row>
+              </app-info-list>
+            </app-detail-section>
+          }
+        </aside>
+      </div>
+    </div>
+  } @else {
+    <app-spinner-loader />
+  }
+
+  <div actions>
+    @if (contract?.contract_url; as url) {
+      <a mat-stroked-button [href]="url" rel="noopener" target="_blank">
+        <mat-icon>open_in_new</mat-icon>
+        Otvoriť zmluvu
+      </a>
+    }
+  </div>
+</app-content-card-shell>

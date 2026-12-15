@@ -91,6 +91,16 @@
     white-space: normal;
   }
 
+  .head-title a,
+  .body a {
+    color: var(--color-primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   .head-value {
     min-width: 0;
     text-align: right;

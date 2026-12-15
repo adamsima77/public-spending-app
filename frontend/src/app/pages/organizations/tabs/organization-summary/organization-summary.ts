@@ -9,6 +9,7 @@ import { AccordionPanel } from '@shared/ui/accordion/accordion-panel/accordion-p
 import { InfoList } from '@shared/ui/description-list/info-list/info-list';
 import { InfoRow } from '@shared/ui/description-list/info-row/info-row';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
+import { OrganizationRelatedLinks } from '../organization-related-links/organization-related-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +25,7 @@ import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader'
     MatIconModule,
     PercentPipe,
     RouterLink,
+    OrganizationRelatedLinks,
     SpinnerLoader,
   ],
   selector: 'app-organization-summary',

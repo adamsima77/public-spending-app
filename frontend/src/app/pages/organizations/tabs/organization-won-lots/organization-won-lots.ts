@@ -10,6 +10,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { OrganizationWonLotsFacade } from '@shared/facades/organizations/organization-detail/organization-won-lots-facade/organization-won-lots-facade';
+import { EllipsisDirective } from '@shared/directives/ellipsis.directive';
 import { Accordion } from '@shared/ui/accordion/accordion-wrapper/accordion';
 import { AccordionPanel } from '@shared/ui/accordion/accordion-panel/accordion-panel';
 import { StatusLabel } from '@shared/ui/data-display/status-label/status-label';
@@ -22,6 +23,8 @@ import { SubList } from '@shared/ui/description-list/sub-list/sub-list';
 import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { PercentPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { OrganizationRelatedLinks } from '../organization-related-links/organization-related-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,9 +45,12 @@ import { PercentPipe } from '@angular/common';
     ProgressBar,
     SpinnerLoader,
     StatusLabel,
+    EllipsisDirective,
     SubItem,
     SubList,
     PercentPipe,
+    RouterLink,
+    OrganizationRelatedLinks,
   ],
   selector: 'app-organization-won-lots',
   styleUrl: './organization-won-lots.scss',

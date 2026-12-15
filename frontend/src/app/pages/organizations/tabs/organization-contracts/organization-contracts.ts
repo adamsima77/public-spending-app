@@ -5,6 +5,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { OrganizationContractsFacade } from '@shared/facades/organizations/organization-detail/organization-contracts-facade/organization-contracts-facade';
+import { EllipsisDirective } from '@shared/directives/ellipsis.directive';
 import { Accordion } from '@shared/ui/accordion/accordion-wrapper/accordion';
 import { AccordionPanel } from '@shared/ui/accordion/accordion-panel/accordion-panel';
 import { DetailSection } from '@shared/ui/description-list/detail-section/detail-section';
@@ -17,6 +18,7 @@ import { MetaItem } from '@shared/ui/data-display/meta-item/meta-item';
 import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { RouterLink } from '@angular/router';
+import { OrganizationRelatedLinks } from '../organization-related-links/organization-related-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,9 +38,11 @@ import { RouterLink } from '@angular/router';
     ProgressBar,
     SpinnerLoader,
     StatusLabel,
+    EllipsisDirective,
     SubItem,
     SubList,
     RouterLink,
+    OrganizationRelatedLinks,
   ],
   selector: 'app-organization-contracts',
   styleUrl: './organization-contracts.scss',

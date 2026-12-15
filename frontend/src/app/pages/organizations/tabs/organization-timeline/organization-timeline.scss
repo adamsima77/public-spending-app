@@ -1,8 +1,16 @@
+@use 'styles/breakpoints' as bp;
+
 .grid {
   display: grid;
   gap: var(--spacing-4);
   grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
   margin-top: 50px;
+}
+
+@media (max-width: bp.$mobile) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .state {

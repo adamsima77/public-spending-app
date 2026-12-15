@@ -34,15 +34,28 @@
 
                   <div class="tags">
                     @if (procedure.procedure_type_definition; as type) {
-                      <app-status-label>{{ type.label_sk }}</app-status-label>
+                      <app-status-label>
+                        <span appEllipsis [matTooltip]="type.label_sk">{{ type.label_sk }}</span>
+                      </app-status-label>
                     }
                     @if (procedure.contract_nature; as nature) {
-                      <app-status-label tone="secondary">{{ nature.label_sk }}</app-status-label>
+                      <app-status-label tone="secondary">
+                        <span appEllipsis [matTooltip]="nature.label_sk">{{
+                          nature.label_sk
+                        }}</span>
+                      </app-status-label>
                     }
                     @if (lots.length > 0) {
                       <app-status-label tone="neutral">
-                        {{ lots.length | number }}
-                        {{ lots.length === 1 ? 'časť' : 'častí' }}
+                        <span
+                          appEllipsis
+                          [matTooltip]="
+                            (lots.length | number) + ' ' + (lots.length === 1 ? 'časť' : 'častí')
+                          "
+                        >
+                          {{ lots.length | number }}
+                          {{ lots.length === 1 ? 'časť' : 'častí' }}
+                        </span>
                       </app-status-label>
                     }
                   </div>
@@ -180,7 +193,9 @@
                           <app-sub-item>
                             <ng-container subTitle>
                               <span class="lot-reference">{{ lot.lot_reference }}</span>
-                              {{ lot.title ?? 'Bez názvu' }}
+                              <a [routerLink]="['/casti-zakazky', lot.id]">
+                                {{ lot.title ?? 'Bez názvu' }}
+                              </a>
                             </ng-container>
                             <ng-container subValue>
                               @if (lot.actual_value; as actual) {
@@ -201,18 +216,30 @@
 
                             <div class="tags">
                               @if (lot.eu_funded) {
-                                <app-status-label tone="success">Financované z EÚ</app-status-label>
+                                <app-status-label tone="success">
+                                  <span appEllipsis matTooltip="Financované z EÚ">
+                                    Financované z EÚ
+                                  </span>
+                                </app-status-label>
                               }
                               @if (lot.award_criterion_type; as criterion) {
                                 <app-status-label tone="neutral">
-                                  {{ criterion.label_sk }}
+                                  <span appEllipsis [matTooltip]="criterion.label_sk">
+                                    {{ criterion.label_sk }}
+                                  </span>
                                 </app-status-label>
                               }
                               @if (lot.eordering_allowed) {
-                                <app-status-label tone="neutral">E-objednávanie</app-status-label>
+                                <app-status-label tone="neutral">
+                                  <span appEllipsis matTooltip="E-objednávanie">
+                                    E-objednávanie
+                                  </span>
+                                </app-status-label>
                               }
                               @if (lot.epayment_allowed) {
-                                <app-status-label tone="neutral">E-platby</app-status-label>
+                                <app-status-label tone="neutral">
+                                  <span appEllipsis matTooltip="E-platby">E-platby</span>
+                                </app-status-label>
                               }
                             </div>
 
@@ -282,15 +309,26 @@
 
                             <div class="tags">
                               @if (notice.notice_type_definition; as type) {
-                                <app-status-label multiline>{{ type.label_sk }}</app-status-label>
+                                <app-status-label multiline>
+                                  <span appEllipsis [matTooltip]="type.label_sk">
+                                    {{ type.label_sk }}
+                                  </span>
+                                </app-status-label>
                               }
                               @if (notice.form_type_definition; as form) {
                                 <app-status-label tone="neutral">
-                                  {{ form.label_sk }}
+                                  <span appEllipsis [matTooltip]="form.label_sk">
+                                    {{ form.label_sk }}
+                                  </span>
                                 </app-status-label>
                               }
                               <app-status-label tone="neutral">
-                                verzia {{ notice.notice_version }}
+                                <span
+                                  appEllipsis
+                                  [matTooltip]="'verzia ' + notice.notice_version.toString()"
+                                >
+                                  verzia {{ notice.notice_version }}
+                                </span>
                               </app-status-label>
                             </div>
 
@@ -332,3 +370,4 @@
 } @else {
   <app-spinner-loader />
 }
+<app-organization-related-links />

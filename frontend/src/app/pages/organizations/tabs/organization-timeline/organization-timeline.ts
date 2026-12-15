@@ -8,10 +8,11 @@ import {
   supplierTimelineChartConfig,
 } from '@shared/ui/charts/configs/organization-timeline-chart.config';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
+import { OrganizationRelatedLinks } from '../organization-related-links/organization-related-links';
 
 @Component({
   selector: 'app-organization-timeline',
-  imports: [BarChart, MatButtonModule, MatIconModule, SpinnerLoader],
+  imports: [BarChart, MatButtonModule, MatIconModule, SpinnerLoader, OrganizationRelatedLinks],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './organization-timeline.html',
   styleUrl: './organization-timeline.scss',

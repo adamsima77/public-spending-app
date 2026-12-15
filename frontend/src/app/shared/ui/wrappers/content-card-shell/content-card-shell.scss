@@ -49,8 +49,10 @@ mat-card-content {
 }
 
 .content-actions {
+  align-items: center;
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 16px;
   margin-top: 15px;
 }
 

@@ -32,15 +32,30 @@
             <app-accordion-panel #panel="appAccordionPanel" variant="flat">
               <div class="head" panelHeader>
                 <div class="head-main">
-                  <h3 class="head-title">{{ lot?.title ?? 'Bez názvu' }}</h3>
+                  <h3 class="head-title">
+                    @if (lot; as item) {
+                      <a
+                        [routerLink]="['/casti-zakazky', item.id]"
+                        (click)="$event.stopPropagation()"
+                      >
+                        {{ item.title ?? 'Bez názvu' }}
+                      </a>
+                    } @else {
+                      {{ lot?.title ?? 'Bez názvu' }}
+                    }
+                  </h3>
 
                   <div class="tags">
                     @if (tender.won) {
-                      <app-status-label tone="success">Získaná zákazka</app-status-label>
+                      <app-status-label tone="success">
+                        <span appEllipsis matTooltip="Získaná zákazka">Získaná zákazka</span>
+                      </app-status-label>
                     }
                     @if (tender.rank !== null) {
                       <app-status-label tone="neutral">
-                        {{ tender.rank | number }}. miesto
+                        <span appEllipsis [matTooltip]="(tender.rank | number) + '. miesto'">
+                          {{ tender.rank | number }}. miesto
+                        </span>
                       </app-status-label>
                     }
                   </div>
@@ -72,7 +87,13 @@
                         <app-info-row label="Obstarávanie">{{ title }}</app-info-row>
                       }
                       <app-info-row label="Časť zákazky">
-                        {{ lot?.title ?? '—' }}
+                        @if (lot; as item) {
+                          <a [routerLink]="['/casti-zakazky', item.id]">
+                            {{ item.title ?? '—' }}
+                          </a>
+                        } @else {
+                          —
+                        }
                       </app-info-row>
                       <app-info-row label="Poradie">
                         {{ tender.rank !== null ? (tender.rank | number) + '.' : '—' }}
@@ -128,3 +149,4 @@
 } @else {
   <app-spinner-loader />
 }
+<app-organization-related-links />

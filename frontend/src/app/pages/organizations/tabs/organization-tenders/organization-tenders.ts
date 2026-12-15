@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { OrganizationTendersFacade } from '@shared/facades/organizations/organization-detail/organization-tenders-facade/organization-tenders-facade';
+import { EllipsisDirective } from '@shared/directives/ellipsis.directive';
 import { Accordion } from '@shared/ui/accordion/accordion-wrapper/accordion';
 import { AccordionPanel } from '@shared/ui/accordion/accordion-panel/accordion-panel';
 import { DetailSection } from '@shared/ui/description-list/detail-section/detail-section';
@@ -13,6 +14,8 @@ import { StatusLabel } from '@shared/ui/data-display/status-label/status-label';
 import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { MetaItem } from '@shared/ui/data-display/meta-item/meta-item';
+import { RouterLink } from '@angular/router';
+import { OrganizationRelatedLinks } from '../organization-related-links/organization-related-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +34,9 @@ import { MetaItem } from '@shared/ui/data-display/meta-item/meta-item';
     ProgressBar,
     SpinnerLoader,
     StatusLabel,
+    EllipsisDirective,
+    RouterLink,
+    OrganizationRelatedLinks,
   ],
   selector: 'app-organization-tenders',
   styleUrl: './organization-tenders.scss',

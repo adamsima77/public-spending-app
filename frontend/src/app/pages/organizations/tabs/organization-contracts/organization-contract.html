@@ -54,17 +54,30 @@
               <div class="head" panelHeader>
                 <div class="head-main">
                   <h3 class="head-title">
-                    {{ contract.title ?? contract.contract_number ?? contract.contract_ref }}
+                    <a [routerLink]="['/zmluvy', contract.id]" (click)="$event.stopPropagation()">
+                      {{ contract.title ?? contract.contract_number ?? contract.contract_ref }}
+                    </a>
                   </h3>
 
                   <div class="tags">
                     @if (contract.contract_number; as number) {
-                      <app-status-label tone="neutral">{{ number }}</app-status-label>
+                      <app-status-label tone="neutral">
+                        <span appEllipsis [matTooltip]="number">{{ number }}</span>
+                      </app-status-label>
                     }
                     @if (view.lots.length > 0) {
                       <app-status-label tone="neutral">
-                        {{ view.lots.length | number }}
-                        {{ view.lots.length === 1 ? 'časť' : 'častí' }}
+                        <span
+                          appEllipsis
+                          [matTooltip]="
+                            (view.lots.length | number) +
+                            ' ' +
+                            (view.lots.length === 1 ? 'časť' : 'častí')
+                          "
+                        >
+                          {{ view.lots.length | number }}
+                          {{ view.lots.length === 1 ? 'časť' : 'častí' }}
+                        </span>
                       </app-status-label>
                     }
                   </div>
@@ -165,7 +178,9 @@
                           <app-sub-item>
                             <ng-container subTitle>
                               <span class="lot-reference">{{ lot.lot_reference }}</span>
-                              {{ lot.title ?? 'Bez názvu' }}
+                              <a [routerLink]="['/casti-zakazky', lot.id]">
+                                {{ lot.title ?? 'Bez názvu' }}
+                              </a>
                             </ng-container>
                           </app-sub-item>
                         }
@@ -210,3 +225,4 @@
 } @else {
   <app-spinner-loader />
 }
+<app-organization-related-links />

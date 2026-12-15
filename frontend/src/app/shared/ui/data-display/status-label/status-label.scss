@@ -1,12 +1,15 @@
 :host {
+  box-sizing: border-box;
   display: inline-flex;
-  max-width: 100%;
+  max-width: 200px;
   min-width: 0;
+  width: fit-content;
 }
 
 .status-label {
   border: var(--border-default);
   border-radius: var(--radius-full);
+  box-sizing: border-box;
   color: var(--color-text-on-primary);
   display: inline-block;
   font-size: var(--font-size-xs);
@@ -15,6 +18,7 @@
   overflow-wrap: anywhere;
   padding: var(--spacing-1) var(--spacing-3);
   white-space: normal;
+  width: fit-content;
 
   &--primary {
     background: var(--color-primary);
