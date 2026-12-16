@@ -4714,6 +4714,62 @@
                 }
             }
         },
+        "/v1/tenders/{tender}": {
+            "get": {
+                "operationId": "v1.tenders.show",
+                "tags": [
+                    "Tender"
+                ],
+                "parameters": [
+                    {
+                        "name": "tender",
+                        "in": "path",
+                        "required": true,
+                        "description": "The tender ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`TenderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/TenderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "lot",
+                                                        "notice",
+                                                        "subcontracting_definition",
+                                                        "organizations",
+                                                        "settled_contracts"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
         "/v1/users": {
             "get": {
                 "operationId": "user.index",
@@ -7326,6 +7382,188 @@
                     "updated_at"
                 ],
                 "title": "SystemLogResource"
+            },
+            "TenderResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "notice_id": {
+                        "type": "string"
+                    },
+                    "notice_record_id": {
+                        "type": "integer"
+                    },
+                    "lot_reference": {
+                        "type": "string"
+                    },
+                    "lot_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "tender_ref": {
+                        "type": "string"
+                    },
+                    "tender_value": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tender_currency": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tendering_party_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "subcontracting": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "extra_fields": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "lot": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/NoticeLotResource"
+                            },
+                            {
+                                "type": "object",
+                                "required": [
+                                    "procedure",
+                                    "cpv_code",
+                                    "nut_code",
+                                    "duration_unit_definition",
+                                    "award_criterion_type",
+                                    "reserved_execution_definition",
+                                    "reserved_participation_definition",
+                                    "einvoicing_permission",
+                                    "variants_applicability",
+                                    "suppliers",
+                                    "lot_results",
+                                    "tenders"
+                                ]
+                            }
+                        ]
+                    },
+                    "notice": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/NoticeResource"
+                            },
+                            {
+                                "type": "object",
+                                "required": [
+                                    "procedure",
+                                    "form_type_definition",
+                                    "notice_type_definition",
+                                    "legal_basis_definition"
+                                ]
+                            }
+                        ]
+                    },
+                    "rank": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "is_winner": {
+                        "type": "boolean"
+                    },
+                    "subcontracting_definition": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CodelistResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "organizations": {
+                        "type": "array",
+                        "items": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/OrganizationResource"
+                                },
+                                {
+                                    "type": "object",
+                                    "required": [
+                                        "nut_code",
+                                        "company_size_definition"
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    "settled_contracts": {
+                        "type": "array",
+                        "items": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/components/schemas/SettledContractResource"
+                                },
+                                {
+                                    "type": "object",
+                                    "required": [
+                                        "notice",
+                                        "tenders"
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "notice_id",
+                    "notice_record_id",
+                    "lot_reference",
+                    "lot_id",
+                    "tender_ref",
+                    "tender_value",
+                    "tender_currency",
+                    "tendering_party_ref",
+                    "subcontracting",
+                    "extra_fields",
+                    "created_at",
+                    "updated_at",
+                    "rank",
+                    "is_winner"
+                ],
+                "title": "TenderResource"
             },
             "UpdateUserRequest": {
                 "type": "object",

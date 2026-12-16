@@ -14,13 +14,14 @@ import {
 } from '@angular/core';
 import { NavigationService } from '@shared/services/navigation-service/navigation.service';
 import { NavConfig } from '@shared/config/nav-config';
-import { LucideMenu } from '@lucide/angular';
+import { LucideMenu, LucideLandmark } from '@lucide/angular';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { IndicatorStyle } from './navbar.model';
+import { Logo } from '@shared/ui/logo/logo';
 
 @Component({
-  imports: [LucideMenu, RouterLink, MatButtonModule],
+  imports: [LucideMenu, LucideLandmark, RouterLink, MatButtonModule, Logo],
   selector: 'app-navbar',
   styleUrl: './navbar.scss',
   templateUrl: './navbar.html',

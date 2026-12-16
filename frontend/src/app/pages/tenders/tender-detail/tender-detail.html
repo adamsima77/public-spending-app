@@ -1,0 +1,204 @@
+<app-content-card-shell maxWidth="1480px" [title]="tenderDetail.tender()?.lot?.title ?? 'Ponuka'">
+  @if (tenderDetail.error()) {
+    <div class="state">
+      <p>Ponuku sa nepodarilo načítať.</p>
+      <button mat-stroked-button type="button" (click)="tenderDetail.reload()">
+        <mat-icon>refresh</mat-icon>
+        Skúsiť znova
+      </button>
+    </div>
+  } @else if (tenderDetail.tender(); as tender) {
+    @let lot = tender.lot;
+    @let notice = tender.notice;
+
+    <div class="tender">
+      <header class="summary">
+        <div class="tags">
+          <span class="reference">{{ tender.tender_ref }}</span>
+          <app-status-label [tone]="tender.is_winner ? 'success' : 'neutral'">
+            {{ tender.is_winner ? 'Víťazná ponuka' : 'Neúspešná ponuka' }}
+          </app-status-label>
+          @if (tender.rank !== null) {
+            <app-status-label tone="neutral">{{ tender.rank }}. miesto</app-status-label>
+          }
+        </div>
+
+        <p class="meta">
+          @if (lot) {
+            <app-meta-item icon="inventory_2">
+              <a [routerLink]="['/casti-zakazky', lot.id]">{{ lot.lot_reference }}</a>
+            </app-meta-item>
+          }
+          @if (notice?.issue_date; as issued) {
+            <app-meta-item icon="event">Vydané: {{ issued | date: 'd. M. y' }}</app-meta-item>
+          }
+          @if (notice?.notice_id; as noticeId) {
+            <app-meta-item class="identifier">
+              <span class="identifier-label">ID oznámenia:</span>
+              {{ noticeId }}
+            </app-meta-item>
+          }
+        </p>
+      </header>
+
+      <section class="kpis" aria-label="Kľúčové údaje">
+        <div class="kpi kpi--primary">
+          <span class="kpi-label">Ponúknutá hodnota</span>
+          <span class="kpi-value">
+            @if (tender.tender_value; as value) {
+              {{ value | number: '1.0-2' }} {{ tender.tender_currency }}
+            } @else {
+              —
+            }
+          </span>
+        </div>
+
+        <div class="kpi kpi--secondary">
+          <span class="kpi-label">Odhadovaná hodnota časti</span>
+          <span class="kpi-value">
+            @if (lot?.estimated_value; as value) {
+              {{ value | number: '1.0-2' }} {{ lot?.estimated_currency }}
+            } @else {
+              —
+            }
+          </span>
+        </div>
+
+        <div class="kpi kpi--warning">
+          <span class="kpi-label">Poradie</span>
+          <span class="kpi-value">
+            @if (tender.rank !== null) {
+              {{ tender.rank }}.
+            } @else {
+              —
+            }
+          </span>
+        </div>
+
+        <div
+          class="kpi"
+          [class.kpi--success]="tender.is_winner"
+          [class.kpi--info]="!tender.is_winner"
+        >
+          <span class="kpi-label">Výsledok</span>
+          <span class="kpi-value">{{ tender.is_winner ? 'Víťaz' : 'Nevybraná' }}</span>
+        </div>
+      </section>
+
+      <div class="layout">
+        <div class="main">
+          @if (tender.organizations?.length; as count) {
+            <app-detail-section [title]="'Uchádzači (' + (count | number) + ')'">
+              <app-sub-list>
+                @for (org of tender.organizations; track org.id) {
+                  <app-sub-item>
+                    <ng-container subTitle>
+                      <a [routerLink]="['/organizacie', org.id]">{{ org.name ?? '—' }}</a>
+                    </ng-container>
+                    <p class="meta">
+                      @if (org.cin) {
+                        <app-meta-item icon="badge">IČO {{ org.cin }}</app-meta-item>
+                      }
+                      @if (org.town) {
+                        <app-meta-item icon="place">{{ org.town }}</app-meta-item>
+                      }
+                      @if (org.company_size_definition; as size) {
+                        <app-meta-item icon="apartment">{{ size.label_sk }}</app-meta-item>
+                      }
+                    </p>
+                  </app-sub-item>
+                }
+              </app-sub-list>
+            </app-detail-section>
+          }
+
+          @if (tender.settled_contracts?.length; as count) {
+            <app-detail-section [title]="'Zmluvy (' + (count | number) + ')'">
+              <app-sub-list>
+                @for (contract of tender.settled_contracts; track contract.id) {
+                  <app-sub-item>
+                    <ng-container subTitle>
+                      <a [routerLink]="['/zmluvy', contract.id]">
+                        {{ contract.title ?? contract.contract_number ?? contract.contract_ref }}
+                      </a>
+                    </ng-container>
+                    <p class="meta">
+                      @if (contract.contract_value; as value) {
+                        <app-meta-item icon="payments">
+                          {{ value | number: '1.0-2' }} {{ contract.contract_currency }}
+                        </app-meta-item>
+                      }
+                      @if (contract.conclusion_date; as date) {
+                        <app-meta-item icon="event">
+                          Uzatvorená: {{ date | date: 'd. M. y' }}
+                        </app-meta-item>
+                      }
+                      @if (contract.contract_number) {
+                        <app-meta-item class="identifier">
+                          <span class="identifier-label">Č. zmluvy:</span>
+                          {{ contract.contract_number }}
+                        </app-meta-item>
+                      }
+                      @if (contract.contract_url; as url) {
+                        <app-meta-item icon="open_in_new">
+                          <a [href]="url" rel="noopener" target="_blank">Zdroj</a>
+                        </app-meta-item>
+                      }
+                    </p>
+                  </app-sub-item>
+                }
+              </app-sub-list>
+            </app-detail-section>
+          }
+        </div>
+
+        <aside class="aside">
+          <app-detail-section title="Základné údaje">
+            <app-info-list>
+              @if (lot?.title; as title) {
+                <app-info-row label="Časť zákazky">{{ title }}</app-info-row>
+              }
+              @if (lot?.procedure?.title; as title) {
+                <app-info-row label="Obstarávanie">{{ title }}</app-info-row>
+              }
+              @if (notice?.title; as title) {
+                <app-info-row label="Oznámenie">{{ title }}</app-info-row>
+              }
+              <app-info-row label="Typ oznámenia">
+                {{ notice?.notice_type_definition?.label_sk ?? notice?.notice_type ?? '—' }}
+              </app-info-row>
+              <app-info-row label="Subdodávky">
+                {{ tender.subcontracting_definition?.label_sk ?? tender.subcontracting ?? '—' }}
+              </app-info-row>
+              <app-info-row label="Ref. ponuky">
+                <span class="identifier">{{ tender.tender_ref }}</span>
+              </app-info-row>
+              <app-info-row label="Ref. uchádzača">
+                <span class="identifier">{{ tender.tendering_party_ref ?? '—' }}</span>
+              </app-info-row>
+            </app-info-list>
+          </app-detail-section>
+        </aside>
+      </div>
+    </div>
+  } @else {
+    <app-spinner-loader />
+  }
+
+  <div actions class="actions">
+    @if (tenderDetail.tender()?.lot; as lot) {
+      @if (lot.detail_url; as url) {
+        <a mat-stroked-button [href]="url" rel="noopener" target="_blank">
+          <mat-icon>open_in_new</mat-icon>
+          Detail
+        </a>
+      }
+      @if (lot.document_url; as url) {
+        <a mat-stroked-button [href]="url" rel="noopener" target="_blank">
+          <mat-icon>description</mat-icon>
+          Dokumenty
+        </a>
+      }
+    }
+  </div>
+</app-content-card-shell>

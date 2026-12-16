@@ -1,0 +1,13 @@
+@let label = `${brandFirst()} ${brandSecond()} - domovská stránka`;
+
+<a [routerLink]="link()" class="brand" aria-label="{{ label }}">
+  <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 9.5 12 4l9 5.5" />
+    <path d="M6 11v7M10 11v7M14 11v7M18 11v7" />
+    <path d="M3 20.5h18" />
+  </svg>
+  <span class="brand-name">
+    <span class="brand-light">{{ brandFirst() }}</span
+    ><span class="brand-bold">{{ brandSecond() }}</span>
+  </span>
+</a>

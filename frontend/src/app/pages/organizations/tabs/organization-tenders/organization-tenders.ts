@@ -15,7 +15,6 @@ import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { MetaItem } from '@shared/ui/data-display/meta-item/meta-item';
 import { RouterLink } from '@angular/router';
-import { OrganizationRelatedLinks } from '../organization-related-links/organization-related-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +35,6 @@ import { OrganizationRelatedLinks } from '../organization-related-links/organiza
     StatusLabel,
     EllipsisDirective,
     RouterLink,
-    OrganizationRelatedLinks,
   ],
   selector: 'app-organization-tenders',
   styleUrl: './organization-tenders.scss',

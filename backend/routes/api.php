@@ -15,6 +15,7 @@ use App\Http\Controllers\OrganizationDetailController;
 use App\Http\Controllers\ProcedureController;
 use App\Http\Controllers\SettledContractController;
 use App\Http\Controllers\SystemLogController;
+use App\Http\Controllers\TenderController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -49,6 +50,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::apiResource('organizations', OrganizationController::class)->only(['index', 'show']);
         Route::get('organization-kpis', [OrganizationController::class, 'getOrganizationKpis'])->name('organization-kpis');
         Route::apiResource('procedures', ProcedureController::class)->only(['index', 'show']);
+        Route::apiResource('tenders', TenderController::class)->only(['show']);
         Route::apiResource('nut-codes', NutCodeController::class)
             ->parameters(['nut-codes' => 'nutCode'])
             ->only(['index', 'show']);

@@ -50,6 +50,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/lots/lot-detail/lot-detail').then((m) => m.LotDetail),
       },
       {
+        path: 'ponuky/:id',
+        loadComponent: () =>
+          import('./pages/tenders/tender-detail/tender-detail').then((m) => m.TenderDetail),
+      },
+      {
         path: '**',
         loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
       },

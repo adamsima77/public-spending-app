@@ -18,7 +18,6 @@ import { MetaItem } from '@shared/ui/data-display/meta-item/meta-item';
 import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { RouterLink } from '@angular/router';
-import { OrganizationRelatedLinks } from '../organization-related-links/organization-related-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,7 +41,6 @@ import { OrganizationRelatedLinks } from '../organization-related-links/organiza
     SubItem,
     SubList,
     RouterLink,
-    OrganizationRelatedLinks,
   ],
   selector: 'app-organization-contracts',
   styleUrl: './organization-contracts.scss',

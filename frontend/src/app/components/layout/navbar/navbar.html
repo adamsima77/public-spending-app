@@ -1,10 +1,7 @@
 @let isSidebarOpen = navigationService.isSidebarActive();
 
 <nav>
-  <a routerLink="/">
-    <span class="icon">Placeholder</span>
-  </a>
-
+  <app-logo />
   <div class="navigation">
     <ul #links class="links">
       @for (item of navigationConfig(); track item.path) {

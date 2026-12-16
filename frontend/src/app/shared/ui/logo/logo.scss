@@ -1,0 +1,45 @@
+a {
+  text-decoration: none;
+}
+
+.brand {
+  align-items: center;
+  color: var(--color-text-primary);
+  display: inline-flex;
+  gap: 10px;
+  padding-bottom: 0;
+
+  &:hover {
+    color: var(--color-text-primary);
+
+    .brand-mark {
+      color: var(--color-secondary);
+    }
+  }
+
+  .brand-mark {
+    color: var(--color-primary);
+    fill: none;
+    height: 26px;
+    stroke: currentcolor;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    stroke-width: 1.75;
+    transition: color 0.2s ease;
+    width: 26px;
+  }
+
+  .brand-name {
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+
+  .brand-light {
+    font-weight: 400;
+  }
+
+  .brand-bold {
+    font-weight: 700;
+  }
+}

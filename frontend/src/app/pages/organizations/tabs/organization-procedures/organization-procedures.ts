@@ -17,7 +17,6 @@ import { MetaItem } from '@shared/ui/data-display/meta-item/meta-item';
 import { SubItem } from '@shared/ui/description-list/sub-item/sub-item';
 import { SubList } from '@shared/ui/description-list/sub-list/sub-list';
 import { RouterLink } from '@angular/router';
-import { OrganizationRelatedLinks } from '../organization-related-links/organization-related-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +40,6 @@ import { OrganizationRelatedLinks } from '../organization-related-links/organiza
     SubItem,
     SubList,
     RouterLink,
-    OrganizationRelatedLinks,
   ],
   selector: 'app-organization-procedures',
   styleUrl: './organization-procedures.scss',
