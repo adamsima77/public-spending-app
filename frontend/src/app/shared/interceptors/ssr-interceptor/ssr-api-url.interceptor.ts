@@ -5,7 +5,7 @@ export const SSR_API_URL = new InjectionToken<string | null>('SSR_API_URL', {
   factory: () => null,
 });
 
-const PUBLIC_API_ORIGIN = 'http://localhost:8000';
+const PUBLIC_API_ORIGIN = 'http://localhost:8000'; //Hardcoded value need env var
 
 export const ssrApiUrlInterceptor: HttpInterceptorFn = (req, next) => {
   const internalUrl = inject(SSR_API_URL);

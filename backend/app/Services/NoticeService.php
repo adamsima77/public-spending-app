@@ -18,30 +18,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class NoticeService
 {
-    private const DETAIL_RELATIONS = [
-        'procedure.buyer.nutCode',
-        'procedure.buyer.companySize',
-        'procedure.cpvCode',
-        'procedure.nutCode',
-        'procedure.procedureType',
-        'procedure.contractNature',
-        'formType',
-        'noticeType',
-        'legalBasis',
-        'lotResults.lot',
-        'lotResults.awardOutcome',
-        'lotResults.nonAwardReason',
-        'lotResults.submissionStats',
-        'lotTenders.lot',
-        'lotTenders.organizations',
-        'lotTenders.subcontractingApplicability',
-        'lotTenders.settledContracts',
-        'settledContracts.tenders.organizations',
-    ];
-
     public function getNoticeDetail(Notice $notice): Notice
     {
-        return $notice->load(self::DETAIL_RELATIONS);
+        return $notice->load($this->detailRelations());
     }
 
     /** @return LengthAwarePaginator<int, Notice> */
@@ -111,6 +90,41 @@ class NoticeService
             lots: $this->lotStats(),
             competition: $this->competitionStats(),
         );
+    }
+
+    /** @return array<int|string, mixed> */
+    private function detailRelations(): array
+    {
+        return [
+            'procedure.buyer.nutCode',
+            'procedure.buyer.companySize',
+            'procedure.cpvCode',
+            'procedure.nutCode',
+            'procedure.procedureType',
+            'procedure.contractNature',
+            'procedure.noticeLots' => fn($q) => $q->orderBy('lot_reference'),
+            'procedure.notices' => fn($q) => $q->current()
+                ->select(['id', 'notice_id', 'notice_version', 'notice_type', 'published_at', 'is_latest', 'procedure_id'])
+                ->orderByDesc('published_at'),
+            'procedure.notices.noticeType',
+            'formType',
+            'noticeType',
+            'legalBasis',
+            'versions' => fn($q) => $q
+                ->select(['id', 'notice_id', 'notice_version', 'published_at', 'is_latest'])
+                ->orderByDesc('notice_version'),
+            'lotResults.lot',
+            'lotResults.awardOutcome',
+            'lotResults.nonAwardReason',
+            'lotResults.submissionStats',
+            'lotTenders' => fn($q) => $q->withIsWinner()->orderBy('rank'),
+            'lotTenders.lot',
+            'lotTenders.organizations',
+            'lotTenders.subcontractingApplicability',
+            'lotTenders.settledContracts',
+            'lotSuppliers.organization',
+            'settledContracts.tenders.organizations',
+        ];
     }
 
     private function noticeStats(): NoticeKpiNoticeStatsData

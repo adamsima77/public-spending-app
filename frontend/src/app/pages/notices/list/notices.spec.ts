@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
-import { NoticeFacade } from '@shared/facades/notice-facade/notice-facade';
+import { NoticeFacade } from '@shared/facades/notices/notice-facade';
 import { Notices } from './notices';
 
 describe('Notices', () => {

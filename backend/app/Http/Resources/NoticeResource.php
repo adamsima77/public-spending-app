@@ -37,7 +37,9 @@ class NoticeResource extends JsonResource
             'legal_basis_definition' => new CodelistResource($this->whenLoaded('legalBasis')),
             'lot_results' => LotResultResource::collection($this->whenLoaded('lotResults')),
             'lot_tenders' => LotTenderResource::collection($this->whenLoaded('lotTenders')),
+            'lot_suppliers' => LotSupplierResource::collection($this->whenLoaded('lotSuppliers')),
             'settled_contracts' => SettledContractResource::collection($this->whenLoaded('settledContracts')),
+            'versions' => self::collection($this->whenLoaded('versions')),
         ];
     }
 }

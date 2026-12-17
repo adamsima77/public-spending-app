@@ -1,0 +1,342 @@
+<app-content-card-shell maxWidth="1480px" [title]="facade.notice()?.data?.title ?? 'Oznámenie'">
+  @if (facade.error()) {
+    <div class="state">
+      <p>Oznámenie sa nepodarilo načítať.</p>
+      <button mat-stroked-button type="button" (click)="facade.reload()">
+        <mat-icon>refresh</mat-icon>
+        Skúsiť znova
+      </button>
+    </div>
+  } @else if (facade.notice()?.data; as notice) {
+    @let procedure = notice.procedure;
+    @let buyer = procedure?.buyer;
+    @let lots = facade.lots();
+    @let contracts = notice.settled_contracts ?? [];
+
+    <div class="notice">
+      <header class="summary">
+        <div class="tags">
+          <span class="reference">{{ notice.notice_id }}</span>
+          <app-status-label tone="neutral">
+            <span appEllipsis [matTooltip]="'Verzia ' + notice.notice_version">
+              Verzia {{ notice.notice_version }}
+            </span>
+          </app-status-label>
+          @if (notice.notice_type_definition; as type) {
+            <app-status-label tone="neutral">
+              <span appEllipsis [matTooltip]="type.label_sk">{{ type.label_sk }}</span>
+            </app-status-label>
+          }
+        </div>
+
+        <p class="meta">
+          @if (buyer; as org) {
+            <app-meta-item icon="domain">
+              <a [routerLink]="['/organizacie', org.id]">{{ org.name }}</a>
+            </app-meta-item>
+          }
+          @if (notice.published_at; as published) {
+            <app-meta-item icon="event"
+              >Zverejnené: {{ published | date: 'd. M. y' }}</app-meta-item
+            >
+          }
+        </p>
+      </header>
+
+      @if (facade.newerVersion(); as newer) {
+        <div class="outdated" role="status">
+          <mat-icon>info</mat-icon>
+          <span>
+            Toto je staršia verzia oznámenia.
+            <a [routerLink]="['/oznamenia', newer.id]"
+              >Zobraziť verziu {{ newer.notice_version }}</a
+            >
+          </span>
+        </div>
+      }
+
+      <section class="kpis" aria-label="Kľúčové údaje">
+        <div class="kpi kpi--primary">
+          <span class="kpi-label">Odhadovaná hodnota</span>
+          <span class="kpi-value">
+            @if (procedure?.estimated_value; as value) {
+              {{ value | currency: procedure?.currency ?? 'EUR' : 'symbol' : '1.0-0' }}
+            } @else {
+              —
+            }
+          </span>
+        </div>
+        <div class="kpi kpi--secondary">
+          <span class="kpi-label">Počet častí</span>
+          <span class="kpi-value">{{ lots.length | number }}</span>
+        </div>
+        <div class="kpi kpi--warning">
+          <span class="kpi-label">Počet ponúk</span>
+          <span class="kpi-value">{{ notice.lot_tenders?.length ?? 0 | number }}</span>
+        </div>
+        <div class="kpi kpi--info">
+          <span class="kpi-label">Uzavreté zmluvy</span>
+          <span class="kpi-value">{{ contracts.length | number }}</span>
+        </div>
+      </section>
+
+      <div class="layout">
+        <div class="main">
+          @if (lots.length) {
+            <app-detail-section [title]="'Časti zákazky (' + (lots.length | number) + ')'">
+              <app-accordion class="lots" multi>
+                @for (item of lots; track item.lot.id) {
+                  <app-accordion-panel
+                    icon="inventory_2"
+                    [heading]="
+                      item.lot.lot_reference + (item.lot.title ? ' – ' + item.lot.title : '')
+                    "
+                    [description]="
+                      item.lot.estimated_value
+                        ? (item.lot.estimated_value | number: '1.0-0') +
+                          ' ' +
+                          item.lot.estimated_currency
+                        : ''
+                    "
+                    [expanded]="lots.length === 1"
+                  >
+                    <div class="lot-body">
+                      @for (result of item.results; track result.id) {
+                        <p class="meta">
+                          <app-meta-item icon="flag">
+                            {{
+                              result.award_outcome_definition?.label_sk ??
+                                result.award_outcome ??
+                                '—'
+                            }}
+                          </app-meta-item>
+                          @if (result.non_award_reason_definition; as reason) {
+                            <app-meta-item icon="info">{{ reason.label_sk }}</app-meta-item>
+                          }
+                          @if (result.lowest_offer_value; as low) {
+                            <app-meta-item icon="trending_down">
+                              Najnižšia: {{ low | number: '1.0-2' }}
+                              {{ result.lowest_offer_currency }}
+                            </app-meta-item>
+                          }
+                          @if (result.highest_offer_value; as high) {
+                            <app-meta-item icon="trending_up">
+                              Najvyššia: {{ high | number: '1.0-2' }}
+                              {{ result.highest_offer_currency }}
+                            </app-meta-item>
+                          }
+                        </p>
+                      }
+
+                      @if (item.winners.length) {
+                        <h4 class="subheading">Víťaz</h4>
+                        <app-sub-list>
+                          @for (winner of item.winners; track winner.organization?.id) {
+                            <app-sub-item>
+                              <ng-container subTitle>
+                                <a [routerLink]="['/organizacie', winner.organization?.id]">
+                                  {{ winner.organization?.name ?? '—' }}
+                                </a>
+                              </ng-container>
+                              @if (winner.winning_amount; as amount) {
+                                <p class="meta">
+                                  <app-meta-item icon="emoji_events">
+                                    {{ amount | number: '1.0-2' }} {{ winner.winning_currency }}
+                                  </app-meta-item>
+                                </p>
+                              }
+                            </app-sub-item>
+                          }
+                        </app-sub-list>
+                      }
+
+                      @if (item.tenders.length) {
+                        <h4 class="subheading">Ponuky ({{ item.tenders.length | number }})</h4>
+                        <app-sub-list>
+                          @for (tender of item.tenders; track tender.id) {
+                            <app-sub-item>
+                              <ng-container subTitle>
+                                @for (org of tender.organizations; track org.id; let last = $last) {
+                                  <a [routerLink]="['/organizacie', org.id]">{{
+                                    org.name ?? '—'
+                                  }}</a
+                                  >{{ last ? '' : ', ' }}
+                                }
+                              </ng-container>
+                              <p class="meta">
+                                @if (tender.rank !== null) {
+                                  <app-meta-item icon="format_list_numbered">
+                                    Poradie: {{ tender.rank }}
+                                  </app-meta-item>
+                                }
+                                @if (tender.tender_value; as value) {
+                                  <app-meta-item icon="payments">
+                                    {{ value | number: '1.0-2' }} {{ tender.tender_currency }}
+                                  </app-meta-item>
+                                }
+                                @if (tender.is_winner) {
+                                  <app-status-label tone="success">
+                                    <span appEllipsis matTooltip="Víťaz">Víťaz</span>
+                                  </app-status-label>
+                                }
+                              </p>
+                            </app-sub-item>
+                          }
+                        </app-sub-list>
+                      }
+
+                      <a class="panel-link" [routerLink]="['/casti-zakaziek', item.lot.id]">
+                        Detail časti zákazky
+                        <mat-icon>arrow_forward</mat-icon>
+                      </a>
+                    </div>
+                  </app-accordion-panel>
+                }
+              </app-accordion>
+            </app-detail-section>
+          }
+
+          @if (contracts.length) {
+            <app-detail-section [title]="'Uzavreté zmluvy (' + (contracts.length | number) + ')'">
+              <app-sub-list>
+                @for (contract of contracts; track contract.id) {
+                  <app-sub-item>
+                    <ng-container subTitle>
+                      <a [routerLink]="['/zmluvy', contract.id]">
+                        {{ contract.title ?? contract.contract_number ?? contract.contract_ref }}
+                      </a>
+                    </ng-container>
+                    <p class="meta">
+                      @if (contract.conclusion_date; as date) {
+                        <app-meta-item icon="event">{{ date | date: 'd. M. y' }}</app-meta-item>
+                      }
+                      @if (contract.contract_number; as number) {
+                        <app-meta-item icon="tag">{{ number }}</app-meta-item>
+                      }
+                      @if (contract.contract_url; as url) {
+                        <app-meta-item icon="open_in_new">
+                          <a [href]="url" rel="noopener" target="_blank">Zmluva</a>
+                        </app-meta-item>
+                      }
+                    </p>
+                  </app-sub-item>
+                }
+              </app-sub-list>
+            </app-detail-section>
+          }
+        </div>
+
+        <aside class="aside">
+          <app-detail-section title="Základné údaje">
+            <app-info-list>
+              <app-info-row label="ID oznámenia">{{ notice.notice_id }}</app-info-row>
+              <app-info-row label="Verzia">{{ notice.notice_version }}</app-info-row>
+              <app-info-row label="Typ oznámenia">
+                {{ notice.notice_type_definition?.label_sk ?? notice.notice_type ?? '—' }}
+              </app-info-row>
+              <app-info-row label="Formulár">
+                {{ notice.form_type_definition?.label_sk ?? notice.form_type ?? '—' }}
+              </app-info-row>
+              <app-info-row label="Právny základ">
+                {{ notice.legal_basis_definition?.label_sk ?? notice.legal_basis ?? '—' }}
+              </app-info-row>
+              <app-info-row label="Vydané">
+                {{ notice.issue_date ? (notice.issue_date | date: 'd. M. y') : '—' }}
+              </app-info-row>
+              <app-info-row label="Zverejnené">
+                {{ notice.published_at ? (notice.published_at | date: 'd. M. y, HH:mm') : '—' }}
+              </app-info-row>
+            </app-info-list>
+          </app-detail-section>
+
+          @if (procedure; as proc) {
+            <app-detail-section title="Obstarávanie">
+              <app-info-list>
+                <app-info-row label="Názov">
+                  <a [routerLink]="['/obstaravania', proc.id]">{{ proc.title ?? '—' }}</a>
+                </app-info-row>
+                <app-info-row label="Postup">
+                  {{ proc.procedure_type_definition?.label_sk ?? proc.procedure_type ?? '—' }}
+                </app-info-row>
+                <app-info-row label="Druh zmluvy">
+                  {{ proc.contract_nature?.label_sk ?? proc.contract_type ?? '—' }}
+                </app-info-row>
+                <app-info-row label="CPV">
+                  {{
+                    proc.cpv_code
+                      ? proc.cpv_code.code + ' – ' + proc.cpv_code.name_sk
+                      : (proc.main_cpv ?? '—')
+                  }}
+                </app-info-row>
+                <app-info-row label="NUTS">
+                  {{ proc.nut_code?.name_sk ?? proc.nuts_code ?? '—' }}
+                </app-info-row>
+              </app-info-list>
+            </app-detail-section>
+          }
+
+          @if (notice.versions && notice.versions.length > 1) {
+            <app-detail-section title="Verzie oznámenia">
+              <ul class="link-list">
+                @for (version of notice.versions; track version.id) {
+                  <li [class.current]="version.id === notice.id">
+                    @if (version.id === notice.id) {
+                      <span>Verzia {{ version.notice_version }} (aktuálne zobrazená)</span>
+                    } @else {
+                      <a [routerLink]="['/oznamenia', version.id]">
+                        Verzia {{ version.notice_version }}
+                      </a>
+                    }
+                    <small>{{ version.published_at | date: 'd. M. y' }}</small>
+                  </li>
+                }
+              </ul>
+            </app-detail-section>
+          }
+
+          @if (procedure?.notices; as related) {
+            @if (related.length > 1) {
+              <app-detail-section title="Oznámenia k obstarávaniu">
+                <ul class="link-list">
+                  @for (item of related; track item.id) {
+                    <li [class.current]="item.id === notice.id">
+                      @if (item.id === notice.id) {
+                        <span>{{ item.notice_type_definition?.label_sk ?? item.notice_type }}</span>
+                      } @else {
+                        <a [routerLink]="['/oznamenia', item.id]">
+                          {{ item.notice_type_definition?.label_sk ?? item.notice_type }}
+                        </a>
+                      }
+                      <small>{{ item.published_at | date: 'd. M. y' }}</small>
+                    </li>
+                  }
+                </ul>
+              </app-detail-section>
+            }
+          }
+
+          @let extraFields = facade.extraFields();
+          @if (extraFields.length) {
+            <app-accordion>
+              <app-accordion-panel
+                icon="data_object"
+                heading="Dodatočné údaje"
+                [description]="extraFields.length + ' údajov'"
+              >
+                <app-info-list>
+                  @for (field of extraFields; track $index) {
+                    <app-info-row [label]="field.label">
+                      <span class="extra-field-value">{{ field.value }}</span>
+                    </app-info-row>
+                  }
+                </app-info-list>
+              </app-accordion-panel>
+            </app-accordion>
+          }
+        </aside>
+      </div>
+    </div>
+  } @else {
+    <app-spinner-loader />
+  }
+</app-content-card-shell>

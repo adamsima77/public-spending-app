@@ -31,6 +31,7 @@ class LotTenderResource extends JsonResource
             'won' => $this->when(array_key_exists('won', $this->resource->getAttributes()), fn() => (bool) $this->won),
             'rank' => $this->resource->rank,
             'is_winner' => (bool) ($this->resource->is_winner ?? false),
+
             'subcontracting_definition' => new CodelistResource($this->whenLoaded('subcontractingApplicability')),
             'organizations' => OrganizationResource::collection($this->whenLoaded('organizations')),
             'settled_contracts' => SettledContractResource::collection($this->whenLoaded('settledContracts')),

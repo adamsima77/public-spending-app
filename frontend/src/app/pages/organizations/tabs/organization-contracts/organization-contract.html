@@ -201,7 +201,7 @@
                         }
                         <app-meta-item class="identifier">
                           <span class="identifier-label">ID oznámenia:</span>
-                          {{ n.notice_id }}
+                          <a [routerLink]="['/oznamenia', n.id]">{{ n.notice_id }}</a>
                         </app-meta-item>
                       </p>
                     </app-detail-section>

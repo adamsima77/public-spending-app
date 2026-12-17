@@ -299,7 +299,9 @@
                         @for (notice of notices; track notice.id) {
                           <app-sub-item>
                             <ng-container subTitle>
-                              {{ notice.title ?? notice.notice_id }}
+                              <a [routerLink]="['/oznamenia', notice.id]">
+                                {{ notice.title ?? notice.notice_id }}
+                              </a>
                             </ng-container>
                             <ng-container subValue>
                               {{

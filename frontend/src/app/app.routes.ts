@@ -21,7 +21,7 @@ export const routes: Routes = [
       },
       {
         path: 'oznamenia',
-        loadComponent: () => import('./pages/notices/notices').then((m) => m.Notices),
+        loadComponent: () => import('./pages/notices/list/notices').then((m) => m.Notices),
       },
       {
         path: 'organizacie',
@@ -39,6 +39,11 @@ export const routes: Routes = [
           import('./pages/settled-contracts/list/settled-contracts').then(
             (m) => m.SettledContracts,
           ),
+      },
+      {
+        path: 'oznamenia/:id',
+        loadComponent: () =>
+          import('./pages/notices/detail/notice-detail').then((m) => m.NoticeDetail),
       },
       {
         path: 'zmluvy/:id',

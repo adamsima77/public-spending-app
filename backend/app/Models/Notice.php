@@ -88,4 +88,15 @@ class Notice extends Model
             ->where('published_at', '>=', $from)
             ->when($to, fn(Builder $q) => $q->where('published_at', '<', $to));
     }
+
+    public function versions(): HasMany
+    {
+        return $this->hasMany(self::class, 'notice_id', 'notice_id');
+    }
+
+    /** @return HasMany<LotSupplier, $this> */
+    public function lotSuppliers(): HasMany
+    {
+        return $this->hasMany(LotSupplier::class, 'notice_record_id');
+    }
 }

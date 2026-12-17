@@ -1764,7 +1764,9 @@
                                                         "legal_basis_definition",
                                                         "lot_results",
                                                         "lot_tenders",
-                                                        "settled_contracts"
+                                                        "lot_suppliers",
+                                                        "settled_contracts",
+                                                        "versions"
                                                     ]
                                                 }
                                             ]
@@ -5651,6 +5653,39 @@
                 ],
                 "title": "LotResultSubmissionStatResource"
             },
+            "LotSupplierResource": {
+                "type": "object",
+                "properties": {
+                    "lot_id": {
+                        "type": "integer"
+                    },
+                    "organization_id": {
+                        "type": "integer"
+                    },
+                    "winning_amount": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "winning_currency": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "organization": {
+                        "$ref": "#/components/schemas/OrganizationResource"
+                    }
+                },
+                "required": [
+                    "lot_id",
+                    "organization_id",
+                    "winning_amount",
+                    "winning_currency"
+                ],
+                "title": "LotSupplierResource"
+            },
             "LotTenderResource": {
                 "type": "object",
                 "properties": {
@@ -6355,10 +6390,22 @@
                             "$ref": "#/components/schemas/LotTenderResource"
                         }
                     },
+                    "lot_suppliers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LotSupplierResource"
+                        }
+                    },
                     "settled_contracts": {
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/SettledContractResource"
+                        }
+                    },
+                    "versions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NoticeResource"
                         }
                     }
                 },

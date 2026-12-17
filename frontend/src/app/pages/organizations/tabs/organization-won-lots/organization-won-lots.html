@@ -197,7 +197,13 @@
                     @if (view.currentNotice; as notice) {
                       <p class="meta">
                         @if (notice.notice_type_definition; as type) {
-                          <app-meta-item icon="description">{{ type.label_sk }}</app-meta-item>
+                          <app-meta-item icon="description">
+                            <a [routerLink]="['/oznamenia', notice.id]">{{ type.label_sk }}</a>
+                          </app-meta-item>
+                        } @else {
+                          <app-meta-item icon="description">
+                            <a [routerLink]="['/oznamenia', notice.id]">{{ notice.notice_id }}</a>
+                          </app-meta-item>
                         }
                         @if (notice.published_at; as published) {
                           <app-meta-item icon="event">
