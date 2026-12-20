@@ -20,110 +20,199 @@ use App\Models\ClProcedureType;
 use App\Models\ClReservedProcurement;
 use App\Models\ClSubmissionType;
 use App\Models\Organization;
+use App\Services\Cache\RemembersByVersion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
+use UnexpectedValueException;
 
 class CodelistService
 {
+    use RemembersByVersion;
+
     /** @return Collection<int, ClApplicability> */
     public function applicabilities(): Collection
     {
-        return ClApplicability::all();
+        $ids = $this->rememberLookupIds(
+            'applicabilities',
+            fn(): array => ClApplicability::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClApplicability::class, $ids);
     }
 
     /** @return SupportCollection<int, string> */
     public function organizationCountries(): SupportCollection
     {
-        $countries = Organization::query()
-            ->whereNotNull('country')
-            ->where('country', '<>', '')
-            ->distinct()
-            ->orderBy('country')
-            ->pluck('country')
-            ->all();
+        $countries = $this->rememberVersioned(
+            $this->versionedCacheKey('lookup:organization-countries'),
+            26 * 60 * 60,
+            fn(): array => Organization::query()
+                ->whereNotNull('country')
+                ->where('country', '<>', '')
+                ->distinct()
+                ->orderBy('country')
+                ->pluck('country')
+                ->all(),
+        );
 
-        return collect($countries);
+        if (! is_array($countries)) {
+            throw new UnexpectedValueException('Cached organization countries must be an array.');
+        }
+
+        return collect(array_map(static function (mixed $country): string {
+            if (! is_string($country)) {
+                throw new UnexpectedValueException('Cached organization country values must be strings.');
+            }
+
+            return $country;
+        }, $countries));
     }
 
     /** @return Collection<int, ClAwardCriterionType> */
     public function awardCriterionTypes(): Collection
     {
-        return ClAwardCriterionType::all();
+        $ids = $this->rememberLookupIds(
+            'award-criterion-types',
+            fn(): array => ClAwardCriterionType::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClAwardCriterionType::class, $ids);
     }
 
     /** @return Collection<int, ClAwardOutcome> */
     public function awardOutcomes(): Collection
     {
-        return ClAwardOutcome::all();
+        $ids = $this->rememberLookupIds(
+            'award-outcomes',
+            fn(): array => ClAwardOutcome::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClAwardOutcome::class, $ids);
     }
 
     /** @return Collection<int, ClCompanySize> */
     public function companySizes(): Collection
     {
-        return ClCompanySize::all();
+        $ids = $this->rememberLookupIds(
+            'company-sizes',
+            fn(): array => ClCompanySize::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClCompanySize::class, $ids);
     }
 
     /** @return Collection<int, ClContractNature> */
     public function contractNatures(): Collection
     {
-        return ClContractNature::all();
+        $ids = $this->rememberLookupIds(
+            'contract-natures',
+            fn(): array => ClContractNature::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClContractNature::class, $ids);
     }
 
     /** @return Collection<int, ClDurationUnit> */
     public function durationUnits(): Collection
     {
-        return ClDurationUnit::all();
+        $ids = $this->rememberLookupIds(
+            'duration-units',
+            fn(): array => ClDurationUnit::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClDurationUnit::class, $ids);
     }
 
     /** @return Collection<int, ClFormType> */
     public function formTypes(): Collection
     {
-        return ClFormType::all();
+        $ids = $this->rememberLookupIds(
+            'form-types',
+            fn(): array => ClFormType::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClFormType::class, $ids);
     }
 
     /** @return Collection<int, ClLegalBasis> */
     public function legalBases(): Collection
     {
-        return ClLegalBasis::all();
+        $ids = $this->rememberLookupIds(
+            'legal-bases',
+            fn(): array => ClLegalBasis::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClLegalBasis::class, $ids);
     }
 
     /** @return Collection<int, ClNonAwardReason> */
     public function nonAwardReasons(): Collection
     {
-        return ClNonAwardReason::all();
+        $ids = $this->rememberLookupIds(
+            'non-award-reasons',
+            fn(): array => ClNonAwardReason::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClNonAwardReason::class, $ids);
     }
 
     /** @return Collection<int, ClNoticeType> */
     public function noticeTypes(): Collection
     {
-        return ClNoticeType::all();
+        $ids = $this->rememberLookupIds(
+            'notice-types',
+            fn(): array => ClNoticeType::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClNoticeType::class, $ids);
     }
 
     /** @return Collection<int, ClPermission> */
     public function permissions(): Collection
     {
-        return ClPermission::all();
+        $ids = $this->rememberLookupIds(
+            'permissions',
+            fn(): array => ClPermission::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClPermission::class, $ids);
     }
 
     /** @return Collection<int, ClProcedureType> */
     public function procedureTypes(): Collection
     {
-        return ClProcedureType::all();
+        $ids = $this->rememberLookupIds(
+            'procedure-types',
+            fn(): array => ClProcedureType::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClProcedureType::class, $ids);
     }
 
     /** @return Collection<int, ClReservedProcurement> */
     public function reservedProcurement(): Collection
     {
-        return ClReservedProcurement::all();
+        $ids = $this->rememberLookupIds(
+            'reserved-procurement',
+            fn(): array => ClReservedProcurement::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClReservedProcurement::class, $ids);
     }
 
     /** @return Collection<int, ClSubmissionType> */
     public function submissionTypes(): Collection
     {
-        return ClSubmissionType::all();
+        $ids = $this->rememberLookupIds(
+            'submission-types',
+            fn(): array => ClSubmissionType::query()->orderBy('code')->pluck('code')->all(),
+        );
+
+        return $this->hydrateLookupModels(ClSubmissionType::class, $ids);
     }
 
+    /** @return Collection<int, Organization> */
     public function buyers(BuyerOptionsData $data): Collection
     {
         return Organization::query()

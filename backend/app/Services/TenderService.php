@@ -12,6 +12,7 @@ class TenderService
 {
     public function getTenderDetail(LotTender $tender): TenderDetailData
     {
+        // Detail graphs are cached at the HTTP/Resource layer, outside this service.
         $tender = LotTender::query()
             ->withIsWinner()
             ->whereKey($tender->getKey())

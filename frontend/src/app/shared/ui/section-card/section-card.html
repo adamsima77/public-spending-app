@@ -1,0 +1,11 @@
+<section class="section-card">
+  <header class="section-card__header">
+    <h3 class="section-card__title">{{ title() }}</h3>
+    <a class="section-card__link" [routerLink]="link()">
+      Zobraziť všetky <span aria-hidden="true">→</span>
+    </a>
+  </header>
+  <div class="section-card__body">
+    <ng-content />
+  </div>
+</section>

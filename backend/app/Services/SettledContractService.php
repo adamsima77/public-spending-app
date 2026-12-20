@@ -13,12 +13,15 @@ use App\DTOs\SettledContractMonthlyData;
 use App\DTOs\SettledContractReachData;
 use App\Models\Organization;
 use App\Models\SettledContract;
+use App\Services\Cache\RemembersByVersion;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class SettledContractService
 {
+    use RemembersByVersion;
+
     private const DETAIL_RELATIONS = [
         'notice.procedure.buyer',
         'notice.procedure.cpvCode',
@@ -40,6 +43,9 @@ class SettledContractService
             'notice.formType',
             'notice.noticeType',
         ]);
+        $noticeId = $this->normalizeFilterString($filters->noticeId);
+        $conclusionFrom = $this->normalizeFilterString($filters->conclusionFrom);
+        $conclusionTo = $this->normalizeFilterString($filters->conclusionTo);
 
         if ($filters->search !== null && $filters->search !== '') {
             $term = '%' . addcslashes($filters->search, '%_\\') . '%';
@@ -52,8 +58,8 @@ class SettledContractService
             });
         }
 
-        if ($filters->noticeId !== null) {
-            $query->where('notice_id', $filters->noticeId);
+        if ($noticeId !== null) {
+            $query->where('notice_id', $noticeId);
         }
 
         if ($filters->procedureId !== null) {
@@ -64,12 +70,12 @@ class SettledContractService
             $query->forBuyer($filters->buyerId);
         }
 
-        if ($filters->conclusionFrom !== null) {
-            $query->whereDate('conclusion_date', '>=', $filters->conclusionFrom);
+        if ($conclusionFrom !== null) {
+            $query->whereDate('conclusion_date', '>=', $conclusionFrom);
         }
 
-        if ($filters->conclusionTo !== null) {
-            $query->whereDate('conclusion_date', '<=', $filters->conclusionTo);
+        if ($conclusionTo !== null) {
+            $query->whereDate('conclusion_date', '<=', $conclusionTo);
         }
 
         if ($filters->hasUrl !== null) {
@@ -88,30 +94,69 @@ class SettledContractService
             $query->current();
         }
 
-        $sort = $filters->sort;
+        $allowedSorts = [
+            'conclusion_date',
+            'title',
+            'contract_number',
+            'contract_ref',
+            'notice_id',
+            'id',
+        ];
+        $sort = in_array($filters->sort, $allowedSorts, true) ? $filters->sort : 'conclusion_date';
         $direction = $filters->direction === 'asc' ? 'asc' : 'desc';
 
-        return $query
-            ->orderBy($sort, $direction)
-            ->orderByDesc('id')
-            ->paginate(
+        $query->orderBy($sort, $direction)->orderByDesc('id');
+
+        if ($filters->search !== null && $filters->search !== '') {
+            return $query->paginate(
                 $filters->pagination->perPage,
                 ['*'],
                 'page',
                 $filters->pagination->page,
             );
+        }
+
+        $key = $this->versionedCacheKeyFor('settled-contract:list', [
+            'notice_id' => $noticeId,
+            'procedure_id' => $filters->procedureId,
+            'buyer_id' => $filters->buyerId,
+            'conclusion_from' => $conclusionFrom,
+            'conclusion_to' => $conclusionTo,
+            'has_url' => $filters->hasUrl,
+            'has_tenders' => $filters->hasTenders,
+            'only_current' => $filters->onlyCurrent,
+            'sort' => $sort,
+            'direction' => $direction,
+            'page' => $filters->pagination->page,
+            'per_page' => $filters->pagination->perPage,
+        ]);
+
+        return $this->rememberPaginatorIds(
+            $key,
+            3 * 60 * 60,
+            $filters->pagination->perPage,
+            $filters->pagination->page,
+            fn(): array => $this->loadPageIdsAndTotal(
+                $query,
+                $filters->pagination->perPage,
+                $filters->pagination->page,
+            ),
+            fn(array $ids) => (clone $query)->whereKey($ids)->get(),
+        );
     }
 
     public function getSettledContract(SettledContract $settledContract): SettledContract
     {
+        // Detail graphs are cached at the HTTP/Resource layer, outside this service.
         $settledContract
             ->load(self::DETAIL_RELATIONS)
             ->loadSum('tenders as contract_value', 'tender_value');
 
+        $tender = $settledContract->tenders->first();
         $settledContract->setAttribute(
             'contract_currency',
             $settledContract->tenders->pluck('tender_currency')->filter()->unique()->count() === 1
-                ? $settledContract->tenders->first()->tender_currency
+                ? $tender?->tender_currency
                 : null,
         );
 
@@ -120,11 +165,79 @@ class SettledContractService
 
     public function getKpis(SettledContractKpiFilters $filters): SettledContractKpiData
     {
+        $payload = $this->rememberVersioned(
+            $this->versionedCacheKeyFor(
+                'settled-contract:kpi:' . now()->format('Y-m-d'),
+                ['buyer_id' => $filters->buyerId],
+            ),
+            26 * 60 * 60,
+            function () use ($filters): array {
+                $contracts = $this->contractStats($filters->buyerId);
+                $coverage = $this->coverageStats($filters->buyerId);
+                $reach = $this->reachStats($filters->buyerId);
+                $monthly = $this->monthlyTrend($filters->buyerId);
+
+                return [
+                    'contracts' => [
+                        'total' => $contracts->total,
+                        'last30' => $contracts->last30,
+                        'previous30' => $contracts->previous30,
+                        'changePct' => $contracts->changePct,
+                        'latestConclusion' => $contracts->latestConclusion,
+                    ],
+                    'coverage' => [
+                        'withUrl' => $coverage->withUrl,
+                        'withUrlPct' => $coverage->withUrlPct,
+                        'withTenders' => $coverage->withTenders,
+                        'withTendersPct' => $coverage->withTendersPct,
+                        'withTenderRefs' => $coverage->withTenderRefs,
+                    ],
+                    'reach' => [
+                        'notices' => $reach->notices,
+                        'buyers' => $reach->buyers,
+                    ],
+                    'monthly' => array_map(
+                        static fn(SettledContractMonthlyData $item): array => [
+                            'month' => $item->month,
+                            'total' => $item->total,
+                        ],
+                        $monthly,
+                    ),
+                ];
+            },
+            true,
+        );
+
         return new SettledContractKpiData(
-            contracts: $this->contractStats($filters->buyerId),
-            coverage: $this->coverageStats($filters->buyerId),
-            reach: $this->reachStats($filters->buyerId),
-            monthly: $this->monthlyTrend($filters->buyerId),
+            contracts: new SettledContractContractStatsData(
+                total: (int) $payload['contracts']['total'],
+                last30: (int) $payload['contracts']['last30'],
+                previous30: (int) $payload['contracts']['previous30'],
+                changePct: $payload['contracts']['changePct'] === null
+                    ? null
+                    : (float) $payload['contracts']['changePct'],
+                latestConclusion: $payload['contracts']['latestConclusion'] === null
+                    ? null
+                    : (string) $payload['contracts']['latestConclusion'],
+            ),
+            coverage: new SettledContractCoverageData(
+                withUrl: (int) $payload['coverage']['withUrl'],
+                withUrlPct: (float) $payload['coverage']['withUrlPct'],
+                withTenders: (int) $payload['coverage']['withTenders'],
+                withTendersPct: (float) $payload['coverage']['withTendersPct'],
+                withTenderRefs: (int) $payload['coverage']['withTenderRefs'],
+            ),
+            reach: new SettledContractReachData(
+                notices: (int) $payload['reach']['notices'],
+                buyers: (int) $payload['reach']['buyers'],
+            ),
+            monthly: array_map(
+                static fn(array $item): SettledContractMonthlyData => new SettledContractMonthlyData(
+                    month: (string) $item['month'],
+                    total: (int) $item['total'],
+                ),
+                $payload['monthly'],
+            ),
         );
     }
 

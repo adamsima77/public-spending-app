@@ -25,7 +25,7 @@ class SystemLogIndexRequest extends FormRequest
             'user_id' => ['nullable', 'integer', 'exists:users,id'],
             'created_from' => ['nullable', 'date'],
             'created_to' => ['nullable', 'date', 'after_or_equal:created_from'],
-            'per_page' => ['nullable', 'integer', 'between:1,100'],
+            'per_page' => ['nullable', 'integer', 'in:5,10,25,50,100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
@@ -36,7 +36,7 @@ class SystemLogIndexRequest extends FormRequest
 
         return new SystemLogFilters(
             pagination: new PaginationData(
-                perPage: (int) ($data['per_page'] ?? 15),
+                perPage: (int) ($data['per_page'] ?? 25),
                 page: (int) ($data['page'] ?? 1),
             ),
             type: $data['type'] ?? null,

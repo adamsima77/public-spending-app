@@ -1,0 +1,50 @@
+@use '/styles/breakpoints' as bp;
+
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  max-width: 560px;
+
+  @media (min-width: bp.$mobile) {
+    align-items: center;
+    flex-direction: row;
+  }
+
+  &__field {
+    --mat-form-field-filled-container-color: var(--color-surface);
+    --mat-form-field-filled-container-shape: var(--radius-md);
+    --mat-form-field-filled-label-text-color: var(--color-text-muted);
+    --mat-form-field-filled-hover-label-text-color: var(--color-text-secondary);
+    --mat-form-field-filled-focus-label-text-color: var(--color-primary);
+    --mat-form-field-filled-input-text-color: var(--color-text-primary);
+    --mat-form-field-filled-input-text-placeholder-color: var(--color-text-muted);
+    --mat-form-field-filled-caret-color: var(--color-primary);
+    --mat-form-field-filled-active-indicator-height: 0;
+    --mat-form-field-filled-hover-active-indicator-height: 0;
+    --mat-form-field-filled-focus-active-indicator-height: 0;
+
+    border-radius: var(--radius-md);
+    flex: 1;
+    width: 100%;
+
+    &:focus-within {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+  }
+
+  &__button {
+    --mat-button-filled-container-color: var(--color-primary);
+    --mat-button-filled-label-text-color: var(--color-text-on-primary);
+    --mat-button-filled-container-shape: var(--radius-md);
+
+    height: 56px;
+    padding-inline: var(--spacing-6);
+    width: 100%;
+
+    @media (min-width: bp.$mobile) {
+      width: auto;
+    }
+  }
+}

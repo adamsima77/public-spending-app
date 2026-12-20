@@ -25,58 +25,77 @@ use App\Models\NoticeLot;
 use App\Models\Organization;
 use App\Models\Procedure;
 use App\Models\SettledContract;
+use App\Services\Cache\RemembersByVersion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 class OrganizationDetailService
 {
+    use RemembersByVersion;
+
     private const DETAIL_RELATIONS = ['nutCode', 'companySize'];
 
     public function summary(OrganizationDetailData $data): OrganizationSummaryData
     {
         $org = $data->organization;
-        $procedures = Procedure::query()->where('buyer_id', $org->id);
+        $payload = $this->rememberVersioned(
+            $this->versionedCacheKey('org:' . $org->id . ':summary'),
+            18 * 60 * 60,
+            function () use ($org): array {
+                $procedures = Procedure::query()->where('buyer_id', $org->id);
+                $proceduresCount = $procedures->clone()->count();
+                $wonLotsCount = $this->wins($org)->distinct()->count('lot_id');
+                $tendersCount = $this->bids($org)->count();
+                $actualValue = (float) LotSupplier::query()
+                    ->current()
+                    ->where('winning_currency', 'EUR')
+                    ->whereHas('lot.procedure', fn(Builder $q) => $q->where('buyer_id', $org->id))
+                    ->sum('winning_amount');
+                $awardedProceduresCount = $procedures->clone()
+                    ->whereHas('lotSuppliers', fn(Builder $q) => (new LotSupplier())->scopeCurrent($q))
+                    ->count();
 
-        $proceduresCount = $procedures->clone()->count();
-        $wonLotsCount = $this->wins($org)->distinct()->count('lot_id');
-        $tendersCount = $this->bids($org)->count();
-
-        $actualValue = (float) LotSupplier::query()
-            ->current()
-            ->where('winning_currency', 'EUR')
-            ->whereHas('lot.procedure', fn(Builder $q) => $q->where('buyer_id', $org->id))
-            ->sum('winning_amount');
-
-        $awardedProceduresCount = $procedures->clone()
-            ->whereHas('lotSuppliers', fn(Builder $q) => $q->current())
-            ->count();
+                return [
+                    'procedures_count' => $proceduresCount,
+                    'won_lots_count' => $wonLotsCount,
+                    'tenders_count' => $tendersCount,
+                    'actual_value' => $actualValue,
+                    'awarded_procedures_count' => $awardedProceduresCount,
+                    'estimated_value' => (float) $procedures->clone()
+                        ->where('currency', 'EUR')
+                        ->sum('estimated_value'),
+                    'total_won_value' => (float) $this->wins($org)
+                        ->where('winning_currency', 'EUR')
+                        ->sum('winning_amount'),
+                    'lots_bid_on' => $this->bids($org)->distinct()->count('lot_id'),
+                ];
+            },
+            true,
+        );
 
         return new OrganizationSummaryData(
             organization: $org->load(self::DETAIL_RELATIONS),
             roles: new OrganizationRolesData(
-                buyer: $proceduresCount > 0,
-                supplier: $wonLotsCount > 0,
-                bidder: $tendersCount > 0,
+                buyer: $payload['procedures_count'] > 0,
+                supplier: $payload['won_lots_count'] > 0,
+                bidder: $payload['tenders_count'] > 0,
             ),
             buyer: new OrganizationBuyerSummaryData(
-                proceduresCount: $proceduresCount,
-                awardedProceduresCount: $awardedProceduresCount,
-                totalEstimatedValueEur: (float) $procedures->clone()
-                    ->where('currency', 'EUR')
-                    ->sum('estimated_value'),
-                totalActualValueEur: $actualValue,
+                proceduresCount: (int) $payload['procedures_count'],
+                awardedProceduresCount: (int) $payload['awarded_procedures_count'],
+                totalEstimatedValueEur: (float) $payload['estimated_value'],
+                totalActualValueEur: (float) $payload['actual_value'],
             ),
             supplier: new OrganizationSupplierSummaryData(
-                wonLotsCount: $wonLotsCount,
-                totalWonValueEur: (float) $this->wins($org)
-                    ->where('winning_currency', 'EUR')
-                    ->sum('winning_amount'),
+                wonLotsCount: (int) $payload['won_lots_count'],
+                totalWonValueEur: (float) $payload['total_won_value'],
             ),
             bidder: new OrganizationBidderSummaryData(
-                tendersCount: $tendersCount,
-                lotsBidOn: $this->bids($org)->distinct()->count('lot_id'),
+                tendersCount: (int) $payload['tenders_count'],
+                lotsBidOn: (int) $payload['lots_bid_on'],
             ),
         );
     }
@@ -86,7 +105,7 @@ class OrganizationDetailService
     {
         $org = $data->organization;
 
-        return Procedure::query()
+        $query = Procedure::query()
             ->where('buyer_id', $org->id)
             ->with([
                 'procedureType',
@@ -109,34 +128,53 @@ class OrganizationDetailService
                 ['lotSuppliers' => fn($query) => $query->current()->where('winning_currency', 'EUR')],
                 'winning_amount',
             )
-            ->latest('id')
-            ->paginate($data->perPage, ['*'], 'page', $data->page);
+            ->latest('id');
+
+        return $this->rememberPaginatorIds(
+            $this->versionedCacheKey('org:' . $org->id . ':procedures:' . $data->perPage . ':' . $data->page),
+            6 * 60 * 60,
+            $data->perPage,
+            $data->page,
+            fn(): array => $this->loadPageIdsAndTotal($query, $data->perPage, $data->page),
+            fn(array $ids) => (clone $query)->whereKey($ids)->get(),
+        );
     }
 
     public function buyerStats(OrganizationDetailData $data): OrganizationBuyerStatsData
     {
         $org = $data->organization;
 
-        $topSuppliers = $this->topParties(
-            LotSupplier::query()
-                ->current()
-                ->join('notice_lots', 'notice_lots.id', '=', 'lot_suppliers.lot_id')
-                ->join('procedures', 'procedures.id', '=', 'notice_lots.procedure_id')
-                ->where('procedures.buyer_id', $org->id),
-            'lot_suppliers.organization_id',
-        );
+        $payload = $this->rememberVersioned(
+            $this->versionedCacheKey('org:' . $org->id . ':buyer-stats'),
+            18 * 60 * 60,
+            function () use ($org): array {
+                $topSuppliers = $this->topParties(
+                    LotSupplier::query()
+                        ->current()
+                        ->join('notice_lots', 'notice_lots.id', '=', 'lot_suppliers.lot_id')
+                        ->join('procedures', 'procedures.id', '=', 'notice_lots.procedure_id')
+                        ->where('procedures.buyer_id', $org->id),
+                    'lot_suppliers.organization_id',
+                );
+                $topCpv = $this->topCpv(
+                    NoticeLot::query()
+                        ->join('procedures', 'procedures.id', '=', 'notice_lots.procedure_id')
+                        ->where('procedures.buyer_id', $org->id),
+                    'notice_lots.main_cpv',
+                    'notice_lots.id',
+                );
 
-        $topCpv = $this->topCpv(
-            NoticeLot::query()
-                ->join('procedures', 'procedures.id', '=', 'notice_lots.procedure_id')
-                ->where('procedures.buyer_id', $org->id),
-            'notice_lots.main_cpv',
-            'notice_lots.id',
+                return [
+                    'top_suppliers' => $this->partyItemsToScalars($topSuppliers),
+                    'top_cpv' => $this->cpvItemsToScalars($topCpv),
+                ];
+            },
+            true,
         );
 
         return new OrganizationBuyerStatsData(
-            topSuppliers: $topSuppliers,
-            topCpv: $topCpv,
+            topSuppliers: $this->partyItemsFromScalars($payload['top_suppliers']),
+            topCpv: $this->cpvItemsFromScalars($payload['top_cpv']),
         );
     }
 
@@ -145,7 +183,7 @@ class OrganizationDetailService
     {
         $org = $data->organization;
 
-        return $org->suppliedLots()
+        $query = $org->suppliedLots()
             ->whereIn('lot_suppliers.notice_record_id', Notice::query()->current()->select('id'))
             ->with([
                 'procedure.buyer:id,name',
@@ -168,31 +206,54 @@ class OrganizationDetailService
                     ->orderByDesc('notice_record_id')
                     ->with(['awardOutcome', 'nonAwardReason', 'notice.noticeType', 'notice.formType']),
             ])
-            ->orderByPivot('id', 'desc')
-            ->paginate($data->perPage, ['*'], 'page', $data->page);
+            ->orderByPivot('id', 'desc');
+
+        return $this->rememberPaginatorIds(
+            $this->versionedCacheKey('org:' . $org->id . ':wonlots:' . $data->perPage . ':' . $data->page),
+            6 * 60 * 60,
+            $data->perPage,
+            $data->page,
+            fn(): array => $this->loadPageIdsAndTotal(
+                $query->getQuery(),
+                $data->perPage,
+                $data->page,
+            ),
+            fn(array $ids) => (clone $query)->whereKey($ids)->get(),
+        );
     }
 
     public function supplierStats(OrganizationDetailData $data): OrganizationSupplierStatsData
     {
         $org = $data->organization;
 
-        $topBuyers = $this->topParties(
-            $this->wins($org)
-                ->join('notice_lots', 'notice_lots.id', '=', 'lot_suppliers.lot_id')
-                ->join('procedures', 'procedures.id', '=', 'notice_lots.procedure_id'),
-            'procedures.buyer_id',
-        );
+        $payload = $this->rememberVersioned(
+            $this->versionedCacheKey('org:' . $org->id . ':supplier-stats'),
+            18 * 60 * 60,
+            function () use ($org): array {
+                $topBuyers = $this->topParties(
+                    $this->wins($org)
+                        ->join('notice_lots', 'notice_lots.id', '=', 'lot_suppliers.lot_id')
+                        ->join('procedures', 'procedures.id', '=', 'notice_lots.procedure_id'),
+                    'procedures.buyer_id',
+                );
+                $topCpv = $this->topCpv(
+                    $this->wins($org)
+                        ->join('notice_lots', 'notice_lots.id', '=', 'lot_suppliers.lot_id'),
+                    'notice_lots.main_cpv',
+                    'lot_suppliers.lot_id',
+                );
 
-        $topCpv = $this->topCpv(
-            $this->wins($org)
-                ->join('notice_lots', 'notice_lots.id', '=', 'lot_suppliers.lot_id'),
-            'notice_lots.main_cpv',
-            'lot_suppliers.lot_id',
+                return [
+                    'top_buyers' => $this->partyItemsToScalars($topBuyers),
+                    'top_cpv' => $this->cpvItemsToScalars($topCpv),
+                ];
+            },
+            true,
         );
 
         return new OrganizationSupplierStatsData(
-            topBuyers: $topBuyers,
-            topCpv: $topCpv,
+            topBuyers: $this->partyItemsFromScalars($payload['top_buyers']),
+            topCpv: $this->cpvItemsFromScalars($payload['top_cpv']),
         );
     }
 
@@ -201,7 +262,7 @@ class OrganizationDetailService
     {
         $org = $data->organization;
 
-        return $this->bids($org)
+        $query = $this->bids($org)
             ->with([
                 'lot:id,title,procedure_id,estimated_value,estimated_currency',
                 'lot.procedure:id,title,buyer_id',
@@ -217,19 +278,28 @@ class OrganizationDetailService
                     ->limit(1),
             ])
             ->withCasts(['won' => 'boolean'])
-            ->latest('lot_tenders.id')
-            ->paginate($data->perPage, ['*'], 'page', $data->page);
+            ->latest('lot_tenders.id');
+
+        return $this->rememberPaginatorIds(
+            $this->versionedCacheKey('org:' . $org->id . ':tenders:' . $data->perPage . ':' . $data->page),
+            6 * 60 * 60,
+            $data->perPage,
+            $data->page,
+            fn(): array => $this->loadPageIdsAndTotal($query, $data->perPage, $data->page),
+            fn(array $ids) => (clone $query)->whereKey($ids)->get(),
+        );
     }
 
     /** @return LengthAwarePaginator<int, SettledContract> */
     public function contracts(OrganizationDetailData $data): LengthAwarePaginator
     {
         $org = $data->organization;
+        $role = trim($data->role);
 
-        return SettledContract::query()
+        $query = SettledContract::query()
             ->current()
             ->when(
-                $data->role === 'buyer',
+                $role === 'buyer',
                 fn(Builder $q) => $q->forBuyer($org->id),
                 fn(Builder $q) => $q->whereHas(
                     'tenders.organizations',
@@ -244,14 +314,47 @@ class OrganizationDetailService
                 'tenders.lot:id,title,lot_reference',
                 'tenders.organizations:id,name,cin',
             ])
-            ->orderByDesc('conclusion_date')
-            ->paginate($data->perPage, ['*'], 'page', $data->page);
+            ->orderByDesc('conclusion_date');
+
+        return $this->rememberPaginatorIds(
+            $this->versionedCacheKeyFor(
+                'org:' . $org->id . ':contracts',
+                [
+                    'role' => $role,
+                    'per_page' => $data->perPage,
+                    'page' => $data->page,
+                ],
+            ),
+            6 * 60 * 60,
+            $data->perPage,
+            $data->page,
+            fn(): array => $this->loadPageIdsAndTotal($query, $data->perPage, $data->page),
+            fn(array $ids) => (clone $query)->whereKey($ids)->get(),
+        );
     }
 
     public function timeline(OrganizationDetailData $data): OrganizationTimelineData
     {
         $org = $data->organization;
 
+        $payload = $this->rememberVersioned(
+            $this->versionedCacheKey('org:' . $org->id . ':timeline'),
+            18 * 60 * 60,
+            fn(): array => $this->timelineToScalars($org),
+            true,
+        );
+
+        return $this->timelineFromScalars($payload);
+    }
+
+    /**
+     * @return array{
+     *     as_buyer: list<array{year: int, procedures_count: int, estimated_value: float, awarded_value: float}>,
+     *     as_supplier: list<array{year: int, won_lots_count: int, won_value: float}>
+     * }
+     */
+    private function timelineToScalars(Organization $org): array
+    {
         $procedureYears = Notice::query()
             ->current()
             ->whereNotNull('published_at')
@@ -281,7 +384,6 @@ class OrganizationDetailService
             ->selectRaw('sum(lot_suppliers.winning_amount) as awarded_value')
             ->groupBy('year')
             ->toBase()
-            ->get()
             ->pluck('awarded_value', 'year');
 
         $asBuyer = $procedureRows->keys()
@@ -313,12 +415,107 @@ class OrganizationDetailService
             ))
             ->values();
 
+        return [
+            'as_buyer' => array_values($asBuyer->map(static fn(OrganizationBuyerTimelineItemData $item): array => [
+                'year' => $item->year,
+                'procedures_count' => $item->proceduresCount,
+                'estimated_value' => $item->estimatedValue,
+                'awarded_value' => $item->awardedValue,
+            ])->all()),
+            'as_supplier' => array_values($asSupplier->map(static fn(OrganizationSupplierTimelineItemData $item): array => [
+                'year' => $item->year,
+                'won_lots_count' => $item->wonLotsCount,
+                'won_value' => $item->wonValue,
+            ])->all()),
+        ];
+    }
+
+    /**
+     * @param Collection<int, OrganizationTopPartyData> $items
+     *
+     * @return list<array{id: int, name: string|null, lots_count: int, total_value: float}>
+     */
+    private function partyItemsToScalars(Collection $items): array
+    {
+        return array_values($items->map(static fn(OrganizationTopPartyData $item): array => [
+            'id' => $item->id,
+            'name' => $item->name,
+            'lots_count' => $item->lotsCount,
+            'total_value' => $item->totalValue,
+        ])->all());
+    }
+
+    /**
+     * @param list<array{id: int, name: string|null, lots_count: int, total_value: float}> $items
+     *
+     * @return Collection<int, OrganizationTopPartyData>
+     */
+    private function partyItemsFromScalars(array $items): Collection
+    {
+        return collect($items)->map(static fn(array $item): OrganizationTopPartyData => new OrganizationTopPartyData(
+            id: (int) $item['id'],
+            name: $item['name'] === null ? null : (string) $item['name'],
+            lotsCount: (int) $item['lots_count'],
+            totalValue: (float) $item['total_value'],
+        ));
+    }
+
+    /**
+     * @param Collection<int, OrganizationTopCpvData> $items
+     *
+     * @return list<array{code: string, lots_count: int}>
+     */
+    private function cpvItemsToScalars(Collection $items): array
+    {
+        return array_values($items->map(static fn(OrganizationTopCpvData $item): array => [
+            'code' => $item->code,
+            'lots_count' => $item->lotsCount,
+        ])->all());
+    }
+
+    /**
+     * @param list<array{code: string, lots_count: int}> $items
+     *
+     * @return Collection<int, OrganizationTopCpvData>
+     */
+    private function cpvItemsFromScalars(array $items): Collection
+    {
+        $codes = array_column($items, 'code');
+        $cpvCodes = CpvCode::query()->whereIn('code', $codes)->get()->keyBy('code');
+
+        return collect($items)->map(static fn(array $item): OrganizationTopCpvData => new OrganizationTopCpvData(
+            code: (string) $item['code'],
+            cpv: $cpvCodes->get($item['code']),
+            lotsCount: (int) $item['lots_count'],
+        ));
+    }
+
+    /**
+     * @param array{
+     *     as_buyer: list<array{year: int, procedures_count: int, estimated_value: float, awarded_value: float}>,
+     *     as_supplier: list<array{year: int, won_lots_count: int, won_value: float}>
+     * } $payload
+     */
+    private function timelineFromScalars(array $payload): OrganizationTimelineData
+    {
         return new OrganizationTimelineData(
-            asBuyer: $asBuyer,
-            asSupplier: $asSupplier,
+            asBuyer: collect($payload['as_buyer'])
+                ->map(static fn(array $item): OrganizationBuyerTimelineItemData => new OrganizationBuyerTimelineItemData(
+                    year: (int) $item['year'],
+                    proceduresCount: (int) $item['procedures_count'],
+                    estimatedValue: (float) $item['estimated_value'],
+                    awardedValue: (float) $item['awarded_value'],
+                )),
+            asSupplier: collect($payload['as_supplier'])
+                ->map(static fn(array $item): OrganizationSupplierTimelineItemData => new OrganizationSupplierTimelineItemData(
+                    year: (int) $item['year'],
+                    wonLotsCount: (int) $item['won_lots_count'],
+                    wonValue: (float) $item['won_value'],
+                )),
         );
     }
 
+    /** @return Builder<LotSupplier> */
     private function wins(Organization $org): Builder
     {
         return LotSupplier::query()
@@ -326,6 +523,7 @@ class OrganizationDetailService
             ->current();
     }
 
+    /** @return Builder<LotTender> */
     private function bids(Organization $org): Builder
     {
         return LotTender::query()
@@ -334,7 +532,7 @@ class OrganizationDetailService
     }
 
     /**
-     * @param Builder $lotSuppliers query on lot_suppliers already joined with notice_lots/procedures as needed
+     * @param Builder<LotSupplier> $lotSuppliers query on lot_suppliers already joined with notice_lots/procedures as needed
      * @param string $partyColumn column holding the organization id to group by
      *
      * @return Collection<int, OrganizationTopPartyData>
@@ -361,24 +559,35 @@ class OrganizationDetailService
             ->values();
     }
 
-    /** @return Collection<int, OrganizationTopCpvData> */
+    /**
+     * @template TModel of NoticeLot|LotSupplier
+     *
+     * @param Builder<TModel> $lots
+     *
+     * @return Collection<int, OrganizationTopCpvData>
+     */
     private function topCpv(Builder $lots, string $cpvColumn, string $lotColumn): Collection
     {
-        $wrappedLot = $lots->getQuery()->getGrammar()->wrap($lotColumn);
+        $countExpression = match ($lotColumn) {
+            'notice_lots.id' => 'count(distinct notice_lots.id) as lots_count',
+            'lot_suppliers.lot_id' => 'count(distinct lot_suppliers.lot_id) as lots_count',
+            default => throw new InvalidArgumentException('Unsupported lot count column.'),
+        };
 
         $counts = $lots
             ->whereNotNull($cpvColumn)
             ->groupBy($cpvColumn)
             ->select($cpvColumn . ' as code')
-            ->selectRaw("count(distinct {$wrappedLot}) as lots_count")
+            ->selectRaw($countExpression)
             ->orderByDesc('lots_count')
             ->orderBy('code')
             ->limit(10)
             ->toBase()
             ->get();
 
+        $codes = $counts->map(static fn(object $row): string => (string) $row->code)->all();
         $names = CpvCode::query()
-            ->whereIn('code', $counts->pluck('code'))
+            ->whereIn('code', $codes)
             ->get()
             ->keyBy('code');
 

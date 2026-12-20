@@ -14,6 +14,7 @@ class SystemLogService
 
     public function getLogDetail(SystemLog $systemLog): SystemLog
     {
+        // Detail graphs are cached at the HTTP/Resource layer, outside this service.
         return $systemLog->load(self::DETAIL_RELATIONS);
     }
 

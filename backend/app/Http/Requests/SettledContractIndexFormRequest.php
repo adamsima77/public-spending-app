@@ -36,7 +36,7 @@ class SettledContractIndexFormRequest extends FormRequest
             'only_current' => ['nullable', 'boolean'],
             'sort' => ['nullable', Rule::in(['id', 'conclusion_date', 'created_at', 'title', 'contract_number'])],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'per_page' => ['nullable', 'integer', 'in:5,10,25,50,100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
@@ -47,7 +47,7 @@ class SettledContractIndexFormRequest extends FormRequest
 
         return new SettledContractFilters(
             pagination: new PaginationData(
-                perPage: (int) ($data['per_page'] ?? 15),
+                perPage: (int) ($data['per_page'] ?? 25),
                 page: (int) ($data['page'] ?? 1),
             ),
             search: $data['search'] ?? null,

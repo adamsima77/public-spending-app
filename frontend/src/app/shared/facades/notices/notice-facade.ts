@@ -1,4 +1,4 @@
-import { computed, effect, inject, Service, Signal, linkedSignal } from '@angular/core';
+import { computed, effect, inject, Service, Signal, linkedSignal, Injector } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed, toSignal, rxResource } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup } from '@angular/forms';
@@ -26,15 +26,13 @@ export class NoticeFacade {
   private readonly filterService = inject(FilterService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly kpisResource = rxResource({
-    stream: () => this.getKpis(),
-  });
+  private readonly injector = inject(Injector);
 
-  private readonly kpisState = {
-    kpis: computed(() => (this.kpisResource.hasValue() ? this.kpisResource.value() : undefined)),
-    loading: this.kpisResource.isLoading,
-    error: computed(() => this.kpisResource.error() !== undefined),
-    reload: () => this.kpisResource.reload(),
+  private kpisState?: {
+    kpis: Signal<NoticeKpiResource | undefined>;
+    loading: Signal<boolean>;
+    error: Signal<boolean>;
+    reload: () => boolean;
   };
 
   public getInitialFilterValues(): NoticeFilterForm {
@@ -159,8 +157,21 @@ export class NoticeFacade {
     return response$.pipe(map(({ data }) => data));
   }
 
-  public connectKpis(): typeof this.kpisState {
+  public connectKpis(): NonNullable<typeof this.kpisState> {
+    this.kpisState ??= this.createKpisState();
+
     return this.kpisState;
+  }
+
+  private createKpisState(): NonNullable<typeof this.kpisState> {
+    const resource = rxResource({ stream: () => this.getKpis(), injector: this.injector });
+
+    return {
+      kpis: computed(() => (resource.hasValue() ? resource.value() : undefined)),
+      loading: resource.isLoading,
+      error: computed(() => resource.error() !== undefined),
+      reload: () => resource.reload(),
+    };
   }
 
   public getAllNotices(params: NoticeQueryParams): Observable<Paginated<Notice>> {

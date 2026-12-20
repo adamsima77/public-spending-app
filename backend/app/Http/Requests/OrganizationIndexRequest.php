@@ -36,7 +36,7 @@ class OrganizationIndexRequest extends FormRequest
             'sort' => ['nullable', 'string', 'in:name,cin,town,country,company_size,created_at'],
             'direction' => ['nullable', 'string', 'in:asc,desc'],
 
-            'per_page' => ['nullable', 'integer', 'between:1,100'],
+            'per_page' => ['nullable', 'integer', 'in:5,10,25,50,100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }

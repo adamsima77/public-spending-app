@@ -1,0 +1,12 @@
+<section class="hero">
+  <div class="hero__inner">
+    <span class="hero__rule" aria-hidden="true"></span>
+    <h1 class="hero__title">{{ title() }}</h1>
+    @if (subtitle(); as text) {
+      <p class="hero__subtitle">{{ text }}</p>
+    }
+    <div class="hero__content">
+      <ng-content />
+    </div>
+  </div>
+</section>

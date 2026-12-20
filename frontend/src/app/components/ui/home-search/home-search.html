@@ -1,0 +1,27 @@
+<form class="search" (submit)="search($event)">
+  <mat-form-field class="search__field" appearance="fill" subscriptSizing="dynamic">
+    <mat-label>Názov organizácie alebo IČO</mat-label>
+    <input matInput [formControl]="control" [matAutocomplete]="auto" />
+    <mat-autocomplete
+      #auto="matAutocomplete"
+      [displayWith]="displayWith"
+      (optionSelected)="onSelected($event)"
+    >
+      @if (suggestions.searched()) {
+        @if (suggestions.loading()) {
+          <mat-option disabled>Hľadám…</mat-option>
+        } @else if (suggestions.error()) {
+          <mat-option disabled>Návrhy sa nepodarilo načítať.</mat-option>
+        } @else {
+          @for (org of suggestions.options(); track org.id) {
+            <mat-option [value]="org">{{ org.name }}</mat-option>
+          } @empty {
+            <mat-option disabled>Nenašli sa žiadne organizácie.</mat-option>
+          }
+        }
+      }
+    </mat-autocomplete>
+  </mat-form-field>
+
+  <button mat-flat-button class="search__button" type="submit">Hľadať</button>
+</form>

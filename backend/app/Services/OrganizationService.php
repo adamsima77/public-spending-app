@@ -9,16 +9,23 @@ use App\DTOs\OrganizationKpisData;
 use App\Models\LotSupplier;
 use App\Models\Organization;
 use App\Models\Procedure;
+use App\Services\Cache\RemembersByVersion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use UnhandledMatchError;
 
 class OrganizationService
 {
+    use RemembersByVersion;
+
     /** @return LengthAwarePaginator<int, Organization> */
     public function getAllOrganizations(OrganizationFilters $filters): LengthAwarePaginator
     {
         $query = Organization::query()->with(['nutCode', 'companySize']);
+        $companySizes = $this->normalizeFilterStrings($filters->companySizes);
+        $countries = $this->normalizeFilterStrings($filters->countries);
+        $roles = $this->normalizeFilterStrings($filters->roles);
 
         if ($filters->search !== null) {
             $query->where(function (Builder $query) use ($filters): void {
@@ -28,24 +35,24 @@ class OrganizationService
             });
         }
 
-        $hasCompanySizeFilter = $filters->companySizes !== null && $filters->companySizes !== [];
+        $hasCompanySizeFilter = $companySizes !== null && $companySizes !== [];
         $includesOrganizationsWithoutCompanySize = $filters->withoutCompanySize === true;
 
         if ($hasCompanySizeFilter || $includesOrganizationsWithoutCompanySize) {
-            $query->where(function (Builder $q) use ($filters): void {
-                if ($filters->companySizes !== null && $filters->companySizes !== []) {
-                    $companySizes = $filters->companySizes;
+            $query->where(function (Builder $q) use ($filters, $companySizes): void {
+                if ($companySizes !== null && $companySizes !== []) {
+                    $filteredCompanySizes = $companySizes;
 
-                    if (in_array('sme', $companySizes, true)) {
-                        $companySizes = array_values(array_unique([
-                            ...$companySizes,
+                    if (in_array('sme', $filteredCompanySizes, true)) {
+                        $filteredCompanySizes = array_values(array_unique([
+                            ...$filteredCompanySizes,
                             'micro',
                             'small',
                             'medium',
                         ]));
                     }
 
-                    $q->whereIn('company_size', $companySizes);
+                    $q->whereIn('company_size', $filteredCompanySizes);
                 }
 
                 if ($filters->withoutCompanySize === true) {
@@ -54,11 +61,11 @@ class OrganizationService
             });
         }
 
-        if ($filters->countries !== null && $filters->countries !== []) {
-            $query->whereIn('country', $filters->countries);
+        if ($countries !== null && $countries !== []) {
+            $query->whereIn('country', $countries);
         }
 
-        if ($filters->roles !== null && $filters->roles !== []) {
+        if ($roles !== null && $roles !== []) {
             $buyerIds = Procedure::query()
                 ->select('buyer_id')
                 ->whereNotNull('buyer_id');
@@ -67,12 +74,12 @@ class OrganizationService
                 ->select('organization_id');
 
             $query->where(function (Builder $q) use (
-                $filters,
+                $roles,
                 $buyerIds,
                 $supplierIds,
                 $tenderOrganizationIds,
             ): void {
-                foreach ($filters->roles as $role) {
+                foreach ($roles as $role) {
                     $roleQuery = match ($role) {
                         'buyer' => fn(Builder $roleQuery) => $roleQuery->whereIn('id', $buyerIds),
                         'supplier' => fn(Builder $roleQuery) => $roleQuery->whereIn('id', $supplierIds),
@@ -81,6 +88,7 @@ class OrganizationService
                             ->whereNotIn('id', $buyerIds)
                             ->whereNotIn('id', $supplierIds)
                             ->whereNotIn('id', $tenderOrganizationIds),
+                        default => throw new UnhandledMatchError(),
                     };
 
                     $q->orWhere($roleQuery);
@@ -88,42 +96,82 @@ class OrganizationService
             });
         }
 
-        $sort = $filters->sort;
+        $allowedSorts = ['name', 'country', 'company_size', 'id'];
+        $sort = in_array($filters->sort, $allowedSorts, true) ? $filters->sort : 'name';
         $direction = $filters->direction === 'desc' ? 'desc' : 'asc';
 
-        return $query
-            ->orderBy($sort, $direction)
-            ->orderBy('id')
-            ->paginate(
+        $query->orderBy($sort, $direction)->orderBy('id');
+
+        if ($filters->search !== null) {
+            return $query->paginate(
                 $filters->pagination->perPage,
                 ['*'],
                 'page',
                 $filters->pagination->page,
             );
+        }
+
+        $key = $this->versionedCacheKeyFor('organization:list', [
+            'company_sizes' => $companySizes,
+            'without_company_size' => $filters->withoutCompanySize,
+            'countries' => $countries,
+            'roles' => $roles,
+            'sort' => $sort,
+            'direction' => $direction,
+            'page' => $filters->pagination->page,
+            'per_page' => $filters->pagination->perPage,
+        ]);
+
+        return $this->rememberPaginatorIds(
+            $key,
+            3 * 60 * 60,
+            $filters->pagination->perPage,
+            $filters->pagination->page,
+            fn(): array => $this->loadPageIdsAndTotal(
+                $query,
+                $filters->pagination->perPage,
+                $filters->pagination->page,
+            ),
+            fn(array $ids) => (clone $query)->whereKey($ids)->get(),
+        );
     }
 
     public function getOrganizationKpis(): OrganizationKpisData
     {
-        $buyerIds = Procedure::query()
-            ->select('buyer_id')
-            ->whereNotNull('buyer_id');
+        $payload = $this->rememberVersioned(
+            $this->versionedCacheKey('organization:kpi'),
+            26 * 60 * 60,
+            function (): array {
+                $buyerIds = Procedure::query()
+                    ->select('buyer_id')
+                    ->whereNotNull('buyer_id');
+                $supplierIds = LotSupplier::query()->select('organization_id');
+                $suppliers = Organization::whereIn('id', $supplierIds)->count();
+                $smeSuppliers = Organization::whereIn('id', $supplierIds)
+                    ->whereIn('company_size', ['micro', 'small', 'medium', 'sme'])
+                    ->count();
 
-        $supplierIds = LotSupplier::query()->select('organization_id');
-
-        $suppliers = Organization::whereIn('id', $supplierIds)->count();
-
-        $smeSuppliers = Organization::whereIn('id', $supplierIds)
-            ->whereIn('company_size', ['micro', 'small', 'medium', 'sme']) // skontroluj reálne hodnoty
-            ->count();
+                return [
+                    'totalOrganizations' => Organization::count(),
+                    'buyers' => Organization::whereIn('id', $buyerIds)->count(),
+                    'suppliers' => $suppliers,
+                    'countries' => Organization::whereNotNull('country')->distinct()->count('country'),
+                    'smeSuppliersPct' => $suppliers > 0
+                        ? round($smeSuppliers / $suppliers * 100, 1)
+                        : null,
+                ];
+            },
+            true,
+        );
 
         return new OrganizationKpisData(
-            totalOrganizations: Organization::count(),
-            buyers: Organization::whereIn('id', $buyerIds)->count(),
-            suppliers: $suppliers,
-            countries: Organization::whereNotNull('country')->distinct()->count('country'),
-            smeSuppliersPct: $suppliers > 0
-                ? round($smeSuppliers / $suppliers * 100, 1)
-                : null,
+            totalOrganizations: (int) $payload['totalOrganizations'],
+            buyers: (int) $payload['buyers'],
+            suppliers: (int) $payload['suppliers'],
+            countries: (int) $payload['countries'],
+            smeSuppliersPct: $payload['smeSuppliersPct'] === null
+                ? null
+                : (float) $payload['smeSuppliersPct'],
         );
     }
 }

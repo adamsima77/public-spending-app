@@ -24,7 +24,7 @@ class ProcedureIndexRequest extends FormRequest
             'buyer_id' => ['nullable', 'integer', 'exists:organizations,id'],
             'main_cpv' => ['nullable', 'string', 'exists:cpv_codes,code'],
             'nuts_code' => ['nullable', 'string', 'exists:nut_codes,code'],
-            'per_page' => ['nullable', 'integer', 'between:1,100'],
+            'per_page' => ['nullable', 'integer', 'in:5,10,25,50,100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
@@ -35,7 +35,7 @@ class ProcedureIndexRequest extends FormRequest
 
         return new ProcedureFilters(
             pagination: new PaginationData(
-                perPage: (int) ($data['per_page'] ?? 15),
+                perPage: (int) ($data['per_page'] ?? 25),
                 page: (int) ($data['page'] ?? 1),
             ),
             procedureType: $data['procedure_type'] ?? null,

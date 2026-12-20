@@ -16,7 +16,7 @@ class OrganizationDetailRequest extends FormRequest
     {
         return [
             'page' => ['sometimes', 'integer', 'min:1'],
-            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'per_page' => ['sometimes', 'integer', 'in:5,10,25,50,100'],
             'role' => ['sometimes', Rule::in(['buyer', 'supplier'])],
         ];
     }

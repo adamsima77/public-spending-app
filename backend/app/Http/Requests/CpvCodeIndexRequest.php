@@ -22,7 +22,7 @@ class CpvCodeIndexRequest extends FormRequest
             'search' => ['nullable', 'string', 'max:255'],
             'level' => ['nullable', 'integer', 'min:1'],
             'parent_code' => ['nullable', 'string', 'exists:cpv_codes,code'],
-            'per_page' => ['nullable', 'integer', 'between:1,100'],
+            'per_page' => ['nullable', 'integer', 'in:5,10,25,50,100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }

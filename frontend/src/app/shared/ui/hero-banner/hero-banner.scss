@@ -1,0 +1,95 @@
+@use '/styles/breakpoints' as bp;
+
+.hero {
+  background: var(--color-primary-dark);
+  border-bottom: var(--border-on-dark);
+  color: var(--color-text-on-dark);
+  isolation: isolate;
+  padding: var(--spacing-8) var(--spacing-4);
+  position: relative;
+
+  @media (min-width: bp.$mobile) {
+    padding: var(--spacing-12) var(--spacing-6);
+  }
+
+  @media (min-width: bp.$tablet) {
+    padding: var(--spacing-16) var(--spacing-6);
+  }
+
+  // jemná mriežka, vpravo mizne
+  &::before {
+    --line: color-mix(in srgb, var(--color-text-on-dark) 9%, transparent);
+
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: var(--spacing-8) var(--spacing-8);
+    content: '';
+    inset: 0;
+    mask-image: linear-gradient(100deg, transparent 15%, #000 100%);
+    pointer-events: none;
+    position: absolute;
+    z-index: var(--z-behind);
+
+    @media (min-width: bp.$tablet) {
+      background-size: var(--spacing-12) var(--spacing-12);
+    }
+  }
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    margin: 0 auto;
+    max-width: 1200px;
+    position: relative;
+    z-index: var(--z-basic);
+
+    @media (min-width: bp.$tablet) {
+      gap: var(--spacing-6);
+    }
+  }
+
+  &__rule {
+    background: var(--color-secondary);
+    height: var(--spacing-1);
+    width: var(--spacing-8);
+
+    @media (min-width: bp.$tablet) {
+      width: var(--spacing-12);
+    }
+  }
+
+  &__title {
+    color: var(--color-text-on-primary);
+    font-family: var(--font-heading);
+    font-size: var(--h1-size);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+
+    @media (min-width: bp.$tablet) {
+      max-width: 20ch;
+    }
+  }
+
+  &__subtitle {
+    font-size: var(--font-size-base);
+    line-height: 1.6;
+    margin: 0;
+    max-width: 58ch;
+
+    @media (min-width: bp.$tablet) {
+      font-size: var(--font-size-lg);
+    }
+  }
+
+  &__content {
+    &:empty {
+      display: none;
+    }
+  }
+}

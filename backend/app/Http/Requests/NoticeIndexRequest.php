@@ -30,7 +30,7 @@ class NoticeIndexRequest extends FormRequest
             'published_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:published_from'],
             'sort' => ['nullable', 'string', 'in:title,notice_id,notice_type,published_at,issue_date,created_at'],
             'direction' => ['nullable', 'string', 'in:asc,desc'],
-            'per_page' => ['nullable', 'integer', 'between:1,100'],
+            'per_page' => ['nullable', 'integer', 'in:5,10,25,50,100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
@@ -41,7 +41,7 @@ class NoticeIndexRequest extends FormRequest
 
         return new NoticeFilters(
             pagination: new PaginationData(
-                perPage: (int) ($data['per_page'] ?? 15),
+                perPage: (int) ($data['per_page'] ?? 25),
                 page: (int) ($data['page'] ?? 1),
             ),
             search: $data['search'] ?? null,
@@ -68,6 +68,16 @@ class NoticeIndexRequest extends FormRequest
             if (is_array($value)) {
                 $this->merge([$key => $value]);
             }
+        }
+
+        if ($this->has('is_latest')) {
+            $this->merge([
+                'is_latest' => filter_var(
+                    $this->input('is_latest'),
+                    FILTER_VALIDATE_BOOLEAN,
+                    FILTER_NULL_ON_FAILURE,
+                ),
+            ]);
         }
     }
 }

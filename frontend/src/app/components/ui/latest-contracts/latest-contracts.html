@@ -1,0 +1,45 @@
+<app-section-card title="Posledné zmluvy" link="/zmluvy">
+  @if (contracts.isLoading()) {
+    <ul class="list list--plain" aria-hidden="true">
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <li class="list__item">
+          <span class="list__main">
+            <span class="skeleton skeleton--title"></span>
+            <span class="skeleton skeleton--sub"></span>
+          </span>
+          <span class="skeleton skeleton--value"></span>
+        </li>
+      }
+    </ul>
+  } @else if (contracts.error()) {
+    <p class="state state--error">Zmluvy sa nepodarilo načítať.</p>
+  } @else {
+    <ul class="list list--plain">
+      @for (contract of contracts.value()?.data; track contract.id) {
+        <li class="list__item">
+          <div class="list__main">
+            <a class="list__link" [routerLink]="['/zmluvy', contract.id]">
+              {{ contract.title ?? 'Bez názvu' }}
+            </a>
+            @if (contract.contract_number) {
+              <span class="list__ref">č. {{ contract.contract_number }}</span>
+            }
+          </div>
+
+          @if (contract.contract_value) {
+            <span class="list__value">
+              {{
+                contract.contract_value
+                  | currency: contract.contract_currency ?? 'EUR' : 'symbol' : '1.0-0'
+              }}
+            </span>
+          } @else {
+            <span class="list__arrow" aria-hidden="true">→</span>
+          }
+        </li>
+      } @empty {
+        <li class="state">Zatiaľ žiadne zmluvy.</li>
+      }
+    </ul>
+  }
+</app-section-card>
