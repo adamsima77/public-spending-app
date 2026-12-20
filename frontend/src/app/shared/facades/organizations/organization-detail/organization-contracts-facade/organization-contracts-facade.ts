@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { OrganizationDetailService } from '@generated';
 import { OrganizationDetailStore } from '@shared/facades/organizations/organization-detail/organization-detail-store';
 import type { NoticeLotResource, OrganizationResource, SettledContractResource } from '@generated';
+import { PageSize } from '@shared/config/tables/models/paginated.model';
 
 interface ContractView {
   suppliers: OrganizationResource[];
@@ -16,7 +17,7 @@ export class OrganizationContractsFacade {
   private readonly api = inject(OrganizationDetailService);
   private readonly store = inject(OrganizationDetailStore);
 
-  readonly perPageContracts = signal(25);
+  readonly perPageContracts = signal<PageSize>(25);
   readonly contractsRole = signal<ContractsRole>('buyer');
   readonly pageContracts = linkedSignal({
     source: () => ({

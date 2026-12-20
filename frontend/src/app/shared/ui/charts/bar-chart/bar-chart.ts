@@ -1,17 +1,27 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { BaseChartDirective } from 'ng2-charts';
+import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import type { ChartData, ChartOptions } from 'chart.js';
 import type { BarChartConfig } from './bar-chart-config';
-import { chartColor, formatCompactEur, tokenPx } from '@shared/ui/charts/chart-theme';
+import {
+  applyChartTheme,
+  chartColor,
+  formatCompactEur,
+  tokenPx,
+} from '@shared/ui/charts/chart-theme';
 
 @Component({
   selector: 'app-bar-chart',
   imports: [BaseChartDirective],
+  providers: [provideCharts(withDefaultRegisterables())],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bar-chart.html',
   styleUrl: './bar-chart.scss',
 })
 export class BarChart<T> {
+  constructor() {
+    applyChartTheme();
+  }
+
   readonly data = input.required<readonly T[]>();
   readonly config = input.required<BarChartConfig<T>>();
   readonly width = input('100%');

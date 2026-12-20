@@ -1,3 +1,4 @@
+import { FormControl } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FilterSelect } from './filter-select';
 
@@ -10,8 +11,12 @@ describe('FilterSelect', () => {
       imports: [FilterSelect],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(FilterSelect);
+    fixture = TestBed.createComponent(FilterSelect<string>);
+    fixture.componentRef.setInput('label', 'Filter');
+    fixture.componentRef.setInput('options', []);
+    fixture.componentRef.setInput('control', new FormControl<string[]>([], { nonNullable: true }));
     component = fixture.componentInstance;
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 

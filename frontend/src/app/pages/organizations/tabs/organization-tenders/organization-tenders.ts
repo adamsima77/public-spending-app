@@ -15,6 +15,7 @@ import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { MetaItem } from '@shared/ui/data-display/meta-item/meta-item';
 import { RouterLink } from '@angular/router';
+import { toPageSize } from '@shared/config/tables/models/paginated.model';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,7 +47,7 @@ export class OrganizationTenders {
 
   onPaginatorPageChange(event: PageEvent): void {
     if (event.pageSize !== this.facade.perPageTenders()) {
-      this.facade.perPageTenders.set(event.pageSize);
+      this.facade.perPageTenders.set(toPageSize(event.pageSize, this.facade.perPageTenders()));
     } else {
       this.facade.pageTenders.set(event.pageIndex + 1);
     }

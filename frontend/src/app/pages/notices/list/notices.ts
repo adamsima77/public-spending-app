@@ -16,7 +16,7 @@ import { NoticeFacade } from '@shared/facades/notices/notice-facade';
 import { NOTICE_PAGE_CONFIG } from '@shared/config/page-headers/notice-header.config';
 import { NoticeFilters } from '@components/ui/notice-filters/notice-filters';
 import { NOTICE_COLUMNS } from '@shared/config/tables/notice-table.config';
-import { PageParams } from '@shared/config/tables/models/paginated.model';
+import { PageParams, PageSize, toPageSize } from '@shared/config/tables/models/paginated.model';
 import { paginatedSizes } from '@shared/config/tables/paginated-sizes.config';
 import { Notice, NoticeSort } from '@shared/models/notices.model';
 import { PageCardShell } from '@shared/ui/wrappers/page-card-shell/page-card-shell';
@@ -33,7 +33,7 @@ export class Notices {
   private readonly router = inject(Router);
 
   readonly page = input(1, { transform: (v: unknown): number => numberAttribute(v, 1) });
-  readonly per_page = input(25, { transform: (v: unknown): number => numberAttribute(v, 25) });
+  readonly per_page = input<PageSize, unknown>(25, { transform: toPageSize });
   readonly sort = input<NoticeSort>();
   readonly direction = input<'asc' | 'desc' | null>(null);
 

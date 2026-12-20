@@ -9,6 +9,7 @@ import {
   OrganizationDetailService,
 } from '@generated';
 import { OrganizationDetailStore } from '@shared/facades/organizations/organization-detail/organization-detail-store';
+import { PageSize, toPageSize } from '@shared/config/tables/models/paginated.model';
 
 export interface NoticeGroup {
   isCurrent: boolean;
@@ -31,7 +32,7 @@ export class OrganizationWonLotsFacade {
   private readonly api = inject(OrganizationDetailService);
   private readonly store = inject(OrganizationDetailStore);
 
-  readonly perPageWonLots = signal(25);
+  readonly perPageWonLots = signal<PageSize>(25);
   readonly pageWonLots = linkedSignal({
     source: () => ({ id: this.store.organizationId(), perPage: this.perPageWonLots() }),
     computation: () => 1,
@@ -60,7 +61,7 @@ export class OrganizationWonLotsFacade {
 
   onPageChange(event: PageEvent): void {
     if (event.pageSize !== this.perPageWonLots()) {
-      this.perPageWonLots.set(event.pageSize);
+      this.perPageWonLots.set(toPageSize(event.pageSize, this.perPageWonLots()));
 
       return;
     }

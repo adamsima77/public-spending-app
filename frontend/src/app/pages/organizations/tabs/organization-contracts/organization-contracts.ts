@@ -18,6 +18,7 @@ import { MetaItem } from '@shared/ui/data-display/meta-item/meta-item';
 import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { RouterLink } from '@angular/router';
+import { toPageSize } from '@shared/config/tables/models/paginated.model';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,7 +53,7 @@ export class OrganizationContracts {
 
   onPaginatorPageChange(event: PageEvent): void {
     if (event.pageSize !== this.facade.perPageContracts()) {
-      this.facade.perPageContracts.set(event.pageSize);
+      this.facade.perPageContracts.set(toPageSize(event.pageSize, this.facade.perPageContracts()));
     } else {
       this.facade.pageContracts.set(event.pageIndex + 1);
     }

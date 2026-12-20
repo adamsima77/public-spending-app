@@ -99,8 +99,14 @@
                                 "integer",
                                 "null"
                             ],
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100",
+                                null
+                            ]
                         }
                     },
                     {
@@ -351,8 +357,14 @@
                                 "integer",
                                 "null"
                             ],
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100",
+                                null
+                            ]
                         }
                     },
                     {
@@ -664,8 +676,14 @@
                                 "integer",
                                 "null"
                             ],
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100",
+                                null
+                            ]
                         }
                     },
                     {
@@ -1549,8 +1567,14 @@
                                 "integer",
                                 "null"
                             ],
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100",
+                                null
+                            ]
                         }
                     },
                     {
@@ -1880,8 +1904,14 @@
                                 "integer",
                                 "null"
                             ],
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100",
+                                null
+                            ]
                         }
                     },
                     {
@@ -2443,8 +2473,14 @@
                                 "integer",
                                 "null"
                             ],
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100",
+                                null
+                            ]
                         }
                     },
                     {
@@ -2759,8 +2795,13 @@
                         "in": "query",
                         "schema": {
                             "type": "integer",
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100"
+                            ]
                         }
                     },
                     {
@@ -2786,22 +2827,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "allOf": [
-                                                    {
-                                                        "$ref": "#/components/schemas/ProcedureResource"
-                                                    },
-                                                    {
-                                                        "type": "object",
-                                                        "required": [
-                                                            "procedure_type_definition",
-                                                            "contract_nature",
-                                                            "cpv_code",
-                                                            "nut_code",
-                                                            "notices",
-                                                            "notice_lots"
-                                                        ]
-                                                    }
-                                                ]
+                                                "$ref": "#/components/schemas/ProcedureResource"
                                             }
                                         },
                                         "links": {
@@ -3010,8 +3036,13 @@
                         "in": "query",
                         "schema": {
                             "type": "integer",
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100"
+                            ]
                         }
                     },
                     {
@@ -3037,23 +3068,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "allOf": [
-                                                    {
-                                                        "$ref": "#/components/schemas/NoticeLotResource"
-                                                    },
-                                                    {
-                                                        "type": "object",
-                                                        "required": [
-                                                            "procedure",
-                                                            "cpv_code",
-                                                            "nut_code",
-                                                            "duration_unit_definition",
-                                                            "award_criterion_type",
-                                                            "lot_results",
-                                                            "tenders"
-                                                        ]
-                                                    }
-                                                ]
+                                                "$ref": "#/components/schemas/NoticeLotResource"
                                             }
                                         },
                                         "links": {
@@ -3262,8 +3277,13 @@
                         "in": "query",
                         "schema": {
                             "type": "integer",
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100"
+                            ]
                         }
                     },
                     {
@@ -3289,17 +3309,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "allOf": [
-                                                    {
-                                                        "$ref": "#/components/schemas/LotTenderResource"
-                                                    },
-                                                    {
-                                                        "type": "object",
-                                                        "required": [
-                                                            "lot"
-                                                        ]
-                                                    }
-                                                ]
+                                                "$ref": "#/components/schemas/LotTenderResource"
                                             }
                                         },
                                         "links": {
@@ -3466,8 +3476,13 @@
                         "in": "query",
                         "schema": {
                             "type": "integer",
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100"
+                            ]
                         }
                     },
                     {
@@ -3493,18 +3508,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "allOf": [
-                                                    {
-                                                        "$ref": "#/components/schemas/SettledContractResource"
-                                                    },
-                                                    {
-                                                        "type": "object",
-                                                        "required": [
-                                                            "notice",
-                                                            "tenders"
-                                                        ]
-                                                    }
-                                                ]
+                                                "$ref": "#/components/schemas/SettledContractResource"
                                             }
                                         },
                                         "links": {
@@ -3752,8 +3756,14 @@
                                 "integer",
                                 "null"
                             ],
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100",
+                                null
+                            ]
                         }
                     },
                     {
@@ -4173,8 +4183,14 @@
                                 "integer",
                                 "null"
                             ],
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100",
+                                null
+                            ]
                         }
                     },
                     {
@@ -4479,8 +4495,14 @@
                                 "integer",
                                 "null"
                             ],
-                            "minimum": 1,
-                            "maximum": 100
+                            "enum": [
+                                "5",
+                                "10",
+                                "25",
+                                "50",
+                                "100",
+                                null
+                            ]
                         }
                     },
                     {

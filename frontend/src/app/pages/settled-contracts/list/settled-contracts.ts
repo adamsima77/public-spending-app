@@ -14,7 +14,7 @@ import { SettledContractFacade } from '@shared/facades/settled-contracts/list/se
 import { SETTLED_CONTRACTS_PAGE_CONFIG } from '@shared/config/page-headers/settled-contract-header.config';
 import { DataTable } from '@shared/ui/data-display/data-table/data-table';
 import { settledContractColumns } from '@shared/config/tables/settled-contract-table.config';
-import { PageParams } from '@shared/config/tables/models/paginated.model';
+import { PageParams, PageSize, toPageSize } from '@shared/config/tables/models/paginated.model';
 import { paginatedSizes } from '@shared/config/tables/paginated-sizes.config';
 import { SettledContract, SettledContractSort } from '@shared/models/settled-contracts.model';
 import { SettledContractFilters } from '@components/ui/settled-contract-filters/settled-contract-filters';
@@ -32,7 +32,7 @@ export class SettledContracts {
   private readonly router = inject(Router);
 
   readonly page = input(1, { transform: (v: unknown): number => numberAttribute(v, 1) });
-  readonly per_page = input(25, { transform: (v: unknown): number => numberAttribute(v, 25) });
+  readonly per_page = input<PageSize, unknown>(25, { transform: toPageSize });
   readonly sort = input<SettledContractSort>();
   readonly direction = input<'asc' | 'desc' | null>(null);
 

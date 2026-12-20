@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { PageEvent } from '@angular/material/paginator';
 import { OrganizationDetailService } from '@generated';
 import { OrganizationDetailStore } from '@shared/facades/organizations/organization-detail/organization-detail-store';
+import { PageSize, toPageSize } from '@shared/config/tables/models/paginated.model';
 import { Observable } from 'rxjs';
 
 type ProceduresPage =
@@ -30,7 +31,7 @@ export class OrganizationProceduresFacade {
     });
   }
 
-  readonly perPageProcedures = signal(25);
+  readonly perPageProcedures = signal<PageSize>(25);
   readonly pageProcedures = linkedSignal({
     source: () => ({ id: this.store.organizationId(), perPage: this.perPageProcedures() }),
     computation: () => 1,
@@ -71,7 +72,7 @@ export class OrganizationProceduresFacade {
 
   readonly onPageChange = (event: PageEvent): void => {
     if (event.pageSize !== this.perPageProcedures()) {
-      this.perPageProcedures.set(event.pageSize);
+      this.perPageProcedures.set(toPageSize(event.pageSize, this.perPageProcedures()));
 
       return;
     }
