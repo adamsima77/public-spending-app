@@ -1,0 +1,20 @@
+@if (colors()) {
+  <div class="charts">
+    <div
+      echarts
+      class="map"
+      [options]="mapOptions()"
+      [autoResize]="true"
+      (chartClick)="onClick($event)"
+    ></div>
+    @if (showBars()) {
+      <div
+        echarts
+        class="bars"
+        [options]="barOptions()"
+        [autoResize]="true"
+        (chartClick)="onClick($event)"
+      ></div>
+    }
+  </div>
+}

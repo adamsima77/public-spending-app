@@ -9,6 +9,7 @@
   border-top: var(--border-strong);
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-width: 0;
   overflow: hidden;
 
@@ -69,6 +70,8 @@
   }
 
   &__body {
-    flex: 1;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
   }
 }

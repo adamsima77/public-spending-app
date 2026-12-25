@@ -26,8 +26,10 @@
     "@angular/ssr": "^22.2.5",
     "@lucide/angular": "^1.67.0",
     "chart.js": "^4.6.1",
+    "echarts": "^6.1.0",
     "express": "^5.1.0",
     "ng2-charts": "^11.0.0",
+    "ngx-echarts": "^22.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -38,6 +40,7 @@
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/express": "^5.0.1",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^22.12.0",
     "angular-eslint": "^22.6.0",
     "eslint": "^10.13.0",

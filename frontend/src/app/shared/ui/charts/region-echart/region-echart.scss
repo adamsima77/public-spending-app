@@ -1,0 +1,27 @@
+:host {
+  container-type: inline-size;
+  display: block;
+}
+
+.charts {
+  display: grid;
+  gap: var(--spacing-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.map {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+
+.bars {
+  height: 320px;
+  width: 100%;
+}
+
+@container (min-width: 800px) {
+  .charts {
+    align-items: center;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

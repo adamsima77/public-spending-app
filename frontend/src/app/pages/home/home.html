@@ -2,7 +2,15 @@
   <app-home-search />
 </app-hero-banner>
 
-<div class="home__grid">
-  <app-latest-notices />
-  <app-latest-contracts />
-</div>
+<mat-card class="home__section-card mat-mdc-card--subtle" appearance="outlined">
+  <mat-card-content>
+    <app-home-analytics />
+
+    <mat-divider class="home__divider" />
+
+    <div class="home__grid">
+      <app-latest-notices />
+      <app-latest-contracts />
+    </div>
+  </mat-card-content>
+</mat-card>

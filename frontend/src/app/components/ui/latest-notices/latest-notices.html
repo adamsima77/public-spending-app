@@ -1,36 +1,29 @@
 <app-section-card title="Posledné oznámenia" link="/oznamenia">
   @if (notices.isLoading()) {
-    <ul class="list" aria-hidden="true">
+    <ul class="list list--plain" aria-hidden="true">
       @for (i of [1, 2, 3, 4, 5]; track i) {
         <li class="list__item">
-          <span class="skeleton skeleton--date"></span>
           <span class="list__main">
             <span class="skeleton skeleton--title"></span>
             <span class="skeleton skeleton--sub"></span>
           </span>
+          <span class="skeleton skeleton--value"></span>
         </li>
       }
     </ul>
   } @else if (notices.error()) {
     <p class="state state--error">Oznámenia sa nepodarilo načítať.</p>
   } @else {
-    <ul class="list">
+    <ul class="list list--plain">
       @for (notice of notices.value()?.data; track notice.id) {
         <li class="list__item">
-          <time class="list__date" [attr.datetime]="notice.published_at">
-            @if (notice.published_at) {
-              <span class="list__day">{{ notice.published_at | date: 'dd' }}</span>
-              <span class="list__month">{{ notice.published_at | date: 'MMM yyyy' }}</span>
-            } @else {
-              <span class="list__day">–</span>
-            }
-          </time>
-
           <div class="list__main">
             <a class="list__link" [routerLink]="['/oznamenia', notice.id]">
               {{ notice.title ?? 'Bez názvu' }}
             </a>
-            <span class="list__ref">{{ notice.notice_id }}</span>
+            @if (notice.notice_id) {
+              <span class="list__ref">{{ notice.notice_id }}</span>
+            }
           </div>
 
           <span class="list__arrow" aria-hidden="true">→</span>

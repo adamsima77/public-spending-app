@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AnalyticController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\CpvCodeController;
 use App\Http\Controllers\DownloadedFileController;
@@ -67,6 +68,10 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::get('tenders', 'tenders');
             Route::get('contracts', 'contracts');
             Route::get('timeline', 'timeline');
+        });
+        Route::prefix('analytics')->controller(AnalyticController::class)->group(function (): void {
+            Route::get('region-spending', 'regionSpending');
+            Route::get('yearly-awards', 'yearlyAwards');
         });
     });
 
