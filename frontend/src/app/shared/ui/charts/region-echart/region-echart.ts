@@ -52,6 +52,28 @@ export class RegionEchart {
 
   readonly regionSelect = output<string>();
 
+  protected readonly legend = computed(() => {
+    const sorted = this.rows()
+      .flatMap((r) => r.value ?? [])
+      .sort((a, b) => a - b);
+    const format = this.formatValue();
+
+    return SHADES.flatMap((opacity, bin) => {
+      const values = sorted.filter(
+        (v) => Math.floor((sorted.indexOf(v) / sorted.length) * SHADES.length) === bin,
+      );
+
+      if (!values.length) {
+        return [];
+      }
+
+      const min = values[0];
+      const max = values[values.length - 1];
+
+      return [{ opacity, label: min === max ? format(min) : `${format(min)} – ${format(max)}` }];
+    });
+  });
+
   protected readonly colors = signal<{
     main: string;
     empty: string;

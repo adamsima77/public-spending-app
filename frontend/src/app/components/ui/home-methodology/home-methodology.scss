@@ -1,0 +1,67 @@
+@use '/styles/breakpoints' as bp;
+
+.methodology {
+  &__header {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+    justify-content: space-between;
+    margin-bottom: var(--spacing-6);
+  }
+
+  @media (min-width: bp.$mobile) {
+    padding: var(--spacing-8);
+  }
+
+  &__title {
+    color: var(--color-text-primary);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    margin: 0;
+  }
+
+  &__steps {
+    display: grid;
+    gap: var(--home-gap, var(--spacing-4));
+    grid-template-columns: minmax(0, 1fr);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    @media (min-width: bp.$mobile) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: bp.$desktop) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &__step {
+    border-top: var(--border-default);
+    padding-top: var(--spacing-4);
+  }
+
+  &__number {
+    color: var(--color-primary);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+  }
+
+  &__step-title {
+    color: var(--color-text-primary);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-base);
+    margin: var(--spacing-2) 0;
+  }
+
+  &__text {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    margin: 0;
+  }
+}

@@ -1,0 +1,39 @@
+@use '/styles/breakpoints' as bp;
+
+.contact {
+  align-items: flex-start;
+  background: var(--color-primary-dark);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-6);
+
+  @media (min-width: bp.$mobile) {
+    align-items: center;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: var(--spacing-8);
+  }
+
+  &__title {
+    color: var(--color-text-on-primary);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-xl);
+    margin: 0 0 var(--spacing-2);
+  }
+
+  &__text {
+    color: var(--color-text-on-dark);
+    margin: 0;
+  }
+
+  &__button {
+    --mat-button-filled-container-color: var(--color-surface);
+    --mat-button-filled-label-text-color: var(--color-primary-dark);
+    --mdc-filled-button-container-color: var(--color-surface);
+    --mdc-filled-button-label-text-color: var(--color-primary-dark);
+
+    flex-shrink: 0;
+  }
+}

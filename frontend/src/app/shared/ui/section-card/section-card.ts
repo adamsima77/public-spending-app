@@ -9,5 +9,7 @@ import { RouterLink } from '@angular/router';
 })
 export class SectionCard {
   readonly title = input.required<string>();
+  readonly subtitle = input<string>();
   readonly link = input.required<string>();
+  readonly linkLabel = input('Zobraziť všetky');
 }

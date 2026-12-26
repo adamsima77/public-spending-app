@@ -1,31 +1,38 @@
 @use '/styles/breakpoints' as bp;
 
+.home {
+  --home-gap: var(--spacing-4);
+
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto var(--spacing-6);
+  max-width: var(--container-max-width, 80rem);
+  width: 100%;
+
+  @media (min-width: bp.$mobile) {
+    --home-gap: var(--spacing-6);
+  }
+}
+
 .home__section-card {
   border-top: none;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
-  margin: 0 auto var(--spacing-6);
-  max-width: var(--container-max-width, 80rem);
 
   mat-card-content {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-6);
-    padding: var(--spacing-4);
-
-    @media (min-width: bp.$mobile) {
-      gap: var(--spacing-8);
-      padding: var(--spacing-6);
-    }
+    gap: var(--home-gap);
+    padding: var(--home-gap);
   }
 }
 
 .home__grid {
   display: grid;
-  gap: var(--spacing-6);
-  grid-template-columns: 1fr;
+  gap: var(--home-gap);
+  grid-template-columns: minmax(0, 1fr);
 
-  @media (min-width: bp.$mobile) {
+  @media (min-width: bp.$tablet) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

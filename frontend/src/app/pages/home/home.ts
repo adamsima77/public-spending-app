@@ -6,6 +6,8 @@ import { LatestContracts } from '@components/ui/latest-contracts/latest-contract
 import { HomeAnalytics } from '@components/ui/home-analytics/home-analytics';
 import { MatCardModule } from '@angular/material/card';
 import { MatDivider } from '@angular/material/divider';
+import { HomeMethodology } from '@components/ui/home-methodology/home-methodology';
+import { HomeContact } from '@components/ui/home-contact/home-contact';
 
 @Component({
   imports: [
@@ -16,6 +18,8 @@ import { MatDivider } from '@angular/material/divider';
     HomeAnalytics,
     MatCardModule,
     MatDivider,
+    HomeMethodology,
+    HomeContact,
   ],
   selector: 'app-home',
   styleUrl: './home.scss',

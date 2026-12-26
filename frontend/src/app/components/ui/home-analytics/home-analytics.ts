@@ -6,12 +6,13 @@ import { BarChart } from '@shared/ui/charts/bar-chart/bar-chart';
 import type { BarChartConfig } from '@shared/ui/charts/bar-chart/bar-chart-config';
 import { RegionEchart } from '@shared/ui/charts/region-echart/region-echart';
 import { AnalyticsFacade } from '@shared/facades/analytics-facade/analytics-facade';
+import { SectionCard } from '@shared/ui/section-card/section-card';
 
 type YearlyAward = ReturnType<AnalyticsFacade['yearly']>[number];
 
 @Component({
   selector: 'app-home-analytics',
-  imports: [CurrencyPipe, MatCardModule, MatProgressBarModule, BarChart, RegionEchart],
+  imports: [CurrencyPipe, MatCardModule, MatProgressBarModule, BarChart, RegionEchart, SectionCard],
   providers: [AnalyticsFacade],
   templateUrl: './home-analytics.html',
   styleUrl: './home-analytics.scss',

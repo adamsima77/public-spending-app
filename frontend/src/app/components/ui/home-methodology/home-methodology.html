@@ -1,0 +1,16 @@
+<section class="methodology" aria-labelledby="methodology-title">
+  <header class="methodology__header">
+    <h3 class="methodology__title" id="methodology-title">Odkiaľ sú dáta</h3>
+    <a mat-stroked-button routerLink="/o-projekte">Viac o projekte</a>
+  </header>
+
+  <ol class="methodology__steps">
+    @for (step of steps; track step.title) {
+      <li class="methodology__step">
+        <span class="methodology__number" aria-hidden="true">{{ $index + 1 }}</span>
+        <h4 class="methodology__step-title">{{ step.title }}</h4>
+        <p class="methodology__text">{{ step.text }}</p>
+      </li>
+    }
+  </ol>
+</section>

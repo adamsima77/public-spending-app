@@ -1,12 +1,24 @@
 @if (colors()) {
   <div class="charts">
-    <div
-      echarts
-      class="map"
-      [options]="mapOptions()"
-      [autoResize]="true"
-      (chartClick)="onClick($event)"
-    ></div>
+    <div class="charts__map">
+      <div
+        echarts
+        class="map"
+        [options]="mapOptions()"
+        [autoResize]="true"
+        (chartClick)="onClick($event)"
+      ></div>
+
+      <ul class="legend" aria-label="Legenda mapy">
+        @for (item of legend(); track item.opacity) {
+          <li class="legend__item">
+            <span class="legend__swatch" [style.opacity]="item.opacity" aria-hidden="true"></span>
+            {{ item.label }}
+          </li>
+        }
+      </ul>
+    </div>
+
     @if (showBars()) {
       <div
         echarts

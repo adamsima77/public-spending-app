@@ -1,16 +1,26 @@
-<app-hero-banner title="Verejné Výdavky" subtitle="Prehľadné dáta o dátach verejného obstarávania.">
-  <app-home-search />
-</app-hero-banner>
+<div class="home">
+  <app-hero-banner title="Verejné výdavky" subtitle="Prehľadné dáta o verejnom obstarávaní.">
+    <app-home-search />
+  </app-hero-banner>
 
-<mat-card class="home__section-card mat-mdc-card--subtle" appearance="outlined">
-  <mat-card-content>
-    <app-home-analytics />
+  <mat-card class="home__section-card mat-mdc-card--subtle" appearance="outlined">
+    <mat-card-content>
+      <app-home-analytics />
 
-    <mat-divider class="home__divider" />
+      <mat-divider class="home__divider" />
 
-    <div class="home__grid">
-      <app-latest-notices />
-      <app-latest-contracts />
-    </div>
-  </mat-card-content>
-</mat-card>
+      <div class="home__grid">
+        <app-latest-notices />
+        <app-latest-contracts />
+      </div>
+
+      <mat-divider class="home__divider" />
+
+      <app-home-methodology />
+
+      <mat-divider class="home__divider" />
+
+      <app-home-contact />
+    </mat-card-content>
+  </mat-card>
+</div>

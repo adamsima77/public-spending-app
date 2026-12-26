@@ -3,6 +3,9 @@
 .hero {
   background: var(--color-primary-dark);
   border-bottom: var(--border-on-dark);
+  border-radius: var(--radius-md);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
   color: var(--color-text-on-dark);
   isolation: isolate;
   padding: var(--spacing-8) var(--spacing-4);
@@ -16,7 +19,6 @@
     padding: var(--spacing-16) var(--spacing-6);
   }
 
-  // jemná mriežka, vpravo mizne
   &::before {
     --line: color-mix(in srgb, var(--color-text-on-dark) 9%, transparent);
 

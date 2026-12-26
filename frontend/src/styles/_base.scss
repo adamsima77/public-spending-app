@@ -18,6 +18,11 @@ body {
   margin: 0;
 }
 
+::selection {
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
 .page-lead {
   color: var(--color-text-primary);
   line-height: 1.6;

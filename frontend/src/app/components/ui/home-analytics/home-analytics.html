@@ -1,12 +1,13 @@
 <section class="analytics">
-  <mat-card appearance="outlined">
-    <mat-card-header>
-      <mat-card-title>Výdavky podľa krajov</mat-card-title>
-      <mat-card-subtitle>Podľa miesta plnenia</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
+  <app-section-card
+    title="Výdavky podľa krajov"
+    subtitle="Podľa miesta plnenia"
+    link="/vizualizacie"
+    linkLabel="Zobraziť viac"
+  >
+    <div class="analytics__body">
       @if (facade.regionsFailed()) {
-        <p role="alert">Dáta sa nepodarilo načítať.</p>
+        <p class="analytics__error" role="alert">Dáta sa nepodarilo načítať.</p>
       } @else if (facade.regionsLoading()) {
         <mat-progress-bar mode="indeterminate" />
       } @else if (facade.geoJson(); as geo) {
@@ -15,29 +16,30 @@
         } @placeholder {
           <mat-progress-bar mode="indeterminate" />
         } @error {
-          <p role="alert">Mapu sa nepodarilo načítať.</p>
+          <p class="analytics__error" role="alert">Mapu sa nepodarilo načítať.</p>
         }
         <p class="analytics__note">
           Bez priradeného kraja:
           {{ facade.unassigned() | currency: 'EUR' : 'symbol' : '1.0-0' }}
         </p>
       }
-    </mat-card-content>
-  </mat-card>
+    </div>
+  </app-section-card>
 
-  <mat-card appearance="outlined">
-    <mat-card-header>
-      <mat-card-title>Vývoj po rokoch</mat-card-title>
-      <mat-card-subtitle>Oznámenia s víťazom podľa roka zverejnenia</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
+  <app-section-card
+    title="Vývoj po rokoch"
+    subtitle="Oznámenia s víťazom podľa roka zverejnenia"
+    link="/vizualizacie"
+    linkLabel="Zobraziť viac"
+  >
+    <div class="analytics__body">
       @if (facade.yearlyFailed()) {
-        <p role="alert">Dáta sa nepodarilo načítať.</p>
+        <p class="analytics__error" role="alert">Dáta sa nepodarilo načítať.</p>
       } @else if (facade.yearlyLoading()) {
         <mat-progress-bar mode="indeterminate" />
       } @else {
         <app-bar-chart [data]="facade.yearly()" [config]="yearlyConfig" />
       }
-    </mat-card-content>
-  </mat-card>
+    </div>
+  </app-section-card>
 </section>

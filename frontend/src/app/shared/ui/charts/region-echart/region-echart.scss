@@ -25,3 +25,32 @@
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 }
+
+.legend {
+  color: var(--color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-size-xs);
+  gap: var(--spacing-2) var(--spacing-4);
+  justify-content: center;
+  list-style: none;
+  margin: var(--spacing-3) 0 0;
+  padding: 0;
+
+  &__item {
+    align-items: center;
+    display: flex;
+    gap: var(--spacing-2);
+  }
+
+  &__swatch {
+    background: var(--chart-color-1);
+    border-radius: var(--radius-sm);
+    height: var(--spacing-3);
+    width: var(--spacing-3);
+  }
+}
+
+.charts__map {
+  min-width: 0;
+}
