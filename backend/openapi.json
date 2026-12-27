@@ -5369,13 +5369,18 @@
                         "type": "string",
                         "minLength": 10,
                         "maxLength": 1000
+                    },
+                    "token": {
+                        "type": "string",
+                        "maxLength": 2048
                     }
                 },
                 "required": [
                     "name",
                     "surname",
                     "email",
-                    "message"
+                    "message",
+                    "token"
                 ],
                 "title": "ContactMessageRequest"
             },

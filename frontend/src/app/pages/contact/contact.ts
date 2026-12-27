@@ -17,7 +17,7 @@ import { ContentCardShell } from '@shared/ui/wrappers/content-card-shell/content
 export class Contact {
   private contactFacade = inject(ContactFacade);
   private destroyRef = inject(DestroyRef);
-
+  protected readonly token = signal<string | null>(null);
   isSubmitting = signal<boolean>(false);
   isSuccess = signal<boolean>(false);
 

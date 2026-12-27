@@ -40,6 +40,8 @@
     }
   </mat-form-field>
 
+  <app-turnstile [siteKey]="siteKey" (tokenChange)="token.set($event)" />
+
   <div class="actions">
     <button
       [disabled]="form.invalid || isBeingSubmitted"
