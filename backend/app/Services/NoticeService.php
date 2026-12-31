@@ -14,6 +14,7 @@ use App\Models\LotResultSubmissionStat;
 use App\Models\Notice;
 use App\Models\NoticeLot;
 use App\Services\Cache\RemembersByVersion;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -78,10 +79,12 @@ class NoticeService
             $query->whereDate('published_at', '<=', $publishedTo);
         }
 
+        $this->applyAdvancedFilters($query, $filters);
+
         $sort = $filters->sort;
         $direction = $filters->direction === 'asc' ? 'asc' : 'desc';
 
-        $allowedSorts = ['created_at', 'published_at', 'notice_id', 'notice_type', 'form_type', 'procedure_id', 'is_latest'];
+        $allowedSorts = ['created_at', 'published_at', 'notice_id', 'notice_type', 'form_type', 'procedure_id', 'is_latest', 'title', 'issue_date'];
         $sort = in_array($sort, $allowedSorts, true) ? $sort : 'created_at';
         $query->orderBy($sort, $direction)->orderByDesc('id');
 
@@ -105,6 +108,17 @@ class NoticeService
             'direction' => $direction,
             'page' => $filters->pagination->page,
             'per_page' => $filters->pagination->perPage,
+            'cpv' => $filters->cpv,
+            'nuts' => $filters->nuts,
+            'contract_types' => $filters->contractTypes,
+            'procedure_types' => $filters->procedureTypes,
+            'value_from' => $filters->valueFrom,
+            'value_to' => $filters->valueTo,
+            'buyer_id' => $filters->buyerId,
+            'supplier_id' => $filters->supplierId,
+            'eu_funded' => $filters->euFunded,
+            'single_bid' => $filters->singleBid,
+            'has_contract' => $filters->hasContract,
         ]);
 
         return $this->rememberPaginatorIds(
@@ -213,6 +227,55 @@ class NoticeService
             'lotSuppliers.organization',
             'settledContracts.tenders.organizations',
         ];
+    }
+
+    /** @param Builder<Notice> $query */
+    private function applyAdvancedFilters(Builder $query, NoticeFilters $f): void
+    {
+        $procedure = fn(Closure $c) => $query->whereHas('procedure', $c);
+
+        if ($f->cpv !== null) {
+            $procedure(fn(Builder $q) => $q->where('main_cpv', 'like', $f->cpv . '%'));
+        }
+
+        if ($f->nuts !== null) {
+            $procedure(fn(Builder $q) => $q->where('nuts_code', 'like', $f->nuts . '%'));
+        }
+
+        if ($f->contractTypes) {
+            $procedure(fn(Builder $q) => $q->whereIn('contract_type', $f->contractTypes));
+        }
+
+        if ($f->procedureTypes) {
+            $procedure(fn(Builder $q) => $q->whereIn('procedure_type', $f->procedureTypes));
+        }
+
+        if ($f->valueFrom !== null || $f->valueTo !== null) {
+            $procedure(fn(Builder $q) => $q
+                ->where('currency', 'EUR')
+                ->when($f->valueFrom !== null, fn(Builder $q) => $q->where('estimated_value', '>=', $f->valueFrom))
+                ->when($f->valueTo !== null, fn(Builder $q) => $q->where('estimated_value', '<=', $f->valueTo)));
+        }
+
+        if ($f->buyerId !== null) {
+            $procedure(fn(Builder $q) => $q->where('buyer_id', $f->buyerId));
+        }
+
+        if ($f->supplierId !== null) {
+            $query->whereHas('lotSuppliers', fn(Builder $q) => $q->where('organization_id', $f->supplierId));
+        }
+
+        if ($f->euFunded !== null) {
+            $query->whereHas('procedure.noticeLots', fn(Builder $q) => $q->where('eu_funded', $f->euFunded));
+        }
+
+        if ($f->singleBid === true) {
+            $query->whereHas('lotResults.totalTendersStat', fn(Builder $q) => $q->where('count', 1));
+        }
+
+        if ($f->hasContract !== null) {
+            $f->hasContract ? $query->has('settledContracts') : $query->doesntHave('settledContracts');
+        }
     }
 
     private function noticeStats(): NoticeKpiNoticeStatsData

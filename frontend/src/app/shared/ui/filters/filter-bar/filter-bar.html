@@ -1,6 +1,9 @@
 <div class="filters">
   <div class="filters-row"><ng-content /></div>
-  <div class="filters-row filters-row--secondary">
+  <div
+    class="filters-row filters-row--secondary"
+    [class.filters-row--secondary-stacked]="stackSecondary()"
+  >
     <ng-content select="[secondary]" />
     @if (hasActive()) {
       <button mat-button type="button" class="filters-reset" (click)="resetFilters.emit()">

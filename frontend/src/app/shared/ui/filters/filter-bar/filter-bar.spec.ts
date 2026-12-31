@@ -18,4 +18,14 @@ describe('FilterBar', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('stacks secondary filters when requested', () => {
+    fixture.componentRef.setInput('stackSecondary', true);
+    fixture.detectChanges();
+    const secondaryRow = (fixture.nativeElement as HTMLElement).querySelector(
+      '.filters-row--secondary',
+    );
+
+    expect(secondaryRow?.classList.contains('filters-row--secondary-stacked')).toBe(true);
+  });
 });

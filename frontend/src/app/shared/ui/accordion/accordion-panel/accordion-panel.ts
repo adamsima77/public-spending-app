@@ -19,4 +19,5 @@ export class AccordionPanel {
   readonly heading = input<string | null>();
   readonly description = input<string | null>();
   readonly hasOpened = signal(false);
+  readonly noHover = input<boolean>(false);
 }

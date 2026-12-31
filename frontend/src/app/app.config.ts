@@ -11,7 +11,7 @@ import { routes } from './app.routes';
 import { provideApiConfiguration } from './generated';
 import { SlovakPaginatorIntl } from './shared/translations/slovak-paginator-intl';
 import { httpErrorInterceptor } from '@shared/interceptors/error-interceptor/http-error.interceptor';
-import { withInMemoryScrolling } from '@angular/router';
+//import { withInMemoryScrolling } from '@angular/router';
 
 registerLocaleData(localeSk);
 
@@ -22,10 +22,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
-      withInMemoryScrolling({
-        scrollPositionRestoration: 'top',
-        anchorScrolling: 'enabled',
-      }),
+      //withInMemoryScrolling({
+      //  scrollPositionRestoration: 'top',
+      //  anchorScrolling: 'enabled',
+      //}),
     ),
     provideHttpClient(withInterceptors([ssrApiUrlInterceptor, httpErrorInterceptor])),
     provideApiConfiguration(environment.apiUrl),

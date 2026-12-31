@@ -1,9 +1,18 @@
-import { computed, effect, inject, Service, Signal, linkedSignal, Injector } from '@angular/core';
+import {
+  computed,
+  effect,
+  inject,
+  Service,
+  Signal,
+  linkedSignal,
+  Injector,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { takeUntilDestroyed, toSignal, rxResource } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal, rxResource, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, filter, map, Observable } from 'rxjs';
-import { NoticeKpiResource, NoticeService, FilterService } from '@generated';
+import { NoticeKpiResource, NoticeService, FilterService, BuyerOptionResource } from '@generated';
 import { NoticeKpisModel } from '@shared/facades/notices/models/notice-kpis.model';
 import {
   Notice,
@@ -19,6 +28,8 @@ import { FilterOption } from '@shared/ui/filters/models/filter-option.model';
 import { filtersEqual } from '@shared/utils/filters-equal.util';
 import { Params } from '@angular/router';
 import { KPI_PLACEHOLDER } from '@shared/ui/layout/page-header/models/page-header.model';
+import { ParamMap } from '@angular/router';
+import { FilterLookup } from '@shared/ui/filters/models/filter-lookup.model';
 
 @Service()
 export class NoticeFacade {
@@ -35,21 +46,96 @@ export class NoticeFacade {
     reload: () => boolean;
   };
 
+  private readFilters(params: ParamMap): NoticeFilterValues {
+    return {
+      search: params.get('search') ?? '',
+      notice_type: this.queryValues('notice_type', params),
+      form_type: this.queryValues('form_type', params),
+      procedure_id: this.queryNumber('procedure_id', params),
+      is_latest: this.queryBoolean('is_latest', params),
+      published_from: params.get('published_from') ?? '',
+      published_to: params.get('published_to') ?? '',
+      cpv: params.get('cpv') ?? '',
+      nuts: params.get('nuts') ?? '',
+      contract_type: this.queryValues('contract_type', params),
+      procedure_type: this.queryValues('procedure_type', params),
+      value_from: this.queryNumber('value_from', params),
+      value_to: this.queryNumber('value_to', params),
+      buyer_id: params.get('buyer_id') ?? '',
+      supplier_id: params.get('supplier_id') ?? '',
+      eu_funded: this.queryBoolean('eu_funded', params),
+      single_bid: this.queryBoolean('single_bid', params),
+      has_contract: this.queryBoolean('has_contract', params),
+    };
+  }
+
+  private createLookup(
+    key: 'buyer_id' | 'supplier_id',
+    load: (p: {
+      search?: string;
+      selected_id?: number;
+    }) => Observable<{ data: BuyerOptionResource[] }>,
+  ): FilterLookup {
+    const query = signal('');
+    const search = toSignal(toObservable(query).pipe(debounceTime(250)), { initialValue: '' });
+    const id = toSignal(this.route.queryParamMap.pipe(map((p) => p.get(key) ?? '')), {
+      requireSync: true,
+    });
+
+    const resource = rxResource({
+      params: () => ({ search: search() || undefined, selected_id: Number(id()) || undefined }),
+      stream: ({ params }) =>
+        load(params).pipe(map(({ data }) => data.map((o) => ({ value: o.id, label: o.name })))),
+    });
+
+    const options = linkedSignal<FilterOption[] | undefined, FilterOption[]>({
+      source: () => (resource.hasValue() ? resource.value() : undefined),
+      computation: (value, previous) => value ?? previous?.value ?? [],
+    });
+
+    const selected = computed(() => options().find((o) => o.value === id()) ?? null, {
+      equal: (a, b) => a?.value === b?.value,
+    });
+
+    return { options, selected, onQuery: (q) => query.set(q) };
+  }
+
+  public connectBuyers(): FilterLookup {
+    return this.createLookup('buyer_id', (p) => this.filterService.v1CodelistsBuyers(p));
+  }
+
+  public connectSuppliers(): FilterLookup {
+    return this.createLookup('supplier_id', (p) => this.filterService.v1CodelistsSuppliers(p));
+  }
+
   public getInitialFilterValues(): NoticeFilterForm {
-    const params = this.route.snapshot.queryParamMap;
+    const v = this.readFilters(this.route.snapshot.queryParamMap);
+    const text = (value: string): FormControl<string> =>
+      new FormControl(value, { nonNullable: true });
+    const list = (value: string[]): FormControl<string[]> =>
+      new FormControl(value, { nonNullable: true });
 
     return new FormGroup({
-      search: new FormControl(params.get('search') ?? '', { nonNullable: true }),
-      notice_type: new FormControl(this.queryValues('notice_type', params), { nonNullable: true }),
-      form_type: new FormControl(this.queryValues('form_type', params), { nonNullable: true }),
-      procedure_id: new FormControl<number | null>(this.queryNumber('procedure_id', params)),
-      is_latest: new FormControl<boolean | null>(this.queryBoolean('is_latest', params)),
-      published_from: new FormControl<string | Date | null>(params.get('published_from') ?? '', {
+      search: text(v.search),
+      notice_type: list(v.notice_type),
+      form_type: list(v.form_type),
+      procedure_id: new FormControl(v.procedure_id),
+      is_latest: new FormControl(v.is_latest),
+      published_from: new FormControl<string | Date | null>(v.published_from, {
         nonNullable: true,
       }),
-      published_to: new FormControl<string | Date | null>(params.get('published_to') ?? '', {
-        nonNullable: true,
-      }),
+      published_to: new FormControl<string | Date | null>(v.published_to, { nonNullable: true }),
+      cpv: text(v.cpv),
+      nuts: text(v.nuts),
+      contract_type: list(v.contract_type),
+      procedure_type: list(v.procedure_type),
+      value_from: new FormControl(v.value_from),
+      value_to: new FormControl(v.value_to),
+      buyer_id: text(v.buyer_id),
+      supplier_id: text(v.supplier_id),
+      eu_funded: new FormControl(v.eu_funded),
+      single_bid: new FormControl(v.single_bid),
+      has_contract: new FormControl(v.has_contract),
     });
   }
 
@@ -58,10 +144,21 @@ export class NoticeFacade {
       search: v.search || null,
       'notice_type[]': v.notice_type.length ? v.notice_type : null,
       'form_type[]': v.form_type.length ? v.form_type : null,
-      procedure_id: v.procedure_id ?? null,
-      is_latest: v.is_latest ?? null,
+      procedure_id: v.procedure_id,
+      is_latest: v.is_latest,
       published_from: this.emptyToNull(v.published_from),
       published_to: this.emptyToNull(v.published_to),
+      cpv: v.cpv || null,
+      nuts: v.nuts || null,
+      'contract_type[]': v.contract_type.length ? v.contract_type : null,
+      'procedure_type[]': v.procedure_type.length ? v.procedure_type : null,
+      value_from: v.value_from,
+      value_to: v.value_to,
+      buyer_id: v.buyer_id || null,
+      supplier_id: v.supplier_id || null,
+      eu_funded: v.eu_funded,
+      single_bid: v.single_bid,
+      has_contract: v.has_contract,
       page: null,
     };
   }
@@ -78,15 +175,7 @@ export class NoticeFacade {
   } {
     const queryFilters = toSignal(
       this.route.queryParamMap.pipe(
-        map((params): NoticeFilterValues => ({
-          search: params.get('search') ?? '',
-          notice_type: this.queryValues('notice_type', params),
-          form_type: this.queryValues('form_type', params),
-          procedure_id: this.queryNumber('procedure_id', params),
-          is_latest: this.queryBoolean('is_latest', params),
-          published_from: params.get('published_from') ?? '',
-          published_to: params.get('published_to') ?? '',
-        })),
+        map((params) => this.readFilters(params)),
         distinctUntilChanged(filtersEqual),
       ),
       { requireSync: true },
@@ -135,19 +224,7 @@ export class NoticeFacade {
       loading: noticesResource.isLoading,
       error: computed(() => noticesResource.error() !== undefined),
       reload: () => noticesResource.reload(),
-      hasActiveFilters: computed(() => {
-        const f = filterParams();
-
-        return (
-          f.search !== undefined ||
-          f['notice_type[]'] !== undefined ||
-          f['form_type[]'] !== undefined ||
-          f.procedure_id !== undefined ||
-          f.is_latest !== undefined ||
-          f.published_from !== undefined ||
-          f.published_to !== undefined
-        );
-      }),
+      hasActiveFilters: computed(() => Object.values(filterParams()).some((v) => v !== undefined)),
     };
   }
 
@@ -219,23 +296,30 @@ export class NoticeFacade {
     ];
   }
 
-  private toFilterParams({
-    search,
-    notice_type: noticeType,
-    form_type: formType,
-    procedure_id: procedureId,
-    is_latest: isLatest,
-    published_from: publishedFrom,
-    published_to: publishedTo,
-  }: NoticeFilterValues): NoticeFilterParams {
+  private toFilterParams(v: NoticeFilterValues): NoticeFilterParams {
+    const nuts = v.nuts.toUpperCase();
+    const from = v.value_from !== null && v.value_from >= 0 ? v.value_from : undefined;
+    const to = v.value_to !== null && v.value_to >= (from ?? 0) ? v.value_to : undefined;
+
     return {
-      search: search || undefined,
-      'notice_type[]': noticeType.length ? noticeType : undefined,
-      'form_type[]': formType.length ? formType : undefined,
-      procedure_id: procedureId ?? undefined,
-      is_latest: isLatest ?? undefined,
-      published_from: this.normalizeDate(publishedFrom) || undefined,
-      published_to: this.normalizeDate(publishedTo) || undefined,
+      search: v.search || undefined,
+      'notice_type[]': v.notice_type.length ? v.notice_type : undefined,
+      'form_type[]': v.form_type.length ? v.form_type : undefined,
+      procedure_id: v.procedure_id ?? undefined,
+      is_latest: v.is_latest ?? undefined,
+      published_from: this.normalizeDate(v.published_from) || undefined,
+      published_to: this.normalizeDate(v.published_to) || undefined,
+      cpv: /^\d{2,8}$/.test(v.cpv) ? v.cpv : undefined,
+      nuts: /^[A-Z0-9]{1,5}$/.test(nuts) ? nuts : undefined,
+      'contract_type[]': v.contract_type.length ? v.contract_type : undefined,
+      'procedure_type[]': v.procedure_type.length ? v.procedure_type : undefined,
+      value_from: from,
+      value_to: to,
+      buyer_id: Number(v.buyer_id) || undefined,
+      supplier_id: Number(v.supplier_id) || undefined,
+      eu_funded: v.eu_funded ?? undefined,
+      single_bid: v.single_bid ?? undefined,
+      has_contract: v.has_contract ?? undefined,
     };
   }
 
@@ -248,6 +332,17 @@ export class NoticeFacade {
       is_latest: value.is_latest ?? null,
       published_from: this.normalizeDate(value.published_from),
       published_to: this.normalizeDate(value.published_to),
+      cpv: value.cpv?.trim() ?? '',
+      nuts: value.nuts?.trim() ?? '',
+      contract_type: value.contract_type ?? [],
+      procedure_type: value.procedure_type ?? [],
+      value_from: value.value_from ?? null,
+      value_to: value.value_to ?? null,
+      buyer_id: value.buyer_id ?? '',
+      supplier_id: value.supplier_id ?? '',
+      eu_funded: value.eu_funded ?? null,
+      single_bid: value.single_bid ?? null,
+      has_contract: value.has_contract ?? null,
     };
   }
 
@@ -290,30 +385,25 @@ export class NoticeFacade {
   }
 
   private queryValues(
-    key: 'notice_type' | 'form_type',
-    params = this.route.snapshot.queryParamMap,
+    key: 'notice_type' | 'form_type' | 'contract_type' | 'procedure_type',
+    params: ParamMap,
   ): string[] {
     return params.getAll(key).length ? params.getAll(key) : params.getAll(`${key}[]`);
   }
 
   private queryNumber(
-    key: 'procedure_id',
-    params = this.route.snapshot.queryParamMap,
+    key: 'procedure_id' | 'value_from' | 'value_to' | 'buyer_id' | 'supplier_id',
+    params: ParamMap,
   ): number | null {
     const raw = params.get(key);
-
-    if (!raw) {
-      return null;
-    }
-
     const parsed = Number(raw);
 
-    return Number.isFinite(parsed) ? parsed : null;
+    return raw && Number.isFinite(parsed) ? parsed : null;
   }
 
   private queryBoolean(
-    key: 'is_latest',
-    params = this.route.snapshot.queryParamMap,
+    key: 'is_latest' | 'eu_funded' | 'single_bid' | 'has_contract',
+    params: ParamMap,
   ): boolean | null {
     const raw = params.get(key);
 
@@ -326,6 +416,18 @@ export class NoticeFacade {
     }
 
     return null;
+  }
+
+  public getContractTypes(): Observable<FilterOption[]> {
+    return this.filterService
+      .v1CodelistsContractNatures()
+      .pipe(map(({ data }) => data.map(({ code, label_sk: label }) => ({ value: code, label }))));
+  }
+
+  public getProcedureTypes(): Observable<FilterOption[]> {
+    return this.filterService
+      .v1CodelistsProcedureTypes()
+      .pipe(map(({ data }) => data.map(({ code, label_sk: label }) => ({ value: code, label }))));
   }
 
   public getNoticeTypes(): Observable<FilterOption[]> {

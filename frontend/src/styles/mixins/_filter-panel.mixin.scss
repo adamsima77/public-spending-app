@@ -3,21 +3,26 @@
 @mixin filter-panel($secondary-gap: var(--spacing-2) var(--spacing-3)) {
   :host {
     display: block;
+    min-width: 0;
+    width: 100%;
   }
 
   .filters {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-4);
+    min-width: 0;
   }
 
   .filters-row {
     display: grid;
     gap: var(--spacing-3);
-    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    min-width: 0;
 
     > * {
       min-width: 0;
+      width: 100%;
     }
 
     > *:nth-child(1) {
@@ -39,6 +44,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: $secondary-gap;
+    min-width: 0;
+
+    > * {
+      min-width: 0;
+    }
   }
 
   .filters-label {
@@ -59,7 +69,40 @@
 
   @media (max-width: $tablet) {
     .filters-row {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      > *:first-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .filters-row--secondary {
+      > * {
+        flex: 1 1 240px;
+      }
+    }
+  }
+
+  @media (max-width: $mobile) {
+    .filters {
+      gap: var(--spacing-3);
+    }
+
+    .filters-row {
+      grid-template-columns: minmax(0, 1fr);
+
+      > *:first-child {
+        grid-column: auto;
+      }
+    }
+
+    .filters-row--secondary {
+      align-items: stretch;
+
+      > * {
+        flex: 1 1 100%;
+        width: 100%;
+      }
     }
 
     .filters-reset {

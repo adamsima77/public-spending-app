@@ -69,6 +69,29 @@ class CodelistService
         }, $countries));
     }
 
+    /** @return Collection<int, Organization> */
+    public function suppliers(BuyerOptionsData $data): Collection
+    {
+        return Organization::query()
+            ->whereNotNull('name')
+            ->where(function (Builder $query) use ($data): void {
+                $query->where(function (Builder $q) use ($data): void {
+                    $q->has('suppliedLots')
+                        ->when($data->search, fn(Builder $w, string $term) => $w
+                            ->where('name', 'ilike', '%' . addcslashes($term, '%_\\') . '%'));
+                });
+
+                if ($data->selectedId !== null) {
+                    $query->orWhere('id', $data->selectedId);
+                }
+            })
+            // vybraný musí byť prvý, inak ho môže odrezať limit
+            ->when($data->selectedId, fn(Builder $q, int $id) => $q->orderByRaw('id = ? desc', [$id]))
+            ->orderBy('name')
+            ->limit($data->limit)
+            ->get(['id', 'name']);
+    }
+
     /** @return Collection<int, ClAwardCriterionType> */
     public function awardCriterionTypes(): Collection
     {

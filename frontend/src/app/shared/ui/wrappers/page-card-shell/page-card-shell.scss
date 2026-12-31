@@ -12,6 +12,10 @@
   box-shadow: var(--shadow-md);
   margin-top: var(--spacing-8);
   padding: var(--spacing-4);
+
+  @media (max-width: $mobile) {
+    padding: var(--spacing-2);
+  }
 }
 
 .page-content {
@@ -22,5 +26,9 @@
 
   @media (max-width: $tablet) {
     padding: var(--spacing-4);
+  }
+
+  @media (max-width: $mobile) {
+    padding: var(--spacing-2);
   }
 }

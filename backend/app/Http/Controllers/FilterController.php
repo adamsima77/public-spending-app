@@ -21,6 +21,15 @@ class FilterController extends Controller
         );
     }
 
+    public function suppliers(
+        BuyerOptionsRequest $request,
+        CodelistService $codelistService,
+    ): AnonymousResourceCollection {
+        return BuyerOptionResource::collection(
+            $codelistService->suppliers($request->toDto()),
+        );
+    }
+
     public function awardCriterionTypes(
         CodelistService $codelistService,
     ): AnonymousResourceCollection {

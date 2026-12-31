@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -6,7 +5,7 @@ import { SectionCard } from '@shared/ui/section-card/section-card';
 import { NoticeFacade } from '@shared/facades/notices/notice-facade';
 
 @Component({
-  imports: [DatePipe, RouterLink, SectionCard],
+  imports: [RouterLink, SectionCard],
   selector: 'app-latest-notices',
   styleUrl: './latest-notices.scss',
   templateUrl: './latest-notices.html',

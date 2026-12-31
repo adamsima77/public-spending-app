@@ -23,6 +23,11 @@
     padding: 10px;
     width: 90%;
   }
+
+  @media (max-width: $mobile) {
+    padding: var(--spacing-2);
+    width: 100%;
+  }
 }
 
 .overlay {

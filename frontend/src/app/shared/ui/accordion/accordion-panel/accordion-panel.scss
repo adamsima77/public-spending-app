@@ -21,10 +21,6 @@
   box-shadow: none;
   min-width: 0;
 
-  &:hover {
-    background: transparent;
-  }
-
   .panel-description {
     padding-right: var(--spacing-6);
   }
@@ -86,6 +82,26 @@
       background: color-mix(in srgb, var(--panel-color) 8%, var(--color-surface));
     }
   }
+
+  &--no-hover {
+    --mat-expansion-header-hover-state-layer-color: transparent;
+    --mat-expansion-header-focus-state-layer-color: transparent;
+    --mat-expansion-header-hover-state-layer-opacity: 0;
+    --mat-expansion-header-focus-state-layer-opacity: 0;
+
+    mat-expansion-panel-header,
+    mat-expansion-panel-header:hover,
+    mat-expansion-panel-header:focus,
+    &.mat-expanded mat-expansion-panel-header,
+    &.mat-expanded mat-expansion-panel-header:hover {
+      background: transparent;
+      transition: none;
+    }
+
+    &:hover {
+      background: var(--color-surface);
+    }
+  }
 }
 
 .panel-icon {
@@ -114,6 +130,14 @@
 }
 
 @media (width < 640px) {
+  .panel mat-expansion-panel-header {
+    padding-inline: var(--spacing-3);
+  }
+
+  :host ::ng-deep .mat-expansion-panel-body {
+    padding-inline: var(--spacing-3);
+  }
+
   .panel-icon {
     height: 30px;
     margin-right: var(--spacing-2);

@@ -1,6 +1,6 @@
 @let f = form().controls;
 
-<app-filter-bar [hasActive]="hasActive()" (resetFilters)="reset()">
+<app-filter-bar [hasActive]="hasActive()" [stackSecondary]="true" (resetFilters)="reset()">
   <app-search-field [control]="f.search" />
   <app-filter-select label="Typ oznámenia" [options]="noticeTypes()" [control]="f.notice_type" />
   <app-filter-select label="Typ formulára" [options]="formTypes()" [control]="f.form_type" />
@@ -11,4 +11,21 @@
     [fromControl]="f.published_from"
     [toControl]="f.published_to"
   />
+
+  <app-accordion-panel
+    secondary
+    variant="flat"
+    icon="tune"
+    [noHover]="false"
+    heading="Ďalšie filtre"
+    [expanded]="advancedOpen"
+  >
+    <app-notice-advanced-filters
+      [form]="form()"
+      [contractTypes]="contractTypes()"
+      [procedureTypes]="procedureTypes()"
+      [buyers]="buyers()"
+      [suppliers]="suppliers()"
+    />
+  </app-accordion-panel>
 </app-filter-bar>

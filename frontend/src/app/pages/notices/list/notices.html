@@ -16,6 +16,10 @@
     <app-notice-filters
       filters
       [form]="filterForm"
+      [buyers]="buyers"
+      [suppliers]="suppliers"
+      [contractTypes]="contractTypeFilters()"
+      [procedureTypes]="procedureTypeFilters()"
       [noticeTypes]="noticeTypeFilters()"
       [formTypes]="formTypeFilters()"
       [hasActive]="hasActiveFilters()"

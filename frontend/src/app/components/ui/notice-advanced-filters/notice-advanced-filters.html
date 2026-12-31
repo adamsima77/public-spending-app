@@ -1,0 +1,45 @@
+@let f = form().controls;
+
+<app-filter-select label="Druh zákazky" [options]="contractTypes()" [control]="f.contract_type" />
+<app-filter-select label="Postup" [options]="procedureTypes()" [control]="f.procedure_type" />
+
+<app-search-field placeholder="CPV kód, napr. 45" [control]="f.cpv" />
+<app-search-field placeholder="Región NUTS, napr. SK023" [control]="f.nuts" />
+
+<app-filter-autocomplete
+  label="Obstarávateľ"
+  [control]="f.buyer_id"
+  [options]="buyers().options()"
+  [selected]="buyers().selected()"
+  (queryChange)="buyers().onQuery($event)"
+/>
+<app-filter-autocomplete
+  label="Dodávateľ"
+  [control]="f.supplier_id"
+  [options]="suppliers().options()"
+  [selected]="suppliers().selected()"
+  (queryChange)="suppliers().onQuery($event)"
+/>
+
+<app-filter-range-slider
+  label="Hodnota zákazky"
+  [fromControl]="f.value_from"
+  [toControl]="f.value_to"
+  [max]="1000000"
+  [step]="10000"
+  [format]="formatEur"
+/>
+
+<app-filter-boolean label="Financované z EÚ" [control]="f.eu_funded" />
+<app-filter-boolean
+  label="Počet ponúk"
+  trueLabel="Len jedna ponuka"
+  [falseLabel]="null"
+  [control]="f.single_bid"
+/>
+<app-filter-boolean
+  label="Zmluva"
+  trueLabel="So zmluvou"
+  falseLabel="Bez zmluvy"
+  [control]="f.has_contract"
+/>

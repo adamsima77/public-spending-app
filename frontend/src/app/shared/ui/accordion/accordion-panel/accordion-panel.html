@@ -1,4 +1,5 @@
 <mat-expansion-panel
+  [class.panel--no-hover]="noHover()"
   class="panel"
   [class.panel--buyer]="variant() === 'buyer'"
   [class.panel--supplier]="variant() === 'supplier'"

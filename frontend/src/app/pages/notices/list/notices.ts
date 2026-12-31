@@ -36,6 +36,8 @@ export class Notices {
   readonly per_page = input<PageSize, unknown>(25, { transform: toPageSize });
   readonly sort = input<NoticeSort>();
   readonly direction = input<'asc' | 'desc' | null>(null);
+  protected readonly buyers = this.noticeFacade.connectBuyers();
+  protected readonly suppliers = this.noticeFacade.connectSuppliers();
 
   private readonly pageState = computed<PageParams<NoticeSort>>(() => ({
     page: this.page(),
@@ -43,6 +45,14 @@ export class Notices {
     sort: this.sort(),
     direction: this.direction(),
   }));
+
+  protected readonly contractTypeFilters = toSignal(this.noticeFacade.getContractTypes(), {
+    initialValue: [],
+  });
+
+  protected readonly procedureTypeFilters = toSignal(this.noticeFacade.getProcedureTypes(), {
+    initialValue: [],
+  });
 
   protected readonly columns = NOTICE_COLUMNS;
   protected readonly rows = computed(() => this.notices()?.data ?? []);

@@ -39,6 +39,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::get('submission-types', [FilterController::class, 'submissionTypes'])->name('submission-types');
             Route::get('organization-countries', [FilterController::class, 'organizationCountries'])->name('organization-countries');
             Route::get('buyers', [FilterController::class, 'buyers'])->name('buyers');
+            Route::get('suppliers', [FilterController::class, 'suppliers'])->name('suppliers');
         });
         Route::apiResource('notices', NoticeController::class)->only(['index', 'show']);
         Route::get('notice-kpis', [NoticeController::class, 'getKpis'])->name('notice-kpis');

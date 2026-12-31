@@ -11,5 +11,6 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class FilterBar {
   readonly hasActive = input(false);
+  readonly stackSecondary = input(false);
   readonly resetFilters = output();
 }

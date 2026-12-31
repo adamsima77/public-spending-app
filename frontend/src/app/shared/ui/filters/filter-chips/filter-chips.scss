@@ -3,6 +3,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-2) var(--spacing-3);
+  min-width: 0;
+  width: 100%;
 }
 
 .filters-label {

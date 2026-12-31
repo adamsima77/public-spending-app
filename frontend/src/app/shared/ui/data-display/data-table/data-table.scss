@@ -66,6 +66,10 @@ $stagger-max: 10;
   background: var(--color-background);
   border-bottom: var(--border-default);
   padding: var(--spacing-4) var(--spacing-6);
+
+  @media (max-width: $mobile) {
+    padding: var(--spacing-3);
+  }
 }
 
 .table-error {
