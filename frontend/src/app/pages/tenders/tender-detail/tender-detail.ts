@@ -13,6 +13,12 @@ import { SubItem } from '@shared/ui/description-list/sub-item/sub-item';
 import { SubList } from '@shared/ui/description-list/sub-list/sub-list';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { ContentCardShell } from '@shared/ui/wrappers/content-card-shell/content-card-shell';
+import {
+  contractDetailLink,
+  lotDetailLink,
+  noticeDetailLink,
+  organizationDetailLink,
+} from '@shared/utils/detail-links';
 
 @Component({
   imports: [
@@ -37,9 +43,13 @@ import { ContentCardShell } from '@shared/ui/wrappers/content-card-shell/content
 })
 export class TenderDetail {
   protected readonly tenderDetail = inject(TenderDetailFacade);
+  protected readonly contractLink = contractDetailLink;
+  protected readonly lotLink = lotDetailLink;
+  protected readonly noticeLink = noticeDetailLink;
+  protected readonly organizationLink = organizationDetailLink;
   readonly id = input.required<string>();
 
   private readonly watchId = effect(() => {
-    this.tenderDetail.tenderId.set(Number(this.id()));
+    this.tenderDetail.tenderId.set(this.id());
   });
 }

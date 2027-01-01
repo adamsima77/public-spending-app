@@ -40,6 +40,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::get('organization-countries', [FilterController::class, 'organizationCountries'])->name('organization-countries');
             Route::get('buyers', [FilterController::class, 'buyers'])->name('buyers');
             Route::get('suppliers', [FilterController::class, 'suppliers'])->name('suppliers');
+            Route::get('cpv-codes', [FilterController::class, 'cpvCodes'])->name('cpv-codes');
+            Route::get('nut-codes', [FilterController::class, 'nutCodes'])->name('nut-codes');
         });
         Route::apiResource('notices', NoticeController::class)->only(['index', 'show']);
         Route::get('notice-kpis', [NoticeController::class, 'getKpis'])->name('notice-kpis');
@@ -52,7 +54,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::apiResource('organizations', OrganizationController::class)->only(['index', 'show']);
         Route::get('organization-kpis', [OrganizationController::class, 'getOrganizationKpis'])->name('organization-kpis');
         Route::apiResource('procedures', ProcedureController::class)->only(['index', 'show']);
-        Route::apiResource('tenders', TenderController::class)->only(['show']);
+        Route::get('tenders/{tender}', [TenderController::class, 'show'])->name('tenders.show');
         Route::apiResource('nut-codes', NutCodeController::class)
             ->parameters(['nut-codes' => 'nutCode'])
             ->only(['index', 'show']);

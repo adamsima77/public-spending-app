@@ -264,9 +264,10 @@ class OrganizationDetailService
 
         $query = $this->bids($org)
             ->with([
-                'lot:id,title,procedure_id,estimated_value,estimated_currency',
-                'lot.procedure:id,title,buyer_id',
+                'lot:id,title,lot_reference,procedure_id,estimated_value,estimated_currency',
+                'lot.procedure:id,title,buyer_id,procedure_identifier',
                 'lot.procedure.buyer:id,name',
+                'notice:id,notice_id,notice_version',
             ])
             ->select('lot_tenders.*')
             ->addSelect([
@@ -307,8 +308,8 @@ class OrganizationDetailService
                 ),
             )
             ->with([
-                'notice:id,notice_id,procedure_id,published_at,notice_type',
-                'notice.procedure:id,title,buyer_id',
+                'notice:id,notice_id,notice_version,procedure_id,published_at,notice_type',
+                'notice.procedure:id,title,buyer_id,procedure_identifier',
                 'notice.procedure.buyer:id,name',
                 'tenders:id,lot_id,tender_ref,tender_value,tender_currency',
                 'tenders.lot:id,title,lot_reference',

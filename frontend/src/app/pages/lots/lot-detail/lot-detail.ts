@@ -14,6 +14,7 @@ import { SubList } from '@shared/ui/description-list/sub-list/sub-list';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { input } from '@angular/core';
 import { ContentCardShell } from '@shared/ui/wrappers/content-card-shell/content-card-shell';
+import { organizationDetailLink } from '@shared/utils/detail-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,9 +40,10 @@ import { ContentCardShell } from '@shared/ui/wrappers/content-card-shell/content
 })
 export class LotDetail {
   protected readonly lotDetailFacade = inject(LotDetailFacade);
+  protected readonly organizationLink = organizationDetailLink;
   readonly id = input.required<string>();
 
   private readonly watchId = effect(() => {
-    this.lotDetailFacade.lotId.set(Number(this.id()));
+    this.lotDetailFacade.lotId.set(this.id());
   });
 }

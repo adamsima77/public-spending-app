@@ -26,7 +26,7 @@
         <p class="meta">
           @if (buyer; as org) {
             <app-meta-item icon="domain">
-              <a [routerLink]="['/organizacie', org.id]">{{ org.name }}</a>
+              <a [routerLink]="organizationLink(org)">{{ org.name }}</a>
             </app-meta-item>
           }
           @if (lot.place_of_performance; as place) {
@@ -135,7 +135,7 @@
                 @for (org of lot.suppliers; track org.id) {
                   <app-sub-item>
                     <ng-container subTitle>
-                      <a [routerLink]="['/organizacie', org.id]">{{ org.name ?? '—' }}</a>
+                      <a [routerLink]="organizationLink(org)">{{ org.name ?? '—' }}</a>
                     </ng-container>
                     @if (org.cin) {
                       <p class="meta">

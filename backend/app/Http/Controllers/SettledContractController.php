@@ -10,6 +10,7 @@ use App\Http\Resources\SettledContractKpiResource;
 use App\Http\Resources\SettledContractResource;
 use App\Models\SettledContract;
 use App\Services\SettledContractService;
+use Dedoc\Scramble\Attributes\PathParameter;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class SettledContractController extends Controller
@@ -23,6 +24,7 @@ class SettledContractController extends Controller
         );
     }
 
+    #[PathParameter('settledContract', type: 'string', infer: false)]
     public function show(SettledContract $settledContract): SettledContractResource
     {
         return new SettledContractResource(

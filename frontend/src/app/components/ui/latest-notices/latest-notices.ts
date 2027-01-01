@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { SectionCard } from '@shared/ui/section-card/section-card';
 import { NoticeFacade } from '@shared/facades/notices/notice-facade';
+import { noticeDetailLink } from '@shared/utils/detail-links';
 
 @Component({
   imports: [RouterLink, SectionCard],
@@ -12,6 +13,7 @@ import { NoticeFacade } from '@shared/facades/notices/notice-facade';
 })
 export class LatestNotices {
   private readonly facade = inject(NoticeFacade);
+  protected readonly noticeLink = noticeDetailLink;
 
   protected readonly notices = rxResource({
     stream: () =>

@@ -1,0 +1,43 @@
+@let f = form().controls;
+
+<app-filter-select label="Druh zákazky" [options]="contractTypes()" [control]="f.contract_type" />
+<app-filter-select label="Postup" [options]="procedureTypes()" [control]="f.procedure_type" />
+
+<app-filter-autocomplete
+  label="CPV kód"
+  [control]="f.cpv"
+  [options]="cpv().options()"
+  [selected]="cpv().selected()"
+  (queryChange)="cpv().onQuery($event)"
+/>
+<app-filter-autocomplete
+  label="Región NUTS"
+  [control]="f.nuts"
+  [options]="nuts().options()"
+  [selected]="nuts().selected()"
+  (queryChange)="nuts().onQuery($event)"
+/>
+
+<app-filter-autocomplete
+  label="Dodávateľ"
+  [control]="f.supplier_id"
+  [options]="suppliers().options()"
+  [selected]="suppliers().selected()"
+  (queryChange)="suppliers().onQuery($event)"
+/>
+
+<app-filter-range-slider
+  label="Hodnota zmluvy"
+  [fromControl]="f.value_from"
+  [toControl]="f.value_to"
+  [max]="1000000"
+  [step]="10000"
+  [format]="formatEur"
+/>
+
+<app-filter-boolean
+  label="Počet ponúk"
+  trueLabel="Len jedna ponuka"
+  [falseLabel]="null"
+  [control]="f.single_bid"
+/>

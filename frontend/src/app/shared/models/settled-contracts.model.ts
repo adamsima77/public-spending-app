@@ -16,6 +16,14 @@ export interface SettledContractFilterValues {
   has_url: string[];
   has_tenders: string[];
   only_current: string[];
+  supplier_id: string;
+  contract_type: string[];
+  procedure_type: string[];
+  cpv: string;
+  nuts: string;
+  value_from: number | null;
+  value_to: number | null;
+  single_bid: boolean | null;
 }
 
 export type SettledContractFilterForm = FormGroup<{
@@ -26,6 +34,14 @@ export type SettledContractFilterForm = FormGroup<{
   has_url: FormControl<string[]>;
   has_tenders: FormControl<string[]>;
   only_current: FormControl<string[]>;
+  supplier_id: FormControl<string>;
+  contract_type: FormControl<string[]>;
+  procedure_type: FormControl<string[]>;
+  cpv: FormControl<string>;
+  nuts: FormControl<string>;
+  value_from: FormControl<number | null>;
+  value_to: FormControl<number | null>;
+  single_bid: FormControl<boolean | null>;
 }>;
 
 export type SettledContractFilterParams = Pick<
@@ -37,6 +53,14 @@ export type SettledContractFilterParams = Pick<
   | 'has_url'
   | 'has_tenders'
   | 'only_current'
+  | 'supplier_id'
+  | 'contract_type[]'
+  | 'procedure_type[]'
+  | 'cpv'
+  | 'nuts'
+  | 'value_from'
+  | 'value_to'
+  | 'single_bid'
 >;
 
 export interface BuyerFilter {

@@ -5,7 +5,7 @@ import { TenderService } from '@generated';
 @Service()
 export class TenderDetailFacade {
   private tenderService = inject(TenderService);
-  public tenderId = signal<number>(0);
+  public tenderId = signal<string>('');
 
   private readonly tenderDetail = rxResource({
     params: () => this.tenderId() || undefined,

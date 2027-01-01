@@ -1602,6 +1602,122 @@
                 }
             }
         },
+        "/v1/codelists/cpv-codes": {
+            "get": {
+                "operationId": "v1.codelists.cpv-codes",
+                "tags": [
+                    "Filter"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "selected_code",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `CpvCodeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CpvCodeResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/codelists/nut-codes": {
+            "get": {
+                "operationId": "v1.codelists.nut-codes",
+                "tags": [
+                    "Filter"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "selected_code",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `NutCodeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/NutCodeResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/v1/notices": {
             "get": {
                 "operationId": "v1.notices.index",
@@ -2036,9 +2152,8 @@
                         "name": "notice",
                         "in": "path",
                         "required": true,
-                        "description": "The notice ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -2078,9 +2193,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -2378,9 +2490,8 @@
                         "name": "noticeLot",
                         "in": "path",
                         "required": true,
-                        "description": "The notice lot ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -2423,9 +2534,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -2940,9 +3048,8 @@
                         "name": "organization",
                         "in": "path",
                         "required": true,
-                        "description": "The organization ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -2964,9 +3071,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -3011,9 +3115,8 @@
                         "name": "organization",
                         "in": "path",
                         "required": true,
-                        "description": "The organization ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -3035,9 +3138,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -3049,15 +3149,6 @@
                     "OrganizationDetail"
                 ],
                 "parameters": [
-                    {
-                        "name": "organization",
-                        "in": "path",
-                        "required": true,
-                        "description": "The organization ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
                     {
                         "name": "page",
                         "in": "query",
@@ -3089,6 +3180,14 @@
                                 "buyer",
                                 "supplier"
                             ]
+                        }
+                    },
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 ],
@@ -3232,9 +3331,6 @@
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
@@ -3252,9 +3348,8 @@
                         "name": "organization",
                         "in": "path",
                         "required": true,
-                        "description": "The organization ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -3276,9 +3371,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -3290,15 +3382,6 @@
                     "OrganizationDetail"
                 ],
                 "parameters": [
-                    {
-                        "name": "organization",
-                        "in": "path",
-                        "required": true,
-                        "description": "The organization ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
                     {
                         "name": "page",
                         "in": "query",
@@ -3330,6 +3413,14 @@
                                 "buyer",
                                 "supplier"
                             ]
+                        }
+                    },
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 ],
@@ -3473,9 +3564,6 @@
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
@@ -3493,9 +3581,8 @@
                         "name": "organization",
                         "in": "path",
                         "required": true,
-                        "description": "The organization ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -3517,9 +3604,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -3531,15 +3615,6 @@
                     "OrganizationDetail"
                 ],
                 "parameters": [
-                    {
-                        "name": "organization",
-                        "in": "path",
-                        "required": true,
-                        "description": "The organization ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
                     {
                         "name": "page",
                         "in": "query",
@@ -3571,6 +3646,14 @@
                                 "buyer",
                                 "supplier"
                             ]
+                        }
+                    },
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 ],
@@ -3714,9 +3797,6 @@
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
@@ -3730,15 +3810,6 @@
                     "OrganizationDetail"
                 ],
                 "parameters": [
-                    {
-                        "name": "organization",
-                        "in": "path",
-                        "required": true,
-                        "description": "The organization ID",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
                     {
                         "name": "page",
                         "in": "query",
@@ -3770,6 +3841,14 @@
                                 "buyer",
                                 "supplier"
                             ]
+                        }
+                    },
+                    {
+                        "name": "organization",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 ],
@@ -3913,9 +3992,6 @@
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
@@ -3933,9 +4009,8 @@
                         "name": "organization",
                         "in": "path",
                         "required": true,
-                        "description": "The organization ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -3957,9 +4032,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -4419,6 +4491,92 @@
                         }
                     },
                     {
+                        "name": "supplier_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "contract_type[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "maxLength": 32
+                            }
+                        }
+                    },
+                    {
+                        "name": "procedure_type[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "maxLength": 32
+                            }
+                        }
+                    },
+                    {
+                        "name": "cpv",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "pattern": "^\\d{2,8}$"
+                        }
+                    },
+                    {
+                        "name": "nuts",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "pattern": "^[A-Za-z0-9]{1,5}$"
+                        }
+                    },
+                    {
+                        "name": "value_from",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "number",
+                                "null"
+                            ],
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "value_to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "number",
+                                "null"
+                            ],
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "single_bid",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
                         "name": "sort",
                         "in": "query",
                         "schema": {
@@ -4648,9 +4806,8 @@
                         "name": "settledContract",
                         "in": "path",
                         "required": true,
-                        "description": "The settled contract ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -4683,9 +4840,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -5025,9 +5179,8 @@
                         "name": "tender",
                         "in": "path",
                         "required": true,
-                        "description": "The tender ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -5063,9 +5216,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }

@@ -4,6 +4,7 @@ import { SettledContractFacade } from '@shared/facades/settled-contracts/list/se
 import { RouterLink } from '@angular/router';
 import { SectionCard } from '@shared/ui/section-card/section-card';
 import { CurrencyPipe } from '@angular/common';
+import { contractDetailLink } from '@shared/utils/detail-links';
 
 @Component({
   imports: [CurrencyPipe, RouterLink, SectionCard],
@@ -13,6 +14,7 @@ import { CurrencyPipe } from '@angular/common';
 })
 export class LatestContracts {
   private readonly facade = inject(SettledContractFacade);
+  protected readonly contractLink = contractDetailLink;
 
   protected readonly contracts = rxResource({
     stream: () =>

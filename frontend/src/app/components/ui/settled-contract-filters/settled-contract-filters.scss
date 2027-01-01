@@ -1,2 +1,14 @@
 @use 'styles/mixins/filter-panel.mixin' as *;
 @include filter-panel;
+
+.secondary-filter-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-3);
+
+  > app-filter-chips {
+    flex: 0 1 auto;
+    width: auto;
+  }
+}

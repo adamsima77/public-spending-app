@@ -12,7 +12,14 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed, toSignal, rxResource, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, filter, map, Observable } from 'rxjs';
-import { NoticeKpiResource, NoticeService, FilterService, BuyerOptionResource } from '@generated';
+import {
+  NoticeKpiResource,
+  NoticeService,
+  FilterService,
+  BuyerOptionResource,
+  CpvCodeResource,
+  NutCodeResource,
+} from '@generated';
 import { NoticeKpisModel } from '@shared/facades/notices/models/notice-kpis.model';
 import {
   Notice,
@@ -106,6 +113,54 @@ export class NoticeFacade {
 
   public connectSuppliers(): FilterLookup {
     return this.createLookup('supplier_id', (p) => this.filterService.v1CodelistsSuppliers(p));
+  }
+
+  public connectCpvCodes(): FilterLookup {
+    return this.createCodeLookup('cpv', (p) => this.filterService.v1CodelistsCpvCodes(p));
+  }
+
+  public connectNutCodes(): FilterLookup {
+    return this.createCodeLookup('nuts', (p) => this.filterService.v1CodelistsNutCodes(p));
+  }
+
+  private createCodeLookup(
+    key: 'cpv' | 'nuts',
+    load: (params: { search?: string; selected_code?: string }) => Observable<{
+      data: (CpvCodeResource | NutCodeResource)[];
+    }>,
+  ): FilterLookup {
+    const query = signal('');
+    const search = toSignal(toObservable(query).pipe(debounceTime(250)), { initialValue: '' });
+    const selectedCode = toSignal(this.route.queryParamMap.pipe(map((p) => p.get(key) ?? '')), {
+      requireSync: true,
+    });
+
+    const resource = rxResource({
+      params: () => ({
+        search: search() || undefined,
+        selected_code: selectedCode() || undefined,
+      }),
+      stream: ({ params }) =>
+        load(params).pipe(
+          map(({ data }) =>
+            data.map(({ code, name_sk: nameSk }) => ({
+              value: code,
+              label: `${code} — ${nameSk}`,
+            })),
+          ),
+        ),
+    });
+
+    const options = linkedSignal<FilterOption[] | undefined, FilterOption[]>({
+      source: () => (resource.hasValue() ? resource.value() : undefined),
+      computation: (value, previous) => value ?? previous?.value ?? [],
+    });
+
+    const selected = computed(() => options().find((o) => o.value === selectedCode()) ?? null, {
+      equal: (a, b) => a?.value === b?.value,
+    });
+
+    return { options, selected, onQuery: (q) => query.set(q) };
   }
 
   public getInitialFilterValues(): NoticeFilterForm {

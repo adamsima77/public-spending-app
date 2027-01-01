@@ -17,6 +17,7 @@ import { MetaItem } from '@shared/ui/data-display/meta-item/meta-item';
 import { SubItem } from '@shared/ui/description-list/sub-item/sub-item';
 import { SubList } from '@shared/ui/description-list/sub-list/sub-list';
 import { RouterLink } from '@angular/router';
+import { lotDetailLink, noticeDetailLink } from '@shared/utils/detail-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +48,8 @@ import { RouterLink } from '@angular/router';
 })
 export class OrganizationProcedures {
   protected readonly facade = inject(OrganizationProceduresFacade);
+  protected readonly lotLink = lotDetailLink;
+  protected readonly noticeLink = noticeDetailLink;
   private readonly viewportScroller = inject(ViewportScroller);
 
   onPaginatorPageChange(event: PageEvent): void {

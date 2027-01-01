@@ -6,6 +6,7 @@ import {
   input,
   numberAttribute,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { PageEvent } from '@angular/material/paginator';
 import { Sort } from '@angular/material/sort';
 import { Router } from '@angular/router';
@@ -19,6 +20,7 @@ import { paginatedSizes } from '@shared/config/tables/paginated-sizes.config';
 import { SettledContract, SettledContractSort } from '@shared/models/settled-contracts.model';
 import { SettledContractFilters } from '@components/ui/settled-contract-filters/settled-contract-filters';
 import { PageCardShell } from '@shared/ui/wrappers/page-card-shell/page-card-shell';
+import { contractDetailLink } from '@shared/utils/detail-links';
 
 @Component({
   imports: [PageCardShell, DataTable, SettledContractFilters],
@@ -47,9 +49,17 @@ export class SettledContracts {
   protected readonly rows = computed(() => this.settledContracts()?.data ?? []);
   protected readonly meta = computed(() => this.settledContracts()?.meta);
   protected readonly pageSizeOptions = paginatedSizes;
-  protected readonly rowLink = (c: SettledContract): (string | number)[] => ['/zmluvy', c.id];
+  protected readonly rowLink = contractDetailLink;
   protected readonly rowKey = (c: SettledContract): number => c.id;
   protected readonly filterForm = this.facade.getInitialFilterValues();
+
+  protected readonly contractTypes = toSignal(this.facade.getContractTypes(), {
+    initialValue: [],
+  });
+
+  protected readonly procedureTypes = toSignal(this.facade.getProcedureTypes(), {
+    initialValue: [],
+  });
 
   private readonly state = this.facade.connectSettledContracts(this.pageState, this.filterForm);
 
@@ -59,6 +69,9 @@ export class SettledContracts {
   protected readonly reloadSettledContracts = this.state.reload;
   protected readonly hasActiveFilters = this.state.hasActiveFilters;
   protected readonly buyers = this.state.buyers;
+  protected readonly suppliers = this.state.suppliers;
+  protected readonly cpv = this.state.cpv;
+  protected readonly nuts = this.state.nuts;
 
   private readonly kpis = this.facade.connectKpis();
 

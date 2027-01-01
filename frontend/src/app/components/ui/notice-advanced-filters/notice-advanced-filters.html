@@ -3,8 +3,20 @@
 <app-filter-select label="Druh zákazky" [options]="contractTypes()" [control]="f.contract_type" />
 <app-filter-select label="Postup" [options]="procedureTypes()" [control]="f.procedure_type" />
 
-<app-search-field placeholder="CPV kód, napr. 45" [control]="f.cpv" />
-<app-search-field placeholder="Región NUTS, napr. SK023" [control]="f.nuts" />
+<app-filter-autocomplete
+  label="CPV kód"
+  [control]="f.cpv"
+  [options]="cpv().options()"
+  [selected]="cpv().selected()"
+  (queryChange)="cpv().onQuery($event)"
+/>
+<app-filter-autocomplete
+  label="Región NUTS"
+  [control]="f.nuts"
+  [options]="nuts().options()"
+  [selected]="nuts().selected()"
+  (queryChange)="nuts().onQuery($event)"
+/>
 
 <app-filter-autocomplete
   label="Obstarávateľ"

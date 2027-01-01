@@ -5,7 +5,7 @@ import { NoticeService } from '@generated';
 @Service()
 export class NoticeDetailFacade {
   private readonly noticeService = inject(NoticeService);
-  public noticeId = signal<number>(0);
+  public noticeId = signal<string>('');
   private readonly noticeDetail = rxResource({
     params: () => this.noticeId() || undefined,
     stream: ({ params }) => this.noticeService.v1NoticesShow({ notice: params }),

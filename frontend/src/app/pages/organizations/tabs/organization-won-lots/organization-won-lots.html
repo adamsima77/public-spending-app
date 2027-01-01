@@ -32,7 +32,7 @@
               <div class="head" panelHeader>
                 <div class="head-main">
                   <h3 class="head-title">
-                    <a [routerLink]="['/casti-zakazky', lot.id]" (click)="$event.stopPropagation()">
+                    <a [routerLink]="lotLink(lot)" (click)="$event.stopPropagation()">
                       {{ lot.title ?? 'Bez názvu' }}
                     </a>
                   </h3>
@@ -198,11 +198,11 @@
                       <p class="meta">
                         @if (notice.notice_type_definition; as type) {
                           <app-meta-item icon="description">
-                            <a [routerLink]="['/oznamenia', notice.id]">{{ type.label_sk }}</a>
+                            <a [routerLink]="noticeLink(notice)">{{ type.label_sk }}</a>
                           </app-meta-item>
                         } @else {
                           <app-meta-item icon="description">
-                            <a [routerLink]="['/oznamenia', notice.id]">{{ notice.notice_id }}</a>
+                            <a [routerLink]="noticeLink(notice)">{{ notice.notice_id }}</a>
                           </app-meta-item>
                         }
                         @if (notice.published_at; as published) {
@@ -286,7 +286,7 @@
       @for (org of tender.organizations ?? []; track org.id; let last = $last) {
         {{ org.name ?? '—' }}{{ last ? '' : ', ' }}
       } @empty {
-        {{ tender.tender_ref }}
+        <a [routerLink]="tenderLink(tender)">{{ tender.tender_ref }}</a>
       }
     </ng-container>
     <ng-container subValue>

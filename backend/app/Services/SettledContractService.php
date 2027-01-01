@@ -11,12 +11,15 @@ use App\DTOs\SettledContractKpiData;
 use App\DTOs\SettledContractKpiFilters;
 use App\DTOs\SettledContractMonthlyData;
 use App\DTOs\SettledContractReachData;
+use App\Models\LotResult;
 use App\Models\Organization;
 use App\Models\SettledContract;
 use App\Services\Cache\RemembersByVersion;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class SettledContractService
 {
@@ -94,6 +97,9 @@ class SettledContractService
             $query->current();
         }
 
+        $this->applyProcedureFilters($query, $filters);
+        $this->applyTenderFilters($query, $filters);
+
         $allowedSorts = [
             'conclusion_date',
             'title',
@@ -125,6 +131,14 @@ class SettledContractService
             'has_url' => $filters->hasUrl,
             'has_tenders' => $filters->hasTenders,
             'only_current' => $filters->onlyCurrent,
+            'supplier_id' => $filters->supplierId,
+            'contract_type' => $filters->contractTypes,
+            'procedure_type' => $filters->procedureTypes,
+            'cpv' => $filters->cpv,
+            'nuts' => $filters->nuts,
+            'value_from' => $filters->valueFrom,
+            'value_to' => $filters->valueTo,
+            'single_bid' => $filters->singleBid,
             'sort' => $sort,
             'direction' => $direction,
             'page' => $filters->pagination->page,
@@ -161,6 +175,64 @@ class SettledContractService
         );
 
         return $settledContract;
+    }
+
+    public function resolveRouteIdentifier(string $identifier): SettledContract
+    {
+        if (ctype_digit($identifier)) {
+            return SettledContract::query()->findOrFail((int) $identifier);
+        }
+
+        if (str_contains($identifier, '~')) {
+            [$noticeId, $versionOrContractRef, $contractRef] = array_pad(explode('~', $identifier, 3), 3, null);
+
+            if ($noticeId === '' || $versionOrContractRef === null) {
+                abort(404);
+            }
+
+            return $this->findContractByExternalIdentifierParts($noticeId, $versionOrContractRef, $contractRef);
+        }
+
+        $parts = explode('-', $identifier);
+
+        if (count($parts) < 2) {
+            abort(404);
+        }
+
+        for ($noticeEnd = count($parts) - 2; $noticeEnd > 0; $noticeEnd--) {
+            $noticeId = implode('-', array_slice($parts, 0, $noticeEnd));
+            $version = $parts[$noticeEnd];
+
+            if (! ctype_digit($version)) {
+                continue;
+            }
+
+            $contract = $this->findContractByExternalIdentifierParts(
+                $noticeId,
+                $version,
+                implode('-', array_slice($parts, $noticeEnd + 1)),
+                false,
+            );
+
+            if ($contract !== null) {
+                return $contract;
+            }
+        }
+
+        for ($noticeEnd = count($parts) - 1; $noticeEnd > 0; $noticeEnd--) {
+            $contract = $this->findContractByExternalIdentifierParts(
+                implode('-', array_slice($parts, 0, $noticeEnd)),
+                implode('-', array_slice($parts, $noticeEnd)),
+                null,
+                false,
+            );
+
+            if ($contract !== null) {
+                return $contract;
+            }
+        }
+
+        abort(404);
     }
 
     public function getKpis(SettledContractKpiFilters $filters): SettledContractKpiData
@@ -241,6 +313,83 @@ class SettledContractService
         );
     }
 
+    private function findContractByExternalIdentifierParts(
+        string $noticeId,
+        string $versionOrContractRef,
+        ?string $contractRef,
+        bool $failOnMissing = true,
+    ): ?SettledContract {
+        $query = SettledContract::query()
+            ->where('notice_id', $noticeId)
+            ->whereHas('notice', function (Builder $query) use ($noticeId, $versionOrContractRef, $contractRef): void {
+                $query->where('notice_id', $noticeId);
+
+                if ($contractRef === null) {
+                    $query->current();
+                } else {
+                    if (! ctype_digit($versionOrContractRef)) {
+                        abort(404);
+                    }
+
+                    $query->where('notice_version', (int) $versionOrContractRef);
+                }
+            })
+            ->where('contract_ref', $contractRef ?? $versionOrContractRef);
+
+        return $failOnMissing ? $query->firstOrFail() : $query->first();
+    }
+
+    /** @param Builder<SettledContract> $query */
+    private function applyProcedureFilters(Builder $query, SettledContractFilters $filters): void
+    {
+        if (! $filters->contractTypes && ! $filters->procedureTypes && $filters->cpv === null && $filters->nuts === null) {
+            return;
+        }
+
+        $query->whereHas('notice.procedure', function (Builder $q) use ($filters): void {
+            $q->when($filters->contractTypes, fn(Builder $w, array $codes) => $w->whereIn('contract_type', $codes))
+                ->when($filters->procedureTypes, fn(Builder $w, array $codes) => $w->whereIn('procedure_type', $codes))
+                ->when($filters->cpv, fn(Builder $w, string $cpv) => $w->where('main_cpv', 'like', $cpv . '%'))
+                ->when($filters->nuts, fn(Builder $w, string $nuts) => $w->where('nuts_code', 'like', $nuts . '%'));
+        });
+    }
+
+    /** @param Builder<SettledContract> $query */
+    private function applyTenderFilters(Builder $query, SettledContractFilters $filters): void
+    {
+        if ($filters->supplierId !== null) {
+            $query->whereHas(
+                'tenders.organizations',
+                fn(Builder $q) => $q->where('organizations.id', $filters->supplierId),
+            );
+        }
+
+        if ($filters->valueFrom !== null || $filters->valueTo !== null) {
+            $query->whereIn('settled_contracts.id', $this->contractIdsByValue($filters->valueFrom, $filters->valueTo));
+        }
+
+        if ($filters->singleBid === true) {
+            $query->whereHas('tenders', fn(Builder $q) => $q->whereExists(
+                LotResult::query()
+                    ->whereColumn('lot_results.lot_id', 'lot_tenders.lot_id')
+                    ->whereColumn('lot_results.notice_record_id', 'lot_tenders.notice_record_id')
+                    ->whereHas('totalTendersStat', fn(Builder $stat) => $stat->where('count', 1)),
+            ));
+        }
+    }
+
+    private function contractIdsByValue(?float $from, ?float $to): QueryBuilder
+    {
+        return DB::table('settled_contract_tenders')
+            ->join('lot_tenders', 'lot_tenders.id', '=', 'settled_contract_tenders.lot_tender_id')
+            ->select('settled_contract_tenders.settled_contract_id')
+            ->groupBy('settled_contract_tenders.settled_contract_id')
+            ->havingRaw("BOOL_AND(COALESCE(lot_tenders.tender_currency, '') = 'EUR')")
+            ->havingRaw('COUNT(*) = COUNT(lot_tenders.tender_value)')
+            ->when($from !== null, fn(QueryBuilder $q) => $q->havingRaw('SUM(lot_tenders.tender_value) >= ?', [$from]))
+            ->when($to !== null, fn(QueryBuilder $q) => $q->havingRaw('SUM(lot_tenders.tender_value) <= ?', [$to]));
+    }
+
     /** @return Builder<SettledContract> */
     private function baseQuery(?int $buyerId): Builder
     {
@@ -297,8 +446,6 @@ class SettledContractService
     }
 
     /**
-     * Contracts concluded per month for the last 12 months (PostgreSQL).
-     *
      * @return array<int, SettledContractMonthlyData>
      */
     private function monthlyTrend(?int $buyerId): array

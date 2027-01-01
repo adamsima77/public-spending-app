@@ -54,7 +54,7 @@
               <div class="head" panelHeader>
                 <div class="head-main">
                   <h3 class="head-title">
-                    <a [routerLink]="['/zmluvy', contract.id]" (click)="$event.stopPropagation()">
+                    <a [routerLink]="contractLink(contract)" (click)="$event.stopPropagation()">
                       {{ contract.title ?? contract.contract_number ?? contract.contract_ref }}
                     </a>
                   </h3>
@@ -121,8 +121,8 @@
                       </app-info-row>
                       @if (buyerOrg; as org) {
                         <app-info-row label="Obstarávateľ">
-                          @if (org.id !== facade.organizationId()) {
-                            <a [routerLink]="['/organizacie', org.id]">{{ org.name }}</a>
+                          @if (organizationLink(org)[1] !== facade.organizationId()) {
+                            <a [routerLink]="organizationLink(org)">{{ org.name }}</a>
                           } @else {
                             {{ org.name }}
                           }
@@ -152,8 +152,8 @@
                         @for (org of view.suppliers; track org.id) {
                           <app-sub-item>
                             <ng-container subTitle>
-                              @if (org.id !== facade.organizationId()) {
-                                <a [routerLink]="['/organizacie', org.id]">{{ org.name ?? '—' }}</a>
+                              @if (organizationLink(org)[1] !== facade.organizationId()) {
+                                <a [routerLink]="organizationLink(org)">{{ org.name ?? '—' }}</a>
                               } @else {
                                 {{ org.name ?? '—' }}
                               }
@@ -178,7 +178,7 @@
                           <app-sub-item>
                             <ng-container subTitle>
                               <span class="lot-reference">{{ lot.lot_reference }}</span>
-                              <a [routerLink]="['/casti-zakazky', lot.id]">
+                              <a [routerLink]="lotLink(lot, procedure?.procedure_identifier)">
                                 {{ lot.title ?? 'Bez názvu' }}
                               </a>
                             </ng-container>
@@ -201,7 +201,7 @@
                         }
                         <app-meta-item class="identifier">
                           <span class="identifier-label">ID oznámenia:</span>
-                          <a [routerLink]="['/oznamenia', n.id]">{{ n.notice_id }}</a>
+                          <a [routerLink]="noticeLink(n)">{{ n.notice_id }}</a>
                         </app-meta-item>
                       </p>
                     </app-detail-section>

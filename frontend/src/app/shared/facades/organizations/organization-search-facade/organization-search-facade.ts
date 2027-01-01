@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { OrganizationFacade } from '@shared/facades/organizations/list-facade/organization-facade';
 import { Organization } from '@shared/models/organizations.model';
+import { organizationDetailLink } from '@shared/utils/detail-links';
 
 export type OrganizationSearchValue = string | Organization;
 
@@ -54,7 +55,7 @@ export class OrganizationSearchFacade {
   }
 
   public openOrganization(organization: Organization): void {
-    void this.router.navigate(['/organizacie', organization.id]);
+    void this.router.navigate(organizationDetailLink(organization));
   }
 
   public openList(value: OrganizationSearchValue): void {

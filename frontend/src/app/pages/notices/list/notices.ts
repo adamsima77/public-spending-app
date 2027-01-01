@@ -20,6 +20,7 @@ import { PageParams, PageSize, toPageSize } from '@shared/config/tables/models/p
 import { paginatedSizes } from '@shared/config/tables/paginated-sizes.config';
 import { Notice, NoticeSort } from '@shared/models/notices.model';
 import { PageCardShell } from '@shared/ui/wrappers/page-card-shell/page-card-shell';
+import { noticeDetailLink } from '@shared/utils/detail-links';
 
 @Component({
   imports: [PageCardShell, DataTable, NoticeFilters],
@@ -38,6 +39,8 @@ export class Notices {
   readonly direction = input<'asc' | 'desc' | null>(null);
   protected readonly buyers = this.noticeFacade.connectBuyers();
   protected readonly suppliers = this.noticeFacade.connectSuppliers();
+  protected readonly cpv = this.noticeFacade.connectCpvCodes();
+  protected readonly nuts = this.noticeFacade.connectNutCodes();
 
   private readonly pageState = computed<PageParams<NoticeSort>>(() => ({
     page: this.page(),
@@ -58,7 +61,7 @@ export class Notices {
   protected readonly rows = computed(() => this.notices()?.data ?? []);
   protected readonly meta = computed(() => this.notices()?.meta);
   protected readonly pageSizeOptions = paginatedSizes;
-  protected readonly rowLink = (notice: Notice): (string | number)[] => ['/oznamenia', notice.id];
+  protected readonly rowLink = noticeDetailLink;
   protected readonly rowKey = (notice: Notice): number => notice.id;
   protected readonly noticeTypeFilters = toSignal(this.noticeFacade.getNoticeTypes(), {
     initialValue: [],

@@ -32,7 +32,7 @@
         <p class="meta">
           @if (buyer; as org) {
             <app-meta-item icon="domain">
-              <a [routerLink]="['/organizacie', org.id]">{{ org.name }}</a>
+              <a [routerLink]="organizationLink(org)">{{ org.name }}</a>
             </app-meta-item>
           }
           @if (notice.published_at; as published) {
@@ -48,9 +48,7 @@
           <mat-icon>info</mat-icon>
           <span>
             Toto je staršia verzia oznámenia.
-            <a [routerLink]="['/oznamenia', newer.id]"
-              >Zobraziť verziu {{ newer.notice_version }}</a
-            >
+            <a [routerLink]="noticeLink(newer)">Zobraziť verziu {{ newer.notice_version }}</a>
           </span>
         </div>
       }
@@ -134,9 +132,13 @@
                           @for (winner of item.winners; track winner.organization?.id) {
                             <app-sub-item>
                               <ng-container subTitle>
-                                <a [routerLink]="['/organizacie', winner.organization?.id]">
-                                  {{ winner.organization?.name ?? '—' }}
-                                </a>
+                                @if (winner.organization; as organization) {
+                                  <a [routerLink]="organizationLink(organization)">
+                                    {{ organization.name ?? '—' }}
+                                  </a>
+                                } @else {
+                                  —
+                                }
                               </ng-container>
                               @if (winner.winning_amount; as amount) {
                                 <p class="meta">
@@ -157,9 +159,7 @@
                             <app-sub-item>
                               <ng-container subTitle>
                                 @for (org of tender.organizations; track org.id; let last = $last) {
-                                  <a [routerLink]="['/organizacie', org.id]">{{
-                                    org.name ?? '—'
-                                  }}</a
+                                  <a [routerLink]="organizationLink(org)">{{ org.name ?? '—' }}</a
                                   >{{ last ? '' : ', ' }}
                                 }
                               </ng-container>
@@ -169,6 +169,9 @@
                                     Poradie: {{ tender.rank }}
                                   </app-meta-item>
                                 }
+                                <app-meta-item icon="tag">
+                                  <a [routerLink]="tenderLink(tender)">{{ tender.tender_ref }}</a>
+                                </app-meta-item>
                                 @if (tender.tender_value; as value) {
                                   <app-meta-item icon="payments">
                                     {{ value | number: '1.0-2' }} {{ tender.tender_currency }}
@@ -185,7 +188,10 @@
                         </app-sub-list>
                       }
 
-                      <a class="panel-link" [routerLink]="['/casti-zakaziek', item.lot.id]">
+                      <a
+                        class="panel-link"
+                        [routerLink]="lotLink(item.lot, procedure?.procedure_identifier)"
+                      >
                         Detail časti zákazky
                         <mat-icon>arrow_forward</mat-icon>
                       </a>
@@ -202,7 +208,7 @@
                 @for (contract of contracts; track contract.id) {
                   <app-sub-item>
                     <ng-container subTitle>
-                      <a [routerLink]="['/zmluvy', contract.id]">
+                      <a [routerLink]="contractLink(contract)">
                         {{ contract.title ?? contract.contract_number ?? contract.contract_ref }}
                       </a>
                     </ng-container>
@@ -253,7 +259,7 @@
             <app-detail-section title="Obstarávanie">
               <app-info-list>
                 <app-info-row label="Názov">
-                  <a [routerLink]="['/obstaravania', proc.id]">{{ proc.title ?? '—' }}</a>
+                  {{ proc.title ?? '—' }}
                 </app-info-row>
                 <app-info-row label="Postup">
                   {{ proc.procedure_type_definition?.label_sk ?? proc.procedure_type ?? '—' }}
@@ -283,7 +289,7 @@
                     @if (version.id === notice.id) {
                       <span>Verzia {{ version.notice_version }} (aktuálne zobrazená)</span>
                     } @else {
-                      <a [routerLink]="['/oznamenia', version.id]">
+                      <a [routerLink]="noticeLink(version)">
                         Verzia {{ version.notice_version }}
                       </a>
                     }
@@ -303,7 +309,7 @@
                       @if (item.id === notice.id) {
                         <span>{{ item.notice_type_definition?.label_sk ?? item.notice_type }}</span>
                       } @else {
-                        <a [routerLink]="['/oznamenia', item.id]">
+                        <a [routerLink]="noticeLink(item)">
                           {{ item.notice_type_definition?.label_sk ?? item.notice_type }}
                         </a>
                       }

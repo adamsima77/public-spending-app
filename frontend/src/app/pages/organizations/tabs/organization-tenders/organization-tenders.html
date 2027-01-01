@@ -35,7 +35,7 @@
                   <h3 class="head-title">
                     @if (lot; as item) {
                       <a
-                        [routerLink]="['/casti-zakazky', item.id]"
+                        [routerLink]="lotLink(item, procedure?.procedure_identifier)"
                         (click)="$event.stopPropagation()"
                       >
                         {{ item.title ?? 'Bez názvu' }}
@@ -88,7 +88,7 @@
                       }
                       <app-info-row label="Časť zákazky">
                         @if (lot; as item) {
-                          <a [routerLink]="['/casti-zakazky', item.id]">
+                          <a [routerLink]="lotLink(item, procedure?.procedure_identifier)">
                             {{ item.title ?? '—' }}
                           </a>
                         } @else {
@@ -127,7 +127,9 @@
                               : '—'
                         }}
                       </app-info-row>
-                      <app-info-row label="Referencia ponuky">{{ tender.tender_ref }}</app-info-row>
+                      <app-info-row label="Referencia ponuky">
+                        <a [routerLink]="tenderLink(tender)">{{ tender.tender_ref }}</a>
+                      </app-info-row>
                     </app-info-list>
                   </app-detail-section>
                 </div>

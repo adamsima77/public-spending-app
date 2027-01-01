@@ -5,7 +5,7 @@ import { NoticeLotResource, OrganizationResource, SettledContractService } from 
 @Service()
 export class ContractsDetail {
   private settledContractService = inject(SettledContractService);
-  public readonly settledContractId = signal<number>(0);
+  public readonly settledContractId = signal<string>('');
 
   private readonly settledContractDetail = rxResource({
     params: () => this.settledContractId() || undefined,

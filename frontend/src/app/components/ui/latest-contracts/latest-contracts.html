@@ -18,7 +18,7 @@
       @for (contract of contracts.value()?.data; track contract.id) {
         <li class="list__item">
           <div class="list__main">
-            <a class="list__link" [routerLink]="['/zmluvy', contract.id]">
+            <a class="list__link" [routerLink]="contractLink(contract)">
               {{ contract.title ?? 'Bez názvu' }}
             </a>
             @if (contract.contract_number) {

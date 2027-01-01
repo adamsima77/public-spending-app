@@ -19,6 +19,12 @@ import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { RouterLink } from '@angular/router';
 import { toPageSize } from '@shared/config/tables/models/paginated.model';
+import {
+  contractDetailLink,
+  lotDetailLink,
+  noticeDetailLink,
+  organizationDetailLink,
+} from '@shared/utils/detail-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +55,10 @@ import { toPageSize } from '@shared/config/tables/models/paginated.model';
 })
 export class OrganizationContracts {
   protected readonly facade = inject(OrganizationContractsFacade);
+  protected readonly contractLink = contractDetailLink;
+  protected readonly lotLink = lotDetailLink;
+  protected readonly noticeLink = noticeDetailLink;
+  protected readonly organizationLink = organizationDetailLink;
   private readonly viewportScroller = inject(ViewportScroller);
 
   onPaginatorPageChange(event: PageEvent): void {

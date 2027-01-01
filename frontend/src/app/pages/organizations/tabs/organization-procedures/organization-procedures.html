@@ -193,7 +193,7 @@
                           <app-sub-item>
                             <ng-container subTitle>
                               <span class="lot-reference">{{ lot.lot_reference }}</span>
-                              <a [routerLink]="['/casti-zakazky', lot.id]">
+                              <a [routerLink]="lotLink(lot, procedure.procedure_identifier)">
                                 {{ lot.title ?? 'Bez názvu' }}
                               </a>
                             </ng-container>
@@ -299,7 +299,7 @@
                         @for (notice of notices; track notice.id) {
                           <app-sub-item>
                             <ng-container subTitle>
-                              <a [routerLink]="['/oznamenia', notice.id]">
+                              <a [routerLink]="noticeLink(notice)">
                                 {{ notice.title ?? notice.notice_id }}
                               </a>
                             </ng-container>

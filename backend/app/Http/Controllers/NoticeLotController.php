@@ -8,6 +8,7 @@ use App\Http\Requests\NoticeLotIndexRequest;
 use App\Http\Resources\NoticeLotResource;
 use App\Models\NoticeLot;
 use App\Services\NoticeLotService;
+use Dedoc\Scramble\Attributes\PathParameter;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class NoticeLotController extends Controller
@@ -25,6 +26,7 @@ class NoticeLotController extends Controller
     /**
      * Display the specified resource.
      */
+    #[PathParameter('noticeLot', type: 'string', infer: false)]
     public function show(NoticeLot $noticeLot, NoticeLotService $noticeLotService): NoticeLotResource
     {
         return new NoticeLotResource($noticeLotService->getNoticeLotDetail($noticeLot));

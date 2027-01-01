@@ -18,7 +18,7 @@
       @for (notice of notices.value()?.data; track notice.id) {
         <li class="list__item">
           <div class="list__main">
-            <a class="list__link" [routerLink]="['/oznamenia', notice.id]">
+            <a class="list__link" [routerLink]="noticeLink(notice)">
               {{ notice.title ?? 'Bez názvu' }}
             </a>
             @if (notice.notice_id) {

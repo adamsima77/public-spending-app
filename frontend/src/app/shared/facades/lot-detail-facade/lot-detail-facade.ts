@@ -5,7 +5,7 @@ import { NoticeLotService } from '@generated';
 @Service()
 export class LotDetailFacade {
   private noticeLotService = inject(NoticeLotService);
-  public lotId = signal<number>(0);
+  public lotId = signal<string>('');
 
   private readonly lotDetail = rxResource({
     params: () => this.lotId() || undefined,

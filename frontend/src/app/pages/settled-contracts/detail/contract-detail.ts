@@ -14,6 +14,7 @@ import { ContentCardShell } from '@shared/ui/wrappers/content-card-shell/content
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { StatusLabel } from '@shared/ui/data-display/status-label/status-label';
 import { EllipsisDirective } from '@shared/directives/ellipsis.directive';
+import { lotDetailLink, organizationDetailLink } from '@shared/utils/detail-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,10 +41,12 @@ import { EllipsisDirective } from '@shared/directives/ellipsis.directive';
 })
 export class ContractDetail {
   protected readonly contractsDetail = inject(ContractsDetail);
+  protected readonly lotLink = lotDetailLink;
+  protected readonly organizationLink = organizationDetailLink;
 
   readonly id = input.required<string>();
 
   private readonly watchId = effect(() => {
-    this.contractsDetail.settledContractId.set(Number(this.id()));
+    this.contractsDetail.settledContractId.set(this.id());
   });
 }

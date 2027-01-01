@@ -8,7 +8,6 @@ import { FilterOption } from '@shared/ui/filters/models/filter-option.model';
 import { FilterSelect } from '@shared/ui/filters/filter-select/filter-select';
 import { FilterAutocomplete } from '@shared/ui/filters/filter-autocomplete/filter-autocomplete';
 import { FilterRangeSlider } from '@shared/ui/filters/filter-range-slider/filter-range-slider';
-import { SearchField } from '@shared/ui/filters/search-field/search-field';
 import { FilterBoolean } from '@shared/ui/filters/filter-boolean/filter-boolean';
 import { FilterLookup } from '@shared/ui/filters/models/filter-lookup.model';
 
@@ -20,7 +19,6 @@ import { FilterLookup } from '@shared/ui/filters/models/filter-lookup.model';
     MatSelectModule,
     FilterSelect,
     FilterAutocomplete,
-    SearchField,
     FilterRangeSlider,
     FilterBoolean,
   ],
@@ -33,6 +31,8 @@ export class NoticeAdvancedFilters {
   readonly form = input.required<NoticeFilterForm>();
   readonly buyers = input.required<FilterLookup>();
   readonly suppliers = input.required<FilterLookup>();
+  readonly cpv = input.required<FilterLookup>();
+  readonly nuts = input.required<FilterLookup>();
   protected readonly formatEur = (v: number): string =>
     `${new Intl.NumberFormat('sk-SK').format(v)} €`;
 

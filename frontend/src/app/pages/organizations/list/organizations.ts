@@ -24,6 +24,7 @@ import { MatCardModule } from '@angular/material/card';
 import { roleOptions } from '@shared/config/filters/organization-role.config';
 import { OrganizationFilters } from '@components/ui/organization-filters/organization-filters';
 import { PageCardShell } from '@shared/ui/wrappers/page-card-shell/page-card-shell';
+import { organizationDetailLink } from '@shared/utils/detail-links';
 
 @Component({
   imports: [
@@ -60,7 +61,7 @@ export class Organizations {
   protected readonly rows = computed(() => this.organizations()?.data ?? []);
   protected readonly meta = computed(() => this.organizations()?.meta);
   protected readonly pageSizeOptions = paginatedSizes;
-  protected readonly rowLink = (org: Organization): (string | number)[] => ['/organizacie', org.id];
+  protected readonly rowLink = organizationDetailLink;
   protected readonly roleFilterOptions = roleOptions;
 
   protected readonly companySizeFilters = toSignal(this.organizationFacade.getCompanySizes(), {

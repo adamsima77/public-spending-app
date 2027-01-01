@@ -24,6 +24,7 @@ import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
 import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader';
 import { PercentPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { lotDetailLink, noticeDetailLink, tenderDetailLink } from '@shared/utils/detail-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,6 +57,9 @@ import { RouterLink } from '@angular/router';
 })
 export class OrganizationWonLots {
   protected readonly facade = inject(OrganizationWonLotsFacade);
+  protected readonly lotLink = lotDetailLink;
+  protected readonly noticeLink = noticeDetailLink;
+  protected readonly tenderLink = tenderDetailLink;
   private readonly viewportScroller = inject(ViewportScroller);
 
   onPaginatorPageChange(event: PageEvent): void {

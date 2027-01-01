@@ -35,7 +35,7 @@
         <p class="meta">
           @if (buyer; as org) {
             <app-meta-item icon="domain">
-              <a [routerLink]="['/organizacie', org.id]">{{ org.name }}</a>
+              <a [routerLink]="organizationLink(org)">{{ org.name }}</a>
             </app-meta-item>
           }
           @if (contract.conclusion_date; as date) {
@@ -82,7 +82,7 @@
                 @for (org of suppliers; track org.id) {
                   <app-sub-item>
                     <ng-container subTitle>
-                      <a [routerLink]="['/organizacie', org.id]">{{ org.name ?? '—' }}</a>
+                      <a [routerLink]="organizationLink(org)">{{ org.name ?? '—' }}</a>
                     </ng-container>
                     @if (org.cin) {
                       <p class="meta">
@@ -102,7 +102,7 @@
                   <app-sub-item>
                     <ng-container subTitle>
                       <span class="lot-reference">{{ lot.lot_reference }}</span>
-                      <a [routerLink]="['/casti-zakazky', lot.id]">
+                      <a [routerLink]="lotLink(lot, procedure?.procedure_identifier)">
                         {{ lot.title ?? 'Bez názvu' }}
                       </a>
                     </ng-container>
@@ -129,7 +129,7 @@
               <app-info-row label="Referencia">{{ contract.contract_ref }}</app-info-row>
               @if (buyer; as org) {
                 <app-info-row label="Obstarávateľ">
-                  <a [routerLink]="['/organizacie', org.id]">{{ org.name }}</a>
+                  <a [routerLink]="organizationLink(org)">{{ org.name }}</a>
                 </app-info-row>
               }
               @if (procedure?.title; as title) {

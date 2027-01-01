@@ -36,6 +36,8 @@ export class NoticeFilters implements OnInit {
   readonly procedureTypes = input.required<readonly FilterOption[]>();
   readonly buyers = input.required<FilterLookup>();
   readonly suppliers = input.required<FilterLookup>();
+  readonly cpv = input.required<FilterLookup>();
+  readonly nuts = input.required<FilterLookup>();
   protected advancedOpen = false;
 
   ngOnInit(): void {

@@ -28,6 +28,30 @@ class NoticeService
         return $notice->load($this->detailRelations());
     }
 
+    public function resolveRouteIdentifier(string $identifier): Notice
+    {
+        if (ctype_digit($identifier)) {
+            return Notice::query()->findOrFail((int) $identifier);
+        }
+
+        if (str_contains($identifier, '~')) {
+            [$noticeId, $version] = array_pad(explode('~', $identifier, 2), 2, null);
+        } elseif (preg_match('/^(.*)-(\d+)$/', $identifier, $matches)) {
+            [, $noticeId, $version] = $matches;
+        } else {
+            abort(404);
+        }
+
+        if ($version === null || ! ctype_digit($version)) {
+            abort(404);
+        }
+
+        return Notice::query()
+            ->where('notice_id', $noticeId)
+            ->where('notice_version', (int) $version)
+            ->firstOrFail();
+    }
+
     /** @return LengthAwarePaginator<int, Notice> */
     public function getNotices(NoticeFilters $filters): LengthAwarePaginator
     {
@@ -220,10 +244,12 @@ class NoticeService
             'lotResults.nonAwardReason',
             'lotResults.submissionStats',
             'lotTenders' => fn($q) => $q->withIsWinner()->orderBy('rank'),
+            'lotTenders.notice',
             'lotTenders.lot',
             'lotTenders.organizations',
             'lotTenders.subcontractingApplicability',
             'lotTenders.settledContracts',
+            'settledContracts.notice',
             'lotSuppliers.organization',
             'settledContracts.tenders.organizations',
         ];

@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BuyerOptionsRequest;
+use App\Http\Requests\CodeOptionsRequest;
 use App\Http\Resources\BuyerOptionResource;
 use App\Http\Resources\CodelistResource;
+use App\Http\Resources\CpvCodeResource;
+use App\Http\Resources\NutCodeResource;
 use App\Http\Resources\OrganizationCountryResource;
 use App\Services\CodelistService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -148,6 +151,24 @@ class FilterController extends Controller
     ): AnonymousResourceCollection {
         return BuyerOptionResource::collection(
             $codelistService->buyers($request->toDto()),
+        );
+    }
+
+    public function cpvCodes(
+        CodeOptionsRequest $request,
+        CodelistService $codelistService,
+    ): AnonymousResourceCollection {
+        return CpvCodeResource::collection(
+            $codelistService->cpvCodes($request->toDto()),
+        );
+    }
+
+    public function nutCodes(
+        CodeOptionsRequest $request,
+        CodelistService $codelistService,
+    ): AnonymousResourceCollection {
+        return NutCodeResource::collection(
+            $codelistService->nutCodes($request->toDto()),
         );
     }
 }

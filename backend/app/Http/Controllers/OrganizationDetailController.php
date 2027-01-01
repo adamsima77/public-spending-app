@@ -16,10 +16,12 @@ use App\Http\Resources\SettledContractResource;
 use App\Http\Resources\SupplierStatsResource;
 use App\Models\Organization;
 use App\Services\OrganizationDetailService;
+use Dedoc\Scramble\Attributes\PathParameter;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class OrganizationDetailController extends Controller
 {
+    #[PathParameter('organization', type: 'string', infer: false)]
     public function summary(
         Organization $organization,
         OrganizationDetailService $service,
@@ -29,6 +31,7 @@ class OrganizationDetailController extends Controller
         );
     }
 
+    #[PathParameter('organization', type: 'string', infer: false)]
     public function procedures(
         OrganizationDetailRequest $request,
         Organization $organization,
@@ -39,6 +42,7 @@ class OrganizationDetailController extends Controller
         );
     }
 
+    #[PathParameter('organization', type: 'string', infer: false)]
     public function buyerStats(
         Organization $organization,
         OrganizationDetailService $service,
@@ -48,6 +52,7 @@ class OrganizationDetailController extends Controller
         );
     }
 
+    #[PathParameter('organization', type: 'string', infer: false)]
     public function wonLots(
         OrganizationDetailRequest $request,
         Organization $organization,
@@ -58,6 +63,7 @@ class OrganizationDetailController extends Controller
         );
     }
 
+    #[PathParameter('organization', type: 'string', infer: false)]
     public function supplierStats(
         Organization $organization,
         OrganizationDetailService $service,
@@ -67,6 +73,7 @@ class OrganizationDetailController extends Controller
         );
     }
 
+    #[PathParameter('organization', type: 'string', infer: false)]
     public function tenders(
         OrganizationDetailRequest $request,
         Organization $organization,
@@ -77,6 +84,7 @@ class OrganizationDetailController extends Controller
         );
     }
 
+    #[PathParameter('organization', type: 'string', infer: false)]
     public function contracts(
         OrganizationDetailRequest $request,
         Organization $organization,
@@ -87,6 +95,7 @@ class OrganizationDetailController extends Controller
         );
     }
 
+    #[PathParameter('organization', type: 'string', infer: false)]
     public function timeline(
         Organization $organization,
         OrganizationDetailService $service,

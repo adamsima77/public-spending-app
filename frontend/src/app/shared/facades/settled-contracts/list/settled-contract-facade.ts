@@ -1,6 +1,6 @@
 import { computed, effect, inject, linkedSignal, Service, signal, Signal } from '@angular/core';
-import { ActivatedRoute, Router, Params } from '@angular/router';
-import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, Params, ParamMap } from '@angular/router';
+import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup } from '@angular/forms';
 import {
   debounceTime,
@@ -14,7 +14,12 @@ import {
   filter,
   tap,
 } from 'rxjs';
-import { SettledContractService, SettledContractKpiResource } from '@generated';
+import {
+  SettledContractService,
+  SettledContractKpiResource,
+  CpvCodeResource,
+  NutCodeResource,
+} from '@generated';
 import {
   BuyerFilter,
   SettledContract,
@@ -27,6 +32,7 @@ import {
 import { PageHeaderKpi } from '@shared/ui/layout/page-header/models/page-header.model';
 import { PageParams, Paginated } from '@shared/config/tables/models/paginated.model';
 import { FilterOption } from '@shared/ui/filters/models/filter-option.model';
+import { FilterLookup } from '@shared/ui/filters/models/filter-lookup.model';
 import { FilterService } from '@generated';
 import { filtersEqual } from '@shared/utils/filters-equal.util';
 import { KPI_PLACEHOLDER } from '@shared/ui/layout/page-header/models/page-header.model';
@@ -49,20 +55,32 @@ export class SettledContractFacade {
   };
 
   public getInitialFilterValues(): SettledContractFilterForm {
-    const params = this.route.snapshot.queryParamMap;
+    const v = this.readFilters(this.route.snapshot.queryParamMap);
+    const text = (value: string): FormControl<string> =>
+      new FormControl(value, { nonNullable: true });
+    const list = (value: string[]): FormControl<string[]> =>
+      new FormControl(value, { nonNullable: true });
 
     return new FormGroup({
-      search: new FormControl(params.get('search') ?? '', { nonNullable: true }),
-      buyer_id: new FormControl(params.get('buyer_id') ?? '', { nonNullable: true }),
-      conclusion_from: new FormControl<string | Date | null>(params.get('conclusion_from') ?? '', {
+      search: text(v.search),
+      buyer_id: text(v.buyer_id),
+      conclusion_from: new FormControl<string | Date | null>(v.conclusion_from, {
         nonNullable: true,
       }),
-      conclusion_to: new FormControl<string | Date | null>(params.get('conclusion_to') ?? '', {
+      conclusion_to: new FormControl<string | Date | null>(v.conclusion_to, {
         nonNullable: true,
       }),
-      has_url: new FormControl(params.getAll('has_url'), { nonNullable: true }),
-      has_tenders: new FormControl(params.getAll('has_tenders'), { nonNullable: true }),
-      only_current: new FormControl(params.getAll('only_current'), { nonNullable: true }),
+      has_url: list(v.has_url),
+      has_tenders: list(v.has_tenders),
+      only_current: list(v.only_current),
+      supplier_id: text(v.supplier_id),
+      contract_type: list(v.contract_type),
+      procedure_type: list(v.procedure_type),
+      cpv: text(v.cpv),
+      nuts: text(v.nuts),
+      value_from: new FormControl(v.value_from),
+      value_to: new FormControl(v.value_to),
+      single_bid: new FormControl(v.single_bid),
     });
   }
 
@@ -76,18 +94,13 @@ export class SettledContractFacade {
     reload: () => boolean;
     hasActiveFilters: Signal<boolean>;
     buyers: BuyerFilter;
+    suppliers: FilterLookup;
+    cpv: FilterLookup;
+    nuts: FilterLookup;
   } {
     const queryFilters = toSignal(
       this.route.queryParamMap.pipe(
-        map((params): SettledContractFilterValues => ({
-          search: params.get('search') ?? '',
-          buyer_id: params.get('buyer_id') ?? '',
-          conclusion_from: params.get('conclusion_from') ?? '',
-          conclusion_to: params.get('conclusion_to') ?? '',
-          has_url: params.getAll('has_url'),
-          has_tenders: params.getAll('has_tenders'),
-          only_current: params.getAll('only_current'),
-        })),
+        map((params) => this.readFilters(params)),
         distinctUntilChanged(filtersEqual),
       ),
       { requireSync: true },
@@ -153,6 +166,16 @@ export class SettledContractFacade {
       },
     };
 
+    const suppliers = this.createSupplierLookup(computed(() => queryFilters().supplier_id));
+    const cpv = this.createCodeLookup(
+      computed(() => queryFilters().cpv),
+      (params) => this.filterService.v1CodelistsCpvCodes(params),
+    );
+    const nuts = this.createCodeLookup(
+      computed(() => queryFilters().nuts),
+      (params) => this.filterService.v1CodelistsNutCodes(params),
+    );
+
     const filterParams = computed(() => this.toFilterParams(queryFilters()));
     const requestParams = computed<SettledContractQueryParams>(() => ({
       ...pageState(),
@@ -178,20 +201,110 @@ export class SettledContractFacade {
       loading: settledContractsResource.isLoading,
       error: computed(() => settledContractsResource.error() !== undefined),
       reload: () => settledContractsResource.reload(),
-      hasActiveFilters: computed(() => {
-        const f = filterParams();
-
-        return (
-          f.search !== undefined ||
-          f.buyer_id !== undefined ||
-          f.conclusion_from !== undefined ||
-          f.conclusion_to !== undefined ||
-          f.has_url !== undefined ||
-          f.has_tenders !== undefined ||
-          f.only_current !== undefined
-        );
-      }),
+      hasActiveFilters: computed(() =>
+        Object.values(queryFilters()).some((value) =>
+          Array.isArray(value) ? value.length > 0 : value !== null && value !== '',
+        ),
+      ),
       buyers,
+      suppliers,
+      cpv,
+      nuts,
+    };
+  }
+
+  private createCodeLookup(
+    selectedCode: Signal<string>,
+    load: (params: { search?: string; selected_code?: string }) => Observable<{
+      data: (CpvCodeResource | NutCodeResource)[];
+    }>,
+  ): FilterLookup {
+    const query = signal('');
+    const search = toSignal(toObservable(query).pipe(debounceTime(250)), { initialValue: '' });
+
+    const resource = rxResource({
+      params: () => ({
+        search: search() || undefined,
+        selected_code: selectedCode() || undefined,
+      }),
+      stream: ({ params }) =>
+        load(params).pipe(
+          map(({ data }) =>
+            data.map(({ code, name_sk: nameSk }) => ({
+              value: code,
+              label: `${code} — ${nameSk}`,
+            })),
+          ),
+        ),
+    });
+
+    const options = linkedSignal<FilterOption[] | undefined, FilterOption[]>({
+      source: () => (resource.hasValue() ? resource.value() : undefined),
+      computation: (value, previous) => value ?? previous?.value ?? [],
+    });
+
+    const selected = computed(() => options().find((o) => o.value === selectedCode()) ?? null, {
+      equal: (a, b) => a?.value === b?.value,
+    });
+
+    return { options, selected, onQuery: (q) => query.set(q) };
+  }
+
+  private createSupplierLookup(supplierId: Signal<string>): FilterLookup {
+    const query = signal('');
+    const search = toSignal(toObservable(query).pipe(debounceTime(250)), { initialValue: '' });
+
+    const resource = rxResource({
+      params: () => ({
+        search: search() || undefined,
+        selected_id: Number(supplierId()) || undefined,
+      }),
+      stream: ({ params }) =>
+        this.filterService.v1CodelistsSuppliers(params).pipe(
+          map(({ data }) => data.map(({ id, name }) => ({ value: id, label: name }))),
+          catchError(() => of([])),
+        ),
+    });
+
+    const options = linkedSignal<FilterOption[] | undefined, FilterOption[]>({
+      source: () => (resource.hasValue() ? resource.value() : undefined),
+      computation: (value, previous) => value ?? previous?.value ?? [],
+    });
+
+    const selected = computed(() => options().find((o) => o.value === supplierId()) ?? null, {
+      equal: (a, b) => a?.value === b?.value,
+    });
+
+    return { options, selected, onQuery: (q) => query.set(q) };
+  }
+
+  private readFilters(params: ParamMap): SettledContractFilterValues {
+    const list = (key: 'contract_type' | 'procedure_type'): string[] =>
+      params.getAll(key).length ? params.getAll(key) : params.getAll(`${key}[]`);
+    const number = (key: 'value_from' | 'value_to'): number | null => {
+      const raw = params.get(key);
+      const parsed = Number(raw);
+
+      return raw && Number.isFinite(parsed) ? parsed : null;
+    };
+    const singleBid = params.get('single_bid');
+
+    return {
+      search: params.get('search') ?? '',
+      buyer_id: params.get('buyer_id') ?? '',
+      conclusion_from: params.get('conclusion_from') ?? '',
+      conclusion_to: params.get('conclusion_to') ?? '',
+      has_url: params.getAll('has_url'),
+      has_tenders: params.getAll('has_tenders'),
+      only_current: params.getAll('only_current'),
+      supplier_id: params.get('supplier_id') ?? '',
+      contract_type: list('contract_type'),
+      procedure_type: list('procedure_type'),
+      cpv: params.get('cpv') ?? '',
+      nuts: params.get('nuts') ?? '',
+      value_from: number('value_from'),
+      value_to: number('value_to'),
+      single_bid: singleBid === 'true' || singleBid === '1' ? true : null,
     };
   }
 
@@ -204,6 +317,14 @@ export class SettledContractFacade {
       has_url: v.has_url.length ? v.has_url : null,
       has_tenders: v.has_tenders.length ? v.has_tenders : null,
       only_current: v.only_current.length ? v.only_current : null,
+      supplier_id: v.supplier_id || null,
+      'contract_type[]': v.contract_type.length ? v.contract_type : null,
+      'procedure_type[]': v.procedure_type.length ? v.procedure_type : null,
+      cpv: v.cpv || null,
+      nuts: v.nuts || null,
+      value_from: v.value_from,
+      value_to: v.value_to,
+      single_bid: v.single_bid,
       page: null,
     };
   }
@@ -278,7 +399,23 @@ export class SettledContractFacade {
       );
   }
 
+  public getContractTypes(): Observable<FilterOption[]> {
+    return this.filterService
+      .v1CodelistsContractNatures()
+      .pipe(map(({ data }) => data.map(({ code, label_sk: label }) => ({ value: code, label }))));
+  }
+
+  public getProcedureTypes(): Observable<FilterOption[]> {
+    return this.filterService
+      .v1CodelistsProcedureTypes()
+      .pipe(map(({ data }) => data.map(({ code, label_sk: label }) => ({ value: code, label }))));
+  }
+
   private toFilterParams(v: SettledContractFilterValues): SettledContractFilterParams {
+    const nuts = v.nuts.toUpperCase();
+    const from = v.value_from !== null && v.value_from >= 0 ? v.value_from : undefined;
+    const to = v.value_to !== null && v.value_to >= (from ?? 0) ? v.value_to : undefined;
+
     return {
       search: v.search || undefined,
       buyer_id: v.buyer_id ? Number(v.buyer_id) : undefined,
@@ -287,6 +424,14 @@ export class SettledContractFacade {
       has_url: this.toFlag(v.has_url),
       has_tenders: this.toFlag(v.has_tenders),
       only_current: v.only_current.length ? true : undefined,
+      supplier_id: Number(v.supplier_id) || undefined,
+      'contract_type[]': v.contract_type.length ? v.contract_type : undefined,
+      'procedure_type[]': v.procedure_type.length ? v.procedure_type : undefined,
+      cpv: /^\d{2,8}$/.test(v.cpv) ? v.cpv : undefined,
+      nuts: /^[A-Z0-9]{1,5}$/.test(nuts) ? nuts : undefined,
+      value_from: from,
+      value_to: to,
+      single_bid: v.single_bid ?? undefined,
     };
   }
 
@@ -305,6 +450,14 @@ export class SettledContractFacade {
       has_url: value.has_url ?? [],
       has_tenders: value.has_tenders ?? [],
       only_current: value.only_current ?? [],
+      supplier_id: value.supplier_id ?? '',
+      contract_type: value.contract_type ?? [],
+      procedure_type: value.procedure_type ?? [],
+      cpv: value.cpv?.trim() ?? '',
+      nuts: value.nuts?.trim() ?? '',
+      value_from: value.value_from ?? null,
+      value_to: value.value_to ?? null,
+      single_bid: value.single_bid ?? null,
     };
   }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\DTOs\BuyerOptionsData;
+use App\DTOs\CodeOptionsData;
 use App\Models\ClApplicability;
 use App\Models\ClAwardCriterionType;
 use App\Models\ClAwardOutcome;
@@ -19,6 +20,8 @@ use App\Models\ClPermission;
 use App\Models\ClProcedureType;
 use App\Models\ClReservedProcurement;
 use App\Models\ClSubmissionType;
+use App\Models\CpvCode;
+use App\Models\NutCode;
 use App\Models\Organization;
 use App\Services\Cache\RemembersByVersion;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,6 +32,26 @@ use UnexpectedValueException;
 class CodelistService
 {
     use RemembersByVersion;
+
+    private const CODE_OPTIONS_LIMIT = 5;
+
+    /** @return Collection<int, CpvCode> */
+    public function cpvCodes(CodeOptionsData $data): Collection
+    {
+        $query = CpvCode::query();
+        $this->applyCodeOptions($query, $data);
+
+        return $query->get();
+    }
+
+    /** @return Collection<int, NutCode> */
+    public function nutCodes(CodeOptionsData $data): Collection
+    {
+        $query = NutCode::query();
+        $this->applyCodeOptions($query, $data);
+
+        return $query->get();
+    }
 
     /** @return Collection<int, ClApplicability> */
     public function applicabilities(): Collection
@@ -255,5 +278,38 @@ class CodelistService
             ->orderBy('name')
             ->limit($data->limit)
             ->get(['id', 'name']);
+    }
+
+    /** @param Builder<CpvCode>|Builder<NutCode> $query */
+    private function applyCodeOptions(Builder $query, CodeOptionsData $data): void
+    {
+        $search = trim($data->search ?? '');
+        $selectedCode = trim($data->selectedCode ?? '');
+
+        if ($search === '' && $selectedCode === '') {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($search, $selectedCode): void {
+            if ($search !== '') {
+                $like = '%' . mb_strtolower($search) . '%';
+                $query->whereRaw('LOWER(code) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(name_sk) LIKE ?', [$like]);
+            }
+
+            if ($selectedCode !== '') {
+                if ($search === '') {
+                    $query->where('code', $selectedCode);
+                } else {
+                    $query->orWhere('code', $selectedCode);
+                }
+            }
+        })
+            ->when($selectedCode !== '', fn(Builder $query) => $query
+                ->orderByRaw('code = ? desc', [$selectedCode]))
+            ->orderBy('code')
+            ->limit(self::CODE_OPTIONS_LIMIT);
     }
 }

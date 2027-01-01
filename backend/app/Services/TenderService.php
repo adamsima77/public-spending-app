@@ -7,6 +7,7 @@ namespace App\Services;
 use App\DTOs\TenderDetailData;
 use App\Models\LotTender;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 
 class TenderService
 {
@@ -21,6 +22,90 @@ class TenderService
         $tender->load($this->detailRelations());
 
         return new TenderDetailData($tender);
+    }
+
+    public function resolveRouteIdentifier(string $identifier): LotTender
+    {
+        if (ctype_digit($identifier)) {
+            return LotTender::query()->findOrFail((int) $identifier);
+        }
+
+        if (str_contains($identifier, '~')) {
+            [$noticeId, $versionOrTenderRef, $tenderRef] = array_pad(explode('~', $identifier, 3), 3, null);
+
+            if ($noticeId === '' || $versionOrTenderRef === null) {
+                abort(404);
+            }
+
+            return $this->findTenderByExternalIdentifierParts($noticeId, $versionOrTenderRef, $tenderRef);
+        }
+
+        $parts = explode('-', $identifier);
+
+        if (count($parts) < 2) {
+            abort(404);
+        }
+
+        for ($noticeEnd = count($parts) - 2; $noticeEnd > 0; $noticeEnd--) {
+            $noticeId = implode('-', array_slice($parts, 0, $noticeEnd));
+            $version = $parts[$noticeEnd];
+
+            if (! ctype_digit($version)) {
+                continue;
+            }
+
+            $tender = $this->findTenderByExternalIdentifierParts(
+                $noticeId,
+                $version,
+                implode('-', array_slice($parts, $noticeEnd + 1)),
+                false,
+            );
+
+            if ($tender !== null) {
+                return $tender;
+            }
+        }
+
+        for ($noticeEnd = count($parts) - 1; $noticeEnd > 0; $noticeEnd--) {
+            $tender = $this->findTenderByExternalIdentifierParts(
+                implode('-', array_slice($parts, 0, $noticeEnd)),
+                implode('-', array_slice($parts, $noticeEnd)),
+                null,
+                false,
+            );
+
+            if ($tender !== null) {
+                return $tender;
+            }
+        }
+
+        abort(404);
+    }
+
+    private function findTenderByExternalIdentifierParts(
+        string $noticeId,
+        string $versionOrTenderRef,
+        ?string $tenderRef,
+        bool $failOnMissing = true,
+    ): ?LotTender {
+        $query = LotTender::query()
+            ->where('notice_id', $noticeId)
+            ->whereHas('notice', function (Builder $query) use ($noticeId, $versionOrTenderRef, $tenderRef): void {
+                $query->where('notice_id', $noticeId);
+
+                if ($tenderRef === null) {
+                    $query->current();
+                } else {
+                    if (! ctype_digit($versionOrTenderRef)) {
+                        abort(404);
+                    }
+
+                    $query->where('notice_version', (int) $versionOrTenderRef);
+                }
+            })
+            ->where('tender_ref', $tenderRef ?? $versionOrTenderRef);
+
+        return $failOnMissing ? $query->firstOrFail() : $query->first();
     }
 
     /** @return array<int|string, string|Closure> */

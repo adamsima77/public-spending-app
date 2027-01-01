@@ -16,6 +16,7 @@ import { SpinnerLoader } from '@shared/ui/loaders/spinner-loader/spinner-loader'
 import { MetaItem } from '@shared/ui/data-display/meta-item/meta-item';
 import { RouterLink } from '@angular/router';
 import { toPageSize } from '@shared/config/tables/models/paginated.model';
+import { lotDetailLink, tenderDetailLink } from '@shared/utils/detail-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +44,8 @@ import { toPageSize } from '@shared/config/tables/models/paginated.model';
 })
 export class OrganizationTenders {
   protected readonly facade = inject(OrganizationTendersFacade);
+  protected readonly lotLink = lotDetailLink;
+  protected readonly tenderLink = tenderDetailLink;
   private readonly viewportScroller = inject(ViewportScroller);
 
   onPaginatorPageChange(event: PageEvent): void {

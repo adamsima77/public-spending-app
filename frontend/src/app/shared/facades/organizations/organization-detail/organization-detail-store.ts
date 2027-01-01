@@ -7,14 +7,14 @@ import { map, Observable, shareReplay, tap } from 'rxjs';
 export class OrganizationDetailStore {
   private readonly route = inject(ActivatedRoute);
 
-  readonly organizationId = toSignal(this.route.paramMap.pipe(map((p) => Number(p.get('id')))), {
+  readonly organizationId = toSignal(this.route.paramMap.pipe(map((p) => p.get('id') ?? '')), {
     requireSync: true,
   });
 
   private readonly cache = new Map<string, Observable<unknown>>();
-  private cachedFor: number | null = null;
+  private cachedFor: string | null = null;
 
-  get<T>(organizationId: number, key: string, loader: () => Observable<T>): Observable<T> {
+  get<T>(organizationId: string, key: string, loader: () => Observable<T>): Observable<T> {
     if (this.cachedFor !== organizationId) {
       this.cache.clear();
       this.cachedFor = organizationId;

@@ -1,9 +1,10 @@
 @let f = form().controls;
-<app-filter-bar [hasActive]="hasActive()" (resetFilters)="reset()">
+
+<app-filter-bar [hasActive]="hasActive()" [stackSecondary]="true" (resetFilters)="reset()">
   <app-search-field [control]="f.search" />
   <app-filter-autocomplete
     label="Obstarávateľ"
-    [control]="form().controls.buyer_id"
+    [control]="f.buyer_id"
     [options]="buyers().options()"
     [selected]="buyers().selected()"
     (queryChange)="buyers().onQuery($event)"
@@ -14,17 +15,27 @@
     [toControl]="f.conclusion_to"
   />
 
-  <app-filter-chips secondary label="Odkaz na zmluvu" [options]="yesNo" [control]="f.has_url" />
-  <app-filter-chips
+  <div secondary class="secondary-filter-row">
+    <app-filter-chips label="Odkaz na zmluvu" [options]="yesNo" [control]="f.has_url" />
+    <app-filter-chips label="Prepojené ponuky" [options]="yesNo" [control]="f.has_tenders" />
+    <app-filter-chips label="Oznámenia" [options]="currentOnly" [control]="f.only_current" />
+  </div>
+
+  <app-accordion-panel
     secondary
-    label="Prepojené ponuky"
-    [options]="yesNo"
-    [control]="f.has_tenders"
-  />
-  <app-filter-chips
-    secondary
-    label="Oznámenia"
-    [options]="currentOnly"
-    [control]="f.only_current"
-  />
+    variant="flat"
+    icon="tune"
+    [noHover]="false"
+    heading="Ďalšie filtre"
+    [expanded]="advancedOpen"
+  >
+    <app-settled-contract-advanced-filters
+      [form]="form()"
+      [suppliers]="suppliers()"
+      [cpv]="cpv()"
+      [nuts]="nuts()"
+      [contractTypes]="contractTypes()"
+      [procedureTypes]="procedureTypes()"
+    />
+  </app-accordion-panel>
 </app-filter-bar>

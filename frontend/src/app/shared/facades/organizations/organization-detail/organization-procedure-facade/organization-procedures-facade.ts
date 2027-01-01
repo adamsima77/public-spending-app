@@ -12,7 +12,7 @@ type ProceduresPage =
     : never;
 
 interface ProceduresSource {
-  org: number;
+  org: string;
   value: ProceduresPage | undefined;
 }
 

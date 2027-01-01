@@ -16,6 +16,13 @@ import { StatusLabel } from '@shared/ui/data-display/status-label/status-label';
 import { SubItem } from '@shared/ui/description-list/sub-item/sub-item';
 import { SubList } from '@shared/ui/description-list/sub-list/sub-list';
 import { EllipsisDirective } from '@shared/directives/ellipsis.directive';
+import {
+  contractDetailLink,
+  lotDetailLink,
+  noticeDetailLink,
+  organizationDetailLink,
+  tenderDetailLink,
+} from '@shared/utils/detail-links';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,9 +52,14 @@ import { EllipsisDirective } from '@shared/directives/ellipsis.directive';
 })
 export class NoticeDetail {
   protected readonly facade = inject(NoticeDetailFacade);
+  protected readonly contractLink = contractDetailLink;
+  protected readonly lotLink = lotDetailLink;
+  protected readonly noticeLink = noticeDetailLink;
+  protected readonly organizationLink = organizationDetailLink;
+  protected readonly tenderLink = tenderDetailLink;
   readonly id = input.required<string>();
 
   private readonly watchId = effect(() => {
-    this.facade.noticeId.set(Number(this.id()));
+    this.facade.noticeId.set(this.id());
   });
 }

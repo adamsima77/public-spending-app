@@ -36,6 +36,7 @@ class NoticeLotService
         'lotResults.submissionStats',
         'tenders.organizations.nutCode',
         'tenders.organizations.companySize',
+        'tenders.notice',
         'tenders.subcontractingApplicability',
         'tenders.settledContracts',
     ];
@@ -44,6 +45,43 @@ class NoticeLotService
     {
         // Detail graphs are cached at the HTTP/Resource layer, outside this service.
         return $noticeLot->load(self::DETAIL_RELATIONS);
+    }
+
+    public function resolveRouteIdentifier(string $identifier): NoticeLot
+    {
+        if (ctype_digit($identifier)) {
+            return NoticeLot::query()->findOrFail((int) $identifier);
+        }
+
+        if (str_contains($identifier, '~')) {
+            [$procedureIdentifier, $lotReference] = array_pad(explode('~', $identifier, 2), 2, null);
+
+            if ($lotReference === null || $procedureIdentifier === '') {
+                abort(404);
+            }
+
+            return $this->findLotByExternalIdentifierParts($procedureIdentifier, $lotReference);
+        }
+
+        $parts = explode('-', $identifier);
+
+        if (count($parts) < 2) {
+            abort(404);
+        }
+
+        for ($split = count($parts) - 1; $split > 0; $split--) {
+            $lot = $this->findLotByExternalIdentifierParts(
+                implode('-', array_slice($parts, 0, $split)),
+                implode('-', array_slice($parts, $split)),
+                false,
+            );
+
+            if ($lot !== null) {
+                return $lot;
+            }
+        }
+
+        abort(404);
     }
 
     /** @return LengthAwarePaginator<int, NoticeLot> */
@@ -118,5 +156,20 @@ class NoticeLotService
             ),
             fn(array $ids) => (clone $query)->whereKey($ids)->get(),
         );
+    }
+
+    private function findLotByExternalIdentifierParts(
+        string $procedureIdentifier,
+        string $lotReference,
+        bool $failOnMissing = true,
+    ): ?NoticeLot {
+        $query = NoticeLot::query()
+            ->where('lot_reference', $lotReference)
+            ->whereHas(
+                'procedure',
+                fn(Builder $query) => $query->where('procedure_identifier', $procedureIdentifier),
+            );
+
+        return $failOnMissing ? $query->firstOrFail() : $query->first();
     }
 }

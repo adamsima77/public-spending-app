@@ -19,6 +19,39 @@ class OrganizationService
 {
     use RemembersByVersion;
 
+    public function getByIdentifier(string $identifier): Organization
+    {
+        if (ctype_digit($identifier)) {
+            return Organization::query()->findOrFail((int) $identifier);
+        }
+
+        $separator = str_contains($identifier, '~') ? '~' : '-';
+        [$type, $country, $value] = array_pad(explode($separator, $identifier, 3), 3, null);
+
+        if ($type === 'id' && ctype_digit((string) $country) && $value === null) {
+            return Organization::query()->findOrFail((int) $country);
+        }
+
+        if (! in_array($type, ['cin', 'tin'], true) || $country === null || $value === null || $value === '') {
+            abort(404);
+        }
+
+        $column = $type;
+
+        return Organization::query()
+            ->where($column, $value)
+            ->where(function (Builder $query) use ($country): void {
+                if ($country === '_') {
+                    $query->whereNull('country')->orWhere('country', '');
+
+                    return;
+                }
+
+                $query->where('country', $country);
+            })
+            ->firstOrFail();
+    }
+
     /** @return LengthAwarePaginator<int, Organization> */
     public function getAllOrganizations(OrganizationFilters $filters): LengthAwarePaginator
     {

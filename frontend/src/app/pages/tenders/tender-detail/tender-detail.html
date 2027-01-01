@@ -26,7 +26,7 @@
         <p class="meta">
           @if (lot) {
             <app-meta-item icon="inventory_2">
-              <a [routerLink]="['/casti-zakazky', lot.id]">{{ lot.lot_reference }}</a>
+              <a [routerLink]="lotLink(lot)">{{ lot.lot_reference }}</a>
             </app-meta-item>
           }
           @if (notice?.issue_date; as issued) {
@@ -35,7 +35,13 @@
           @if (notice?.notice_id; as noticeId) {
             <app-meta-item class="identifier">
               <span class="identifier-label">ID oznámenia:</span>
-              {{ noticeId }}
+              <a
+                [routerLink]="
+                  noticeLink({ notice_id: noticeId, notice_version: notice!.notice_version })
+                "
+              >
+                {{ noticeId }}
+              </a>
             </app-meta-item>
           }
         </p>
@@ -93,7 +99,7 @@
                 @for (org of tender.organizations; track org.id) {
                   <app-sub-item>
                     <ng-container subTitle>
-                      <a [routerLink]="['/organizacie', org.id]">{{ org.name ?? '—' }}</a>
+                      <a [routerLink]="organizationLink(org)">{{ org.name ?? '—' }}</a>
                     </ng-container>
                     <p class="meta">
                       @if (org.cin) {
@@ -118,7 +124,7 @@
                 @for (contract of tender.settled_contracts; track contract.id) {
                   <app-sub-item>
                     <ng-container subTitle>
-                      <a [routerLink]="['/zmluvy', contract.id]">
+                      <a [routerLink]="contractLink(contract)">
                         {{ contract.title ?? contract.contract_number ?? contract.contract_ref }}
                       </a>
                     </ng-container>

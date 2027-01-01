@@ -9,6 +9,7 @@ use App\Http\Resources\OrganizationKpisResource;
 use App\Http\Resources\OrganizationResource;
 use App\Models\Organization;
 use App\Services\OrganizationService;
+use Dedoc\Scramble\Attributes\PathParameter;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class OrganizationController extends Controller
@@ -28,6 +29,7 @@ class OrganizationController extends Controller
     /**
      * Display the specified resource.
      */
+    #[PathParameter('organization', type: 'string', infer: false)]
     public function show(Organization $organization): OrganizationResource
     {
         return new OrganizationResource($organization);
