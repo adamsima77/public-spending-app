@@ -1,0 +1,21 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
+<mat-dialog-content>
+  <p>{{ data.description }}</p>
+
+  <div class="export-buttons">
+    <button mat-stroked-button [mat-dialog-close]="'pdf'">
+      <mat-icon>picture_as_pdf</mat-icon>
+      PDF
+    </button>
+
+    <button mat-stroked-button [mat-dialog-close]="'csv'">
+      <mat-icon>grid_on</mat-icon>
+      CSV
+    </button>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Zrušiť</button>
+</mat-dialog-actions>

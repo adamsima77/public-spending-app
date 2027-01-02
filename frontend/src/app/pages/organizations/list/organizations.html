@@ -19,7 +19,19 @@
       [countries]="countryFilters()"
       [companySizes]="companySizeFilters()"
       [roles]="roleFilterOptions"
+      [contractTypes]="contractTypeFilters()"
+      [buyers]="buyers"
+      [suppliers]="suppliers"
+      [cpv]="cpvCodes"
+      [nuts]="nutCodes"
       [hasActive]="hasActiveFilters()"
     />
+
+    <div actions class="table-actions">
+      <button mat-stroked-button type="button" (click)="openExportDialog()">
+        <mat-icon>file_download</mat-icon>
+        Exportovať
+      </button>
+    </div>
   </app-data-table>
 </app-page-card-shell>

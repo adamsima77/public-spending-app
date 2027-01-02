@@ -54,5 +54,17 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('contact-messages', function (Request $request): Limit {
             return Limit::perMinute(5)->by($request->ip());
         });
+
+        RateLimiter::for('exports-create', function (Request $request): Limit {
+            return Limit::perMinute(5)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        });
+
+        RateLimiter::for('exports-status', function (Request $request): Limit {
+            return Limit::perMinute(60)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        });
+
+        RateLimiter::for('exports-download', function (Request $request): Limit {
+            return Limit::perMinute(10)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        });
     }
 }

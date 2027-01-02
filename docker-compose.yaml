@@ -56,6 +56,20 @@ services:
     env_file:
       - ./backend/.env
 
+  worker:
+    image: public-spending-app-backend
+    pull_policy: never
+    container_name: vydavky_worker
+    restart: always
+    entrypoint: ["php", "artisan", "queue:work", "redis", "--tries=2", "--timeout=60"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+
   etl:
     build:
       context: ./etl

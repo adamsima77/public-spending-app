@@ -1,8 +1,27 @@
 @let f = form().controls;
-<app-filter-bar [hasActive]="hasActive()" (resetFilters)="reset()">
+
+<app-filter-bar [hasActive]="hasActive()" [stackSecondary]="true" (resetFilters)="reset()">
   <app-search-field [control]="f.search" />
   <app-filter-select label="Krajina" [options]="countries()" [control]="f.country" />
   <app-filter-select label="Veľkosť" [options]="companySizes()" [control]="f.company_size" />
 
   <app-filter-chips secondary label="Rola" [options]="roles()" [control]="f.role" />
+
+  <app-accordion-panel
+    secondary
+    variant="flat"
+    icon="tune"
+    [noHover]="false"
+    heading="Ďalšie filtre"
+    [expanded]="advancedOpen"
+  >
+    <app-organization-advanced-filters
+      [form]="form()"
+      [contractTypes]="contractTypes()"
+      [buyers]="buyers()"
+      [suppliers]="suppliers()"
+      [cpv]="cpv()"
+      [nuts]="nuts()"
+    />
+  </app-accordion-panel>
 </app-filter-bar>

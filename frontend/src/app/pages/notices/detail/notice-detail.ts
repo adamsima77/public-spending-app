@@ -23,6 +23,8 @@ import {
   organizationDetailLink,
   tenderDetailLink,
 } from '@shared/utils/detail-links';
+import { NoticeExportService } from '@generated/services/notice-export.service';
+import { ExportDialogService } from '@shared/services/exports/export-dialog-service/export-dialog-service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +53,8 @@ import {
   templateUrl: './notice-detail.html',
 })
 export class NoticeDetail {
+  protected readonly exportDialog = inject(ExportDialogService);
+  private readonly noticeExports = inject(NoticeExportService);
   protected readonly facade = inject(NoticeDetailFacade);
   protected readonly contractLink = contractDetailLink;
   protected readonly lotLink = lotDetailLink;
@@ -62,4 +66,12 @@ export class NoticeDetail {
   private readonly watchId = effect(() => {
     this.facade.noticeId.set(this.id());
   });
+
+  protected exportNotice(id: number): void {
+    this.exportDialog.open({
+      title: 'Exportovať oznámenie',
+      description: 'Vyberte formát súboru.',
+      create: (format) => this.noticeExports.noticeExportStore({ notice: id, body: { format } }),
+    });
+  }
 }

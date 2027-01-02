@@ -1,10 +1,11 @@
 import { computed, effect, inject, Service, Signal, linkedSignal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, ParamMap, Params, Router } from '@angular/router';
 import { takeUntilDestroyed, toSignal, rxResource } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map } from 'rxjs';
 import { OrganizationKpisResponse } from '@shared/facades/organizations/models/organization-kpi.model';
+import { NoticeFacade } from '@shared/facades/notices/notice-facade';
 import { OrganizationService, OrganizationKpisResource, FilterService } from '@generated';
 import {
   Organization,
@@ -18,6 +19,7 @@ import {
 import { PageHeaderKpi } from '@shared/ui/layout/page-header/models/page-header.model';
 import { PageParams, Paginated } from '@shared/config/tables/models/paginated.model';
 import { FilterOption } from '@shared/ui/filters/models/filter-option.model';
+import { FilterLookup } from '@shared/ui/filters/models/filter-lookup.model';
 import { filtersEqual } from '@shared/utils/filters-equal.util';
 import { KPI_PLACEHOLDER } from '@shared/ui/layout/page-header/models/page-header.model';
 
@@ -25,6 +27,7 @@ import { KPI_PLACEHOLDER } from '@shared/ui/layout/page-header/models/page-heade
 export class OrganizationFacade {
   private readonly organizationService = inject(OrganizationService);
   private readonly filterService = inject(FilterService);
+  private readonly noticeFacade = inject(NoticeFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly kpisResource = rxResource({
@@ -38,14 +41,49 @@ export class OrganizationFacade {
     reload: () => this.kpisResource.reload(),
   };
 
+  // Lookupy používajú rovnaké query parametre (cpv, nuts, buyer_id, supplier_id) ako oznámenia.
+  public connectBuyers(): FilterLookup {
+    return this.noticeFacade.connectBuyers();
+  }
+
+  public connectSuppliers(): FilterLookup {
+    return this.noticeFacade.connectSuppliers();
+  }
+
+  public connectCpvCodes(): FilterLookup {
+    return this.noticeFacade.connectCpvCodes();
+  }
+
+  public connectNutCodes(): FilterLookup {
+    return this.noticeFacade.connectNutCodes();
+  }
+
+  public getContractTypes(): Observable<FilterOption[]> {
+    return this.noticeFacade.getContractTypes();
+  }
+
   public getInitialFilterValues(): OrganizationFilterForm {
-    const params = this.route.snapshot.queryParamMap;
+    const v = this.readFilters(this.route.snapshot.queryParamMap);
+    const text = (value: string): FormControl<string> =>
+      new FormControl(value, { nonNullable: true });
+    const list = (value: string[]): FormControl<string[]> =>
+      new FormControl(value, { nonNullable: true });
 
     return new FormGroup({
-      search: new FormControl(params.get('search') ?? '', { nonNullable: true }),
-      country: new FormControl(this.queryValues('country'), { nonNullable: true }),
-      company_size: new FormControl(this.queryValues('company_size'), { nonNullable: true }),
-      role: new FormControl(this.queryValues('role') as OrganizationRole[], { nonNullable: true }),
+      search: text(v.search),
+      country: list(v.country),
+      company_size: list(v.company_size),
+      role: new FormControl(v.role, { nonNullable: true }),
+      nuts: text(v.nuts),
+      cpv: text(v.cpv),
+      contract_type: list(v.contract_type),
+      buyer_id: text(v.buyer_id),
+      supplier_id: text(v.supplier_id),
+      value_from: new FormControl(v.value_from),
+      value_to: new FormControl(v.value_to),
+      wins_from: new FormControl(v.wins_from),
+      wins_to: new FormControl(v.wins_to),
+      single_bid: new FormControl(v.single_bid),
     });
   }
 
@@ -61,12 +99,7 @@ export class OrganizationFacade {
   } {
     const queryFilters = toSignal(
       this.route.queryParamMap.pipe(
-        map((params): OrganizationFilterValues => ({
-          search: params.get('search') ?? '',
-          country: this.queryValues('country', params),
-          company_size: this.queryValues('company_size', params),
-          role: this.queryValues('role', params) as OrganizationRole[],
-        })),
+        map((params) => this.readFilters(params)),
         distinctUntilChanged(filtersEqual),
       ),
       { requireSync: true },
@@ -87,15 +120,9 @@ export class OrganizationFacade {
         filter((value) => !filtersEqual(value, queryFilters())),
         takeUntilDestroyed(),
       )
-      .subscribe(({ search, country, company_size: companySize, role }) => {
+      .subscribe((value) => {
         void this.router.navigate([], {
-          queryParams: {
-            search: search || null,
-            country: country.length ? country : null,
-            company_size: companySize.length ? companySize : null,
-            role: role.length ? role : null,
-            page: null,
-          },
+          queryParams: this.toQueryParams(value),
           queryParamsHandling: 'merge',
         });
       });
@@ -125,14 +152,9 @@ export class OrganizationFacade {
       error: computed(() => organizationsResource.error() !== undefined),
       reload: () => organizationsResource.reload(),
       hasActiveFilters: computed(() => {
-        const f = filterParams();
+        const values: unknown[] = Object.values(filterParams());
 
-        return [
-          f.search?.trim(),
-          f['country[]']?.length,
-          f['company_size[]']?.length,
-          f['role[]']?.length,
-        ].some(Boolean);
+        return values.some((v) => v !== undefined);
       }),
     };
   }
@@ -203,17 +225,71 @@ export class OrganizationFacade {
     );
   }
 
-  private toFilterParams({
-    search,
-    country,
-    company_size: companySize,
-    role,
-  }: OrganizationFilterValues): OrganizationFilterParams {
+  private readFilters(params: ParamMap): OrganizationFilterValues {
     return {
-      search: search || undefined,
-      'country[]': country.length ? country : undefined,
-      'company_size[]': companySize.length ? companySize : undefined,
-      'role[]': role.length ? role : undefined,
+      search: params.get('search') ?? '',
+      country: this.queryValues('country', params),
+      company_size: this.queryValues('company_size', params),
+      role: this.queryValues('role', params) as OrganizationRole[],
+      nuts: params.get('nuts') ?? '',
+      cpv: params.get('cpv') ?? '',
+      contract_type: this.queryValues('contract_type', params),
+      buyer_id: params.get('buyer_id') ?? '',
+      supplier_id: params.get('supplier_id') ?? '',
+      value_from: this.queryNumber('value_from', params),
+      value_to: this.queryNumber('value_to', params),
+      wins_from: this.queryNumber('wins_from', params),
+      wins_to: this.queryNumber('wins_to', params),
+      single_bid: params.get('single_bid') === 'true' ? true : null,
+    };
+  }
+
+  private toQueryParams(v: OrganizationFilterValues): Params {
+    return {
+      search: v.search || null,
+      country: v.country.length ? v.country : null,
+      company_size: v.company_size.length ? v.company_size : null,
+      role: v.role.length ? v.role : null,
+      nuts: v.nuts || null,
+      cpv: v.cpv || null,
+      contract_type: v.contract_type.length ? v.contract_type : null,
+      buyer_id: v.buyer_id || null,
+      supplier_id: v.supplier_id || null,
+      value_from: v.value_from,
+      value_to: v.value_to,
+      wins_from: v.wins_from,
+      wins_to: v.wins_to,
+      single_bid: v.single_bid,
+      page: null,
+    };
+  }
+
+  private toFilterParams(v: OrganizationFilterValues): OrganizationFilterParams {
+    const nuts = v.nuts.toUpperCase();
+    const range = (from: number | null, to: number | null): [number?, number?] => {
+      const min = from !== null && from >= 0 ? from : undefined;
+      const max = to !== null && to >= (min ?? 0) ? to : undefined;
+
+      return [min, max];
+    };
+    const [valueFrom, valueTo] = range(v.value_from, v.value_to);
+    const [winsFrom, winsTo] = range(v.wins_from, v.wins_to);
+
+    return {
+      search: v.search || undefined,
+      'country[]': v.country.length ? v.country : undefined,
+      'company_size[]': v.company_size.length ? v.company_size : undefined,
+      'role[]': v.role.length ? v.role : undefined,
+      nuts: /^[A-Z0-9]{1,5}$/.test(nuts) ? nuts : undefined,
+      cpv: /^\d{2,8}$/.test(v.cpv) ? v.cpv : undefined,
+      'contract_type[]': v.contract_type.length ? v.contract_type : undefined,
+      buyer_id: Number(v.buyer_id) || undefined,
+      supplier_id: Number(v.supplier_id) || undefined,
+      value_from: valueFrom,
+      value_to: valueTo,
+      wins_from: winsFrom,
+      wins_to: winsTo,
+      single_bid: v.single_bid ?? undefined,
     };
   }
 
@@ -225,12 +301,32 @@ export class OrganizationFacade {
       country: value.country ?? [],
       company_size: value.company_size ?? [],
       role: value.role ?? [],
+      nuts: value.nuts?.trim() ?? '',
+      cpv: value.cpv?.trim() ?? '',
+      contract_type: value.contract_type ?? [],
+      buyer_id: value.buyer_id ?? '',
+      supplier_id: value.supplier_id ?? '',
+      value_from: value.value_from ?? null,
+      value_to: value.value_to ?? null,
+      wins_from: value.wins_from ?? null,
+      wins_to: value.wins_to ?? null,
+      single_bid: value.single_bid ?? null,
     };
   }
 
+  private queryNumber(
+    key: 'value_from' | 'value_to' | 'wins_from' | 'wins_to',
+    params: ParamMap,
+  ): number | null {
+    const raw = params.get(key);
+    const parsed = Number(raw);
+
+    return raw && Number.isFinite(parsed) ? parsed : null;
+  }
+
   private queryValues(
-    key: 'country' | 'company_size' | 'role',
-    params = this.route.snapshot.queryParamMap,
+    key: 'country' | 'company_size' | 'role' | 'contract_type',
+    params: ParamMap,
   ): string[] {
     return params.getAll(key).length ? params.getAll(key) : params.getAll(`${key}[]`);
   }

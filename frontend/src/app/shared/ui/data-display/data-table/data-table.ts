@@ -13,6 +13,9 @@ import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ProgressBar } from '@shared/ui/loaders/progress-bar/progress-bar';
 import { ViewportScroller } from '@angular/common';
+import { RowAction } from '@shared/models/row-action.model';
+import { NgTemplateOutlet } from '@angular/common';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   imports: [
@@ -25,6 +28,8 @@ import { ViewportScroller } from '@angular/common';
     MatTableModule,
     MatSortModule,
     MatIconModule,
+    NgTemplateOutlet,
+    MatTooltipModule,
   ],
   selector: 'app-data-table',
   styleUrl: './data-table.scss',
@@ -40,13 +45,20 @@ export class DataTable<T> {
   protected readonly trackRow = (index: number, row: T): string | number =>
     this.rowKey()?.(row) ?? index;
 
+  readonly actions = input<RowAction<T>[]>([]);
+
   protected readonly minTableHeight = computed(() => 44 + (this.meta()?.perPage ?? 10) * 56);
 
   readonly meta = input<PageMeta>();
   readonly pageChange = output<PageEvent>();
   readonly rowLink = input<(row: T) => string | unknown[]>();
 
-  protected readonly displayedColumns = computed(() => this.columns().map((c) => c.key));
+  protected readonly displayedColumns = computed(() => {
+    const keys = this.columns().map((c) => c.key);
+
+    return this.actions().length ? [...keys, 'actions'] : keys;
+  });
+
   readonly pageSizeOptions = input([10, 25, 50, 100]);
 
   private readonly viewportScroller = inject(ViewportScroller);

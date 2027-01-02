@@ -26,6 +26,92 @@ $stagger-max: 10;
   }
 }
 
+.mat-column-actions {
+  text-align: right;
+  white-space: nowrap;
+  width: 1%; // stĺpec bude len taký široký, ako treba
+}
+
+.row-actions {
+  display: flex;
+  gap: var(--spacing-2);
+  justify-content: flex-end;
+  position: relative;
+  z-index: var(--z-one);
+}
+
+.table-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.table-filters:not(:has(> div > *)) {
+  display: none;
+}
+
+.table-filters:empty {
+  display: none;
+}
+
+.toolbar-filters {
+  min-width: 0;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: var(--spacing-2);
+  justify-content: flex-end;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.row-actions .row-action.mat-mdc-icon-button {
+  align-items: center;
+  border: var(--border-default);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+  display: inline-flex;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+  width: 32px;
+
+  mat-icon {
+    font-size: 18px;
+    height: 18px;
+    width: 18px;
+  }
+
+  ::ng-deep .mat-mdc-button-touch-target {
+    height: 32px;
+    width: 32px;
+  }
+
+  &:hover {
+    background: var(--color-surface-subtle);
+    border-color: var(--color-border-hover);
+    color: var(--color-primary);
+  }
+
+  &.row-action--danger:hover {
+    border-color: var(--color-error);
+    color: var(--color-error);
+  }
+}
+
+.card-actions {
+  border-top: var(--border-default);
+  margin-top: var(--spacing-3);
+  padding-top: var(--spacing-3);
+}
+
 :host {
   display: block;
   scroll-margin-top: 96px;

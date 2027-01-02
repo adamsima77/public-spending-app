@@ -1,0 +1,56 @@
+@let f = form().controls;
+
+<app-filter-select label="Druh zákazky" [options]="contractTypes()" [control]="f.contract_type" />
+
+<app-filter-autocomplete
+  label="CPV kód"
+  [control]="f.cpv"
+  [options]="cpv().options()"
+  [selected]="cpv().selected()"
+  (queryChange)="cpv().onQuery($event)"
+/>
+<app-filter-autocomplete
+  label="Región NUTS"
+  [control]="f.nuts"
+  [options]="nuts().options()"
+  [selected]="nuts().selected()"
+  (queryChange)="nuts().onQuery($event)"
+/>
+<app-filter-autocomplete
+  label="Vyhral u obstarávateľa"
+  [control]="f.buyer_id"
+  [options]="buyers().options()"
+  [selected]="buyers().selected()"
+  (queryChange)="buyers().onQuery($event)"
+/>
+<app-filter-autocomplete
+  label="Obstarával od dodávateľa"
+  [control]="f.supplier_id"
+  [options]="suppliers().options()"
+  [selected]="suppliers().selected()"
+  (queryChange)="suppliers().onQuery($event)"
+/>
+
+<app-filter-range-slider
+  label="Vysúťažená suma"
+  [fromControl]="f.value_from"
+  [toControl]="f.value_to"
+  [max]="10000000"
+  [step]="100000"
+  [format]="formatEur"
+/>
+<app-filter-range-slider
+  label="Počet vyhraných častí"
+  [fromControl]="f.wins_from"
+  [toControl]="f.wins_to"
+  [max]="100"
+  [step]="1"
+  [format]="formatCount"
+/>
+
+<app-filter-boolean
+  label="Počet ponúk"
+  trueLabel="Vyhral s jedinou ponukou"
+  [falseLabel]="null"
+  [control]="f.single_bid"
+/>

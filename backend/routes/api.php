@@ -7,8 +7,10 @@ use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\CpvCodeController;
 use App\Http\Controllers\DownloadedFileController;
 use App\Http\Controllers\EtlLogController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FilterController;
 use App\Http\Controllers\NoticeController;
+use App\Http\Controllers\NoticeExportController;
 use App\Http\Controllers\NoticeLotController;
 use App\Http\Controllers\NutCodeController;
 use App\Http\Controllers\OrganizationController;
@@ -103,4 +105,14 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
     Route::prefix('contact-messages')->group(function (): void {
         Route::post('/', [ContactMessageController::class, 'store'])->middleware('throttle:contact-messages');
     });
+
+    Route::post('notices/{notice}/exports', [NoticeExportController::class, 'store'])
+        ->middleware('throttle:exports-create');
+
+    Route::get('exports/{export}', [ExportController::class, 'show'])
+        ->middleware('throttle:exports-status');
+
+    Route::get('exports/{export}/download', [ExportController::class, 'download'])
+        ->middleware('throttle:exports-download')
+        ->name('exports.download');
 });

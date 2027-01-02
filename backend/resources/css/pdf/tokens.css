@@ -1,0 +1,26 @@
+:root {
+  --color-primary: #1565c0;
+  --color-primary-dark: #142d4e;
+  --color-secondary: #16a6a0;
+  --color-surface-subtle: #f9fafb;
+  --color-text-primary: #1e293b;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-success: #16a34a;
+
+  --font-heading: 'DejaVu Sans', sans-serif;
+  --font-body: 'DejaVu Sans', sans-serif;
+
+  --font-size-xs: 7.5pt;
+  --font-size-sm: 8.5pt;
+  --font-size-base: 9.5pt;
+  --font-size-lg: 11pt;
+  --font-size-2xl: 17pt;
+
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+}

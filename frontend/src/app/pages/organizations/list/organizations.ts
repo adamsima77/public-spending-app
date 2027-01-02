@@ -25,6 +25,7 @@ import { roleOptions } from '@shared/config/filters/organization-role.config';
 import { OrganizationFilters } from '@components/ui/organization-filters/organization-filters';
 import { PageCardShell } from '@shared/ui/wrappers/page-card-shell/page-card-shell';
 import { organizationDetailLink } from '@shared/utils/detail-links';
+import { ExportDialogService } from '@shared/services/exports/export-dialog-service/export-dialog-service';
 
 @Component({
   imports: [
@@ -43,6 +44,7 @@ import { organizationDetailLink } from '@shared/utils/detail-links';
 export class Organizations {
   private readonly organizationFacade = inject(OrganizationFacade);
   private readonly router = inject(Router);
+  private readonly exportDialogService = inject(ExportDialogService);
 
   readonly page = input(1, { transform: (v: unknown): number => numberAttribute(v, 1) });
   readonly per_page = input<PageSize, unknown>(25, { transform: toPageSize });
@@ -71,6 +73,15 @@ export class Organizations {
   protected readonly countryFilters = toSignal(this.organizationFacade.getOrganizationCountries(), {
     initialValue: [],
   });
+
+  protected readonly contractTypeFilters = toSignal(this.organizationFacade.getContractTypes(), {
+    initialValue: [],
+  });
+
+  protected readonly buyers = this.organizationFacade.connectBuyers();
+  protected readonly suppliers = this.organizationFacade.connectSuppliers();
+  protected readonly cpvCodes = this.organizationFacade.connectCpvCodes();
+  protected readonly nutCodes = this.organizationFacade.connectNutCodes();
 
   protected readonly filterForm = this.organizationFacade.getInitialFilterValues();
 
@@ -120,5 +131,9 @@ export class Organizations {
       },
       queryParamsHandling: 'merge',
     });
+  }
+
+  protected openExportDialog(): void {
+    //this.exportDialogService.openExportDialog();
   }
 }

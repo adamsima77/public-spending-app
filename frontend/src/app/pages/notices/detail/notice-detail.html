@@ -27,6 +27,17 @@
               <span appEllipsis [matTooltip]="type.label_sk">{{ type.label_sk }}</span>
             </app-status-label>
           }
+
+          <button
+            mat-stroked-button
+            type="button"
+            class="export-button"
+            [disabled]="exportDialog.creating()"
+            (click)="exportNotice(notice.id)"
+          >
+            <mat-icon>download</mat-icon>
+            Exportovať
+          </button>
         </div>
 
         <p class="meta">

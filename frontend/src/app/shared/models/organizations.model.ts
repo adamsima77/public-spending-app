@@ -11,23 +11,41 @@ export type OrganizationQueryParams = PageParams<OrganizationSort> &
 
 export type OrganizationFilterParams = Pick<
   V1OrganizationsIndex$Params,
-  'search' | 'country[]' | 'company_size[]' | 'role[]'
+  | 'search'
+  | 'country[]'
+  | 'company_size[]'
+  | 'role[]'
+  | 'nuts'
+  | 'cpv'
+  | 'contract_type[]'
+  | 'buyer_id'
+  | 'supplier_id'
+  | 'value_from'
+  | 'value_to'
+  | 'wins_from'
+  | 'wins_to'
+  | 'single_bid'
 >;
 
-export type OrganizationRole = NonNullable<OrganizationFilterParams['role[]']>[number];
+export type OrganizationRole = NonNullable<V1OrganizationsIndex$Params['role[]']>[number];
 
 export interface OrganizationFilterValues {
   search: string;
   country: string[];
   company_size: string[];
   role: OrganizationRole[];
+  nuts: string;
+  cpv: string;
+  contract_type: string[];
+  buyer_id: string;
+  supplier_id: string;
+  value_from: number | null;
+  value_to: number | null;
+  wins_from: number | null;
+  wins_to: number | null;
+  single_bid: boolean | null;
 }
 
-export interface OrganizationFilterControls {
-  search: FormControl<string>;
-  country: FormControl<string[]>;
-  company_size: FormControl<string[]>;
-  role: FormControl<OrganizationRole[]>;
-}
-
-export type OrganizationFilterForm = FormGroup<OrganizationFilterControls>;
+export type OrganizationFilterForm = FormGroup<{
+  [K in keyof OrganizationFilterValues]: FormControl<OrganizationFilterValues[K]>;
+}>;

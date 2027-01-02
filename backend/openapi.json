@@ -1021,6 +1021,96 @@
                 }
             }
         },
+        "/v1/exports/{export}": {
+            "get": {
+                "operationId": "export.show",
+                "tags": [
+                    "Export"
+                ],
+                "parameters": [
+                    {
+                        "name": "export",
+                        "in": "path",
+                        "required": true,
+                        "description": "The export ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ExportResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ExportResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/v1/exports/{export}/download": {
+            "get": {
+                "operationId": "v1.exports.download",
+                "tags": [
+                    "Export"
+                ],
+                "parameters": [
+                    {
+                        "name": "export",
+                        "in": "path",
+                        "required": true,
+                        "description": "The export ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
         "/v1/codelists/applicabilities": {
             "get": {
                 "operationId": "v1.codelists.applicabilities",
@@ -2225,6 +2315,61 @@
                 }
             }
         },
+        "/v1/notices/{notice}/exports": {
+            "post": {
+                "operationId": "noticeExport.store",
+                "tags": [
+                    "NoticeExport"
+                ],
+                "parameters": [
+                    {
+                        "name": "notice",
+                        "in": "path",
+                        "required": true,
+                        "description": "The notice ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreNoticeExportRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "`ExportResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ExportResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/v1/notice-lots": {
             "get": {
                 "operationId": "v1.notice-lots.index",
@@ -2763,17 +2908,6 @@
                         }
                     },
                     {
-                        "name": "nuts_code",
-                        "in": "query",
-                        "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ],
-                            "maxLength": 10
-                        }
-                    },
-                    {
                         "name": "company_size[]",
                         "in": "query",
                         "schema": {
@@ -2813,6 +2947,113 @@
                                     "other"
                                 ]
                             }
+                        }
+                    },
+                    {
+                        "name": "nuts",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "pattern": "^[A-Za-z0-9]{1,5}$"
+                        }
+                    },
+                    {
+                        "name": "cpv",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "pattern": "^\\d{2,8}$"
+                        }
+                    },
+                    {
+                        "name": "contract_type[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "maxLength": 32
+                            }
+                        }
+                    },
+                    {
+                        "name": "buyer_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "supplier_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "value_from",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "number",
+                                "null"
+                            ],
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "value_to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "number",
+                                "null"
+                            ],
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "wins_from",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "wins_to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "single_bid",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ]
                         }
                     },
                     {
@@ -5917,6 +6158,51 @@
                 ],
                 "title": "EtlStatusResource"
             },
+            "ExportFormat": {
+                "type": "string",
+                "enum": [
+                    "pdf",
+                    "csv"
+                ],
+                "title": "ExportFormat"
+            },
+            "ExportResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "format": {
+                        "type": "string",
+                        "enum": [
+                            "pdf",
+                            "csv"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "processing",
+                            "done",
+                            "failed"
+                        ]
+                    },
+                    "download_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "format",
+                    "status",
+                    "download_url"
+                ],
+                "title": "ExportResource"
+            },
             "LotResultResource": {
                 "type": "object",
                 "properties": {
@@ -7693,6 +7979,18 @@
                     "updated_at"
                 ],
                 "title": "SettledContractResource"
+            },
+            "StoreNoticeExportRequest": {
+                "type": "object",
+                "properties": {
+                    "format": {
+                        "$ref": "#/components/schemas/ExportFormat"
+                    }
+                },
+                "required": [
+                    "format"
+                ],
+                "title": "StoreNoticeExportRequest"
             },
             "SupplierStatsResource": {
                 "type": "object",

@@ -14,6 +14,12 @@
     min-width: 0;
   }
 
+  mat-expansion-panel.mat-expansion-panel {
+    border: var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+
   .filters-row {
     display: grid;
     gap: var(--spacing-3);

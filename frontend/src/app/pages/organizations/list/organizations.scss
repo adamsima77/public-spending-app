@@ -1,0 +1,25 @@
+.table-filters {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.table-actions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.table-filters:empty {
+  display: none;
+}
+
+.table-actions button {
+  --mat-button-outlined-container-shape: var(--radius-lg);
+  --mat-button-outlined-container-height: 36px;
+
+  background: var(--color-surface);
+}

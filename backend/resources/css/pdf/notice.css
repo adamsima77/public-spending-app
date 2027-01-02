@@ -1,0 +1,107 @@
+@page {
+  margin: 18mm 16mm 20mm;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  line-height: 1.35;
+  color: var(--color-text-primary);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  color: var(--color-primary-dark);
+  line-height: 1.2;
+  page-break-after: avoid;
+}
+h1 {
+  font-size: var(--font-size-2xl);
+  margin: var(--spacing-2) 0 var(--spacing-4);
+}
+h2 {
+  font-size: var(--font-size-lg);
+  margin: var(--spacing-6) 0 var(--spacing-2);
+  padding-bottom: var(--spacing-1);
+  border-bottom: 1px solid var(--color-primary-dark);
+}
+h3 {
+  font-size: var(--font-size-base);
+  margin: var(--spacing-4) 0 var(--spacing-2);
+}
+
+.eyebrow {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  border-top: 3px solid var(--color-primary);
+  padding-top: var(--spacing-2);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+tr {
+  page-break-inside: avoid;
+}
+
+.facts th,
+.facts td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--spacing-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.facts th {
+  width: 32%;
+  font-weight: normal;
+  color: var(--color-text-muted);
+  padding-right: var(--spacing-3);
+}
+
+.data {
+  margin-top: var(--spacing-2);
+  font-size: var(--font-size-sm);
+}
+.data thead {
+  display: table-header-group;
+}
+.data th {
+  text-align: left;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-subtle);
+  border-bottom: 1px solid var(--color-text-muted);
+  padding: var(--spacing-1) var(--spacing-2);
+}
+.data td {
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--spacing-1) var(--spacing-2);
+}
+.data .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.winner {
+  font-weight: bold;
+  color: var(--color-success);
+}
+.muted {
+  color: var(--color-text-muted);
+}
+
+footer {
+  position: fixed;
+  bottom: -12mm;
+  left: 0;
+  right: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+.page:after {
+  content: counter(page);
+}

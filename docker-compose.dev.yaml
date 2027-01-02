@@ -28,6 +28,16 @@ services:
           create_host_path: false
       - /var/www/vendor
 
+  worker:
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - type: bind
+        source: ./backend
+        target: /var/www
+        bind:
+          create_host_path: false
+      - /var/www/vendor
+
   etl:
     user: "${UID:-1000}:${GID:-1000}"
 
